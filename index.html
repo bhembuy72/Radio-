@@ -81,7 +81,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 </style></head><body>
 <h1 id="title" role="status">Loading stations…</h1>
 <div class="right"><button id="scan">Scan</button><button id="dots" aria-label="Menu">⋮</button></div>
-<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><button id="airplay" hidden>AirPlay<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style="flex:none" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H6.5A2.5 2.5 0 0 0 4 11.5v7A2.5 2.5 0 0 0 6.500 21h11a2.500 2.500 0 0 0 2.500-2.500v-7A2.500 2.500 0 0 0 17.500 9H16M12 15V3M8.500 6.500 12 3l3.500 3.500"/></svg></button><small style="padding:8px 16px;color:#999">Version 61</small></div>
+<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><button id="airplay" hidden>AirPlay<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style="flex:none" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H6.5A2.5 2.5 0 0 0 4 11.5v7A2.5 2.5 0 0 0 6.500 21h11a2.500 2.500 0 0 0 2.500-2.500v-7A2.500 2.500 0 0 0 17.500 9H16M12 15V3M8.500 6.500 12 3l3.500 3.500"/></svg></button><small style="padding:8px 16px;color:#999">Version 62</small></div>
 <section class="card">
 <div class="top"><button id="power" aria-label="Play or stop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e53935" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></svg></button><button id="rec" aria-label="Record"><i></i></button></div>
 <div id="tune"><button class="arrow" id="prev" aria-label="Previous station">‹</button><div id="freq"><span id="num">92.3</span><span id="unit"><button id="star" aria-label="Favorite">☆</button>MHz</span></div><button class="arrow" id="next" aria-label="Next station">›</button></div>
@@ -100,7 +100,7 @@ const LI=[["88.1", ["WCWP"]], ["88.3", ["WLIW"]], ["88.5", ["WKWZ"]], ["88.7", [
 const HLS=!!document.createElement('audio').canPlayType('application/vnd.apple.mpegurl');
 const WBAB='https://sim-im-cmg.streamguys1.com/lon1023/lon1023-sgplayer-aac';
 const STW='https://playerservices.streamtheworld.com/api/livestream-redirect/';
-const DIRECT={'102.3':[WBAB],'94.3':[STW+'WWSKFMAAC.aac',STW+'WWSKFM.mp3'],'98.3':[STW+'WKJYFMAAC.aac',STW+'WKJYFM.mp3'],'106.1':['https://sim-im-cmg.streamguys1.com/lon1061/lon1061-sgplayer-aac'],'97.5':[STW+'WALKFMAAC.aac',STW+'WALKFM.mp3']};
+const DIRECT={'102.3':[WBAB],'94.3':[STW+'WWSKFMAAC.aac',STW+'WWSKFM.mp3'],'98.3':[STW+'WKJYFMAAC.aac',STW+'WKJYFM.mp3'],'103.1':[STW+'WWWFFMAAC.aac',STW+'WWWFFM.mp3',STW+'WBZOFMAAC.aac',STW+'WBZOFM.mp3'],'106.1':['https://sim-im-cmg.streamguys1.com/lon1061/lon1061-sgplayer-aac'],'97.5':[STW+'WALKFMAAC.aac',STW+'WALKFM.mp3']};
 // tried only after the directory's streams; 1473 is the station number in iHeart's KTU web address
 const BACKUP={'100.3':['https://stream.revma.ihrhls.com/zc1469'],'103.5':['https://stream.revma.ihrhls.com/zc1473']};
 let area='';
@@ -111,7 +111,7 @@ async function find(terms,f){
       try{
         const r=await fetch(`https://${h}.api.radio-browser.info/json/stations/search?countrycode=US&hidebroken=true&is_https=true&order=clickcount&reverse=true&limit=20&name=${encodeURIComponent(q)}`);
         if(!r.ok)continue;
-        const hits=(await r.json()).filter(s=>(!s.hls||HLS)&&new RegExp('\\b'+q.replace(/\./g,'\\.')+'\\b','i').test(s.name)&&(/^W[A-Z]{2,3}\b/.test(q)||/new york|new jersey|long island|^n[yj]$/i.test((s.state||'').trim())||(!(s.state||'').trim()&&!!f&&s.name.includes(f))));
+        const hits=(await r.json()).filter(s=>(!s.hls||HLS)&&new RegExp('\\b'+q.replace(/\./g,'\\.')+'\\b','i').test(s.name)&&(/^W[A-Z]{2,3}\b/.test(q)||((s.state||'').trim()&&!/^(alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|georgia|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|new hampshire|new mexico|north carolina|north dakota|ohio|oklahoma|oregon|pennsylvania|rhode island|south carolina|south dakota|tennessee|texas|utah|vermont|virginia|washington|wisconsin|wyoming)\b/i.test(s.state.trim()))||(!(s.state||'').trim()&&!!f&&s.name.includes(f))));
         const h2=hits.find(s=>s.hls),m=h2?{...hits[0],url_resolved:h2.url_resolved,backup:(hits.find(s=>!s.hls)||{}).url_resolved}:hits[0];
         if(m)return m;
         break;
