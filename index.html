@@ -81,7 +81,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 </style></head><body>
 <h1 id="title" role="status">Loading stations…</h1>
 <div class="right"><button id="scan">Scan</button><button id="dots" aria-label="Menu">⋮</button></div>
-<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><button id="airplay" hidden>AirPlay<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style="flex:none" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H6.5A2.5 2.5 0 0 0 4 11.5v7A2.5 2.5 0 0 0 6.500 21h11a2.500 2.500 0 0 0 2.500-2.500v-7A2.500 2.500 0 0 0 17.500 9H16M12 15V3M8.500 6.500 12 3l3.500 3.500"/></svg></button><small style="padding:8px 16px;color:#999">Version 52</small></div>
+<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><button id="airplay" hidden>AirPlay<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style="flex:none" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H6.5A2.5 2.5 0 0 0 4 11.5v7A2.5 2.5 0 0 0 6.500 21h11a2.500 2.500 0 0 0 2.500-2.500v-7A2.500 2.500 0 0 0 17.500 9H16M12 15V3M8.500 6.500 12 3l3.500 3.500"/></svg></button><small style="padding:8px 16px;color:#999">Version 54</small></div>
 <section class="card">
 <div class="top"><button id="power" aria-label="Play or stop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e53935" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></svg></button><button id="rec" aria-label="Record"><i></i></button></div>
 <div id="tune"><button class="arrow" id="prev" aria-label="Previous station">‹</button><div id="freq"><span id="num">92.3</span><span id="unit"><button id="star" aria-label="Favorite">☆</button>MHz</span></div><button class="arrow" id="next" aria-label="Next station">›</button></div>
@@ -538,15 +538,21 @@ function unlock(){
 }
 document.addEventListener('pointerdown',unlock,true);
 document.addEventListener('click',unlock,true);
-function staticOn(){
+function staticOn(hold){
   if(!ctx||noise)return;
   if(ctx.state!=='running')ctx.resume();
   const buf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),d=buf.getChannelData(0);
-  for(let k=0;k<d.length;k++)d[k]=(Math.random()*2-1)*(Math.random()<.002?1:.45);
+  for(let k=0;k<d.length;k++)d[k]=(Math.random()*2-1)*(Math.random()<.001?.6:.4);
   const src=ctx.createBufferSource(),band=ctx.createBiquadFilter(),gain=ctx.createGain();
-  src.buffer=buf;src.loop=true;band.type='bandpass';band.frequency.value=2200;band.Q.value=.4;gain.gain.value=.22;
+  src.buffer=buf;src.loop=true;band.type='bandpass';band.frequency.value=1500;band.Q.value=.5;
+  // quiet, with a gentle fade in and out
+  const t=ctx.currentTime,g=gain.gain;
+  g.setValueAtTime(0,t);g.linearRampToValueAtTime(.055,t+.2);
+  if(hold!==true){g.setValueAtTime(.055,t+1.4);g.linearRampToValueAtTime(.001,t+2)}
   src.connect(band);band.connect(gain);gain.connect(ctx.destination);src.start();noise=src;
-  $('a').muted=true;clearTimeout(staticTimer);staticTimer=setTimeout(staticOff,2000);
+  clearTimeout(staticTimer);
+  // a dropout keeps hissing until the station comes back
+  if(hold!==true){$('a').muted=true;staticTimer=setTimeout(staticOff,2000)}
 }
 let staticTimer;
 function staticOff(){clearTimeout(staticTimer);$('a').muted=false;if(noise){noise.stop();noise=null}rest()}
@@ -554,13 +560,13 @@ function rest(){setTimeout(()=>{if(ctx&&!noise&&ctx.state==='running')ctx.suspen
 const baseTune=tune;
 tune=function(n){
   if(!all.length)return;
-  attempt=0;unlock();staticOn();
+  attempt=0;unlock();endDrop();staticOff();staticOn();
   baseTune(n);
   if(!all[i].url)setTimeout(staticOn,100);
 };
 const baseFail=fail;
 fail=function(e){
-  if(e&&e.name==='AbortError')return;
+  if(e&&e.name==='AbortError'||live)return;
   const x=all[i];
   if(e&&e.name==='NotAllowedError'){staticOff();$('title').textContent='Tap power to play';return}
   if(x&&x.urls&&attempt<x.urls.length-1){
@@ -665,4 +671,19 @@ document.addEventListener('touchmove',e=>{
 },{passive:false});
 document.addEventListener('touchend',settle);
 document.addEventListener('touchcancel',settle);
+// Lost signal: if a playing station stops moving, play static and keep trying to reconnect.
+let live=false,lostAt=0,stuck=0,last=0;
+function endDrop(){live=false;stuck=0;last=0;if(lostAt){lostAt=0;staticOff()}}
+$('a').addEventListener('playing',()=>{live=true;stuck=0});
+$('a').addEventListener('pause',()=>{if(!lostAt&&$('a').paused)live=false});
+$('power').addEventListener('click',endDrop,true);
+setInterval(()=>{
+  const a=$('a');
+  if(!live)return;
+  if(a.currentTime>last){last=a.currentTime;stuck=0;if(lostAt){lostAt=0;staticOff()}return}
+  if(++stuck<3)return;
+  if(!lostAt){lostAt=Date.now();staticOn(true)}
+  else if(!noise)staticOn(true); // keep the static going until the station is back
+  if(stuck%6===0){last=0;a.src=a.src;a.play().catch(()=>{})}
+},1000);
 </script></body></html>
