@@ -94,7 +94,7 @@ nav{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 <main>
 <div id="scene"></div>
 <div class="hero">
-<h1><svg viewBox="0 0 16 20" fill="none" stroke="#fff" stroke-width="1.7"><path d="M8 19C3.500 14 1 10.800 1 7.500a7 7 0 0 1 14 0C15 10.800 12.500 14 8 19z"/><circle cx="8" cy="7.500" r="2.400"/></svg><span id="place">Weather</span><small style="margin-left:auto;font-size:13px;font-weight:600;opacity:.7">Version 36</small></h1>
+<h1><svg viewBox="0 0 16 20" fill="none" stroke="#fff" stroke-width="1.7"><path d="M8 19C3.500 14 1 10.800 1 7.500a7 7 0 0 1 14 0C15 10.800 12.500 14 8 19z"/><circle cx="8" cy="7.500" r="2.400"/></svg><span id="place">Weather</span><small style="margin-left:auto;font-size:13px;font-weight:600;opacity:.7">Version 37</small></h1>
 <div id="temp">--°</div><div id="cond">Loading…</div>
 <div id="ground"></div><div id="info"></div><div id="who"></div>
 </div>
@@ -634,9 +634,14 @@ function useNws(d,w){
   return true;
 }
 let asked=0;
+// town on the first line, borough or area smaller underneath
+function showPlace(name){
+  const [town,...rest]=String(name).split(', ');
+  $('place').innerHTML=esc(town)+(rest.length?'<span style="display:none">, </span><small style="display:block;font-size:14px;font-weight:500;opacity:.8">'+esc(rest.join(', '))+'</small>':'');
+}
 async function load(){
   const p=place,n=++asked;
-  $('place').textContent=p.name;
+  showPlace(p.name);
   const q=`latitude=${p.lat}&longitude=${p.lon}&timezone=auto`;
   try{
     const r=await fetch(`https://api.open-meteo.com/v1/forecast?${q}&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&forecast_days=16&past_days=1&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,dew_point_2m,visibility&hourly=snowfall,apparent_temperature,wind_speed_10m,relative_humidity_2m,uv_index,pressure_msl,precipitation,temperature_2m,precipitation_probability,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max`,{cache:'no-store'});
@@ -657,18 +662,26 @@ async function load(){
   }
 }
 
+// the neighborhood or village you're in, plus the borough or town around it
 async function townName(lat,lon){
+  try{
+    const a=(await(await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=16&addressdetails=1`,{signal:AbortSignal.timeout(6000)})).json()).address;
+    const small=a.hamlet||a.village,big=(a.borough||a.city||a.town||'').replace(/^(Town|City|Borough) of /,''),nb=a.neighbourhood||a.quarter||a.suburb;
+    const near=small||nb;
+    if(near&&big&&near!==big)return near+', '+big;
+    if(near||big)return near||big;
+  }catch(e){}
   try{const d=await(await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`)).json();return d.locality||d.city||'My location'}
   catch(e){return 'My location'}
 }
-function locate(){
+function locate(fresh){
   if(!navigator.geolocation)return load();
   navigator.geolocation.getCurrentPosition(async g=>{
-    const lat=+g.coords.latitude.toFixed(3),lon=+g.coords.longitude.toFixed(3);
+    const lat=+g.coords.latitude.toFixed(4),lon=+g.coords.longitude.toFixed(4);
     const name=await townName(lat,lon);
     if(!follow)return;
-    place={lat,lon,name};set('wxplace',place);load();
-  },()=>load(),{maximumAge:600000,timeout:10000});
+    place={lat,lon,name};set('wxplace',place);await load();
+  },()=>load(),{enableHighAccuracy:true,maximumAge:fresh?0:600000,timeout:10000});
 }
 // frosted glass panel: your places and search
 let shown=[],hunt=0,timer;
@@ -716,14 +729,36 @@ $('q').oninput=()=>{
 };
 dots();
 const saved=get('wxlast3',null);
-if(saved&&saved.p.name===place.name){try{$('place').textContent=place.name;show(saved.d,saved.air)}catch(e){}}
+if(saved&&saved.p.name===place.name){try{showPlace(place.name);show(saved.d,saved.air)}catch(e){}}
 follow?locate():load();
 // walk on again every time the app is brought back up, and keep the numbers fresh
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;walkIn();if(Date.now()-last>300000)follow?locate():load()});
 setInterval(()=>{if(!document.hidden)follow?locate():load()},600000);
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
-const APPVER=36;
+// pull down from the top to refresh
+const ptr=document.createElement('div');
+ptr.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translateX(-50%);z-index:30;padding:8px 16px;border-radius:20px;background:rgba(10,20,45,.75);font-size:14px;white-space:nowrap;pointer-events:none;display:none';
+document.body.append(ptr);
+let from=null,pulled=0,busy=false;
+addEventListener('touchstart',e=>{pulled=0;from=!busy&&scrollY<=0&&e.touches.length===1&&$('sheet').hidden&&!e.target.closest('#radar,#sheet')?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
+addEventListener('touchmove',e=>{
+  if(!from)return;
+  const dx=e.touches[0].clientX-from[0],dy=e.touches[0].clientY-from[1];
+  pulled=e.touches.length===1&&dy>Math.abs(dx)*1.5?dy:0;
+  ptr.style.display=pulled>25?'':'none';ptr.textContent=pulled>80?'Release to refresh':'Pull to refresh';
+},{passive:true});
+addEventListener('touchcancel',()=>{from=null;if(!busy)ptr.style.display='none'});
+addEventListener('touchend',async()=>{
+  if(!from)return;from=null;
+  if(pulled<=80){ptr.style.display='none';return}
+  busy=true;ptr.style.display='';ptr.textContent='Refreshing…';
+  const before=last,done=()=>{busy=false;ptr.textContent=last>before?'Updated':'Couldn’t refresh';if(last>before)walkIn();setTimeout(()=>{if(!busy)ptr.style.display='none'},1200)};
+  follow?locate(true):load();
+  // finished when new numbers arrive, or give up
+  let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
+});
+const APPVER=37;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
