@@ -71,7 +71,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 </style></head><body>
 <h1 id="title" role="status">Loading stations…</h1>
 <div class="right"><button id="scan">Scan</button><button id="dots" aria-label="Menu">⋮</button></div>
-<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><small style="padding:8px 16px;color:#999">Version 35</small></div>
+<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><small style="padding:8px 16px;color:#999">Version 36</small></div>
 <section class="card">
 <div class="top"><button id="power" aria-label="Play or stop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e53935" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></svg></button><button id="rec" aria-label="Record"><i></i></button></div>
 <div id="tune"><button class="arrow" id="prev" aria-label="Previous station">‹</button><div id="freq"><span id="num">92.3</span><span id="unit"><button id="star" aria-label="Favorite">☆</button>MHz</span></div><button class="arrow" id="next" aria-label="Next station">›</button></div>
@@ -187,7 +187,7 @@ function nowPanel(){
   if(songs&&songs.length){
     for(const t of songs){
       const a=document.createElement('a'),sub=document.createElement('span');
-      a.href=t.href;a.textContent=t.title;sub.textContent=t.artist+(t.exact?'':' · search only');a.append(sub);el.append(a);
+      a.href=t.href;a.target='_blank';a.rel='noopener';a.textContent=t.title;sub.textContent=t.artist+(t.exact?'':' · search only');a.append(sub);el.append(a);
     }
   }else el.textContent=!mounts(x).length?'This station doesn’t have a song list the app can read.':h?'No song list came back from this station.':'Checking for songs…';
 }
@@ -300,7 +300,7 @@ function mounts(x){
   return [...new Set([good[x.f],m&&m[1],...((area==='li'&&MOUNTS[x.f])||[])].filter(Boolean))];
 }
 function music(t){
-  return 'music://music.apple.com/us/search?term='+encodeURIComponent(t.title+' '+t.artist);
+  return 'https://music.apple.com/us/search?term='+encodeURIComponent(t.title+' '+t.artist);
 }
 // iPhones often refuse a normal request to Apple's song search, so ask with a script tag first
 let jn=0;
@@ -329,7 +329,7 @@ async function lookup(t){
   }catch(e){}
   const f=found[k];
   t.exact=!!(f&&f.url&&f.url.startsWith('https://'));
-  if(t.exact)t.href=f.url.replace(/^https:/,'music:');
+  if(t.exact)t.href=f.url;
   t.art=f&&f.art;
 }
 async function history(x){
