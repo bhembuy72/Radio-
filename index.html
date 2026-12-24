@@ -71,7 +71,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 </style></head><body>
 <h1 id="title" role="status">Loading stations…</h1>
 <div class="right"><button id="scan">Scan</button><button id="dots" aria-label="Menu">⋮</button></div>
-<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><small style="padding:8px 16px;color:#999">Version 41</small></div>
+<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><small style="padding:8px 16px;color:#999">Version 42</small></div>
 <section class="card">
 <div class="top"><button id="power" aria-label="Play or stop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e53935" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></svg></button><button id="rec" aria-label="Record"><i></i></button></div>
 <div id="tune"><button class="arrow" id="prev" aria-label="Previous station">‹</button><div id="freq"><span id="num">92.3</span><span id="unit"><button id="star" aria-label="Favorite">☆</button>MHz</span></div><button class="arrow" id="next" aria-label="Next station">›</button></div>
@@ -435,6 +435,14 @@ $('scan').onclick=()=>locate();
 $('add').onclick=()=>{const s=all[i];if(!s||favs.includes(s.f))return;favs.push(s.f);try{localStorage.setItem('fmfavs',JSON.stringify(favs))}catch(e){}draw()};
 $('dots').onclick=()=>{$('menu').hidden=!$('menu').hidden};
 $('menu').onclick=()=>{$('menu').hidden=true};
+// a tap anywhere else closes the menu, and does nothing but close it
+let shut=0;
+document.addEventListener('pointerdown',e=>{
+  shut=0;
+  if($('menu').hidden||e.target.closest('#menu,#dots'))return;
+  $('menu').hidden=true;shut=Date.now();e.stopPropagation();
+},true);
+document.addEventListener('click',e=>{if(shut&&Date.now()-shut<1000){shut=0;e.preventDefault();e.stopPropagation()}},true);
 $('li').onclick=longIsland;
 function locate(auto){
   checked=Date.now();
