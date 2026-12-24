@@ -58,7 +58,7 @@ nav{font-size:15px}nav button{padding:18px}
 </style></head><body>
 <h1 id="title" role="status">Loading stations…</h1>
 <div class="right"><button id="scan">Scan</button><button id="dots" aria-label="Menu">⋮</button></div>
-<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><small style="padding:8px 16px;color:#999">Version 20</small></div>
+<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><small style="padding:8px 16px;color:#999">Version 21</small></div>
 <section class="card">
 <div class="top"><button id="power" aria-label="Play or stop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e53935" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></svg></button><button id="rec" aria-label="Record"><i></i></button></div>
 <div id="tune"><button class="arrow" id="prev" aria-label="Previous station">‹</button><div id="freq"><span id="num">92.3</span><span id="unit"><button id="star" aria-label="Favorite">☆</button>MHz</span></div><button class="arrow" id="next" aria-label="Next station">›</button></div>
@@ -79,7 +79,7 @@ const STW='https://playerservices.streamtheworld.com/api/livestream-redirect/';
 const HL=id=>HLS?['https://stream.revma.ihrhls.com/zc'+id+'/hls.m3u8']:[];
 const DIRECT={'102.3':[...HL(5901),WBAB],'106.1':[...HL(5902),'https://sim-im-cmg.streamguys1.com/lon1061/lon1061-sgplayer-aac'],'97.5':[STW+'WALKFMAAC.aac',STW+'WALKFM.mp3']};
 let area='';
-try{area=localStorage.getItem('area')||''}catch(e){}
+try{area=localStorage.getItem('area')||(localStorage.getItem('region')?'':'li')}catch(e){}
 async function find(terms){
   for(const q of terms){
     for(const h of ['de1','de2','fi1']){
