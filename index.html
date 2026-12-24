@@ -72,7 +72,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 </style></head><body>
 <h1 id="title" role="status">Loading stations…</h1>
 <div class="right"><button id="scan">Scan</button><button id="dots" aria-label="Menu">⋮</button></div>
-<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><small style="padding:8px 16px;color:#999">Version 37</small></div>
+<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><small style="padding:8px 16px;color:#999">Version 38</small></div>
 <section class="card">
 <div class="top"><button id="power" aria-label="Play or stop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e53935" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></svg></button><button id="rec" aria-label="Record"><i></i></button></div>
 <div id="tune"><button class="arrow" id="prev" aria-label="Previous station">‹</button><div id="freq"><span id="num">92.3</span><span id="unit"><button id="star" aria-label="Favorite">☆</button>MHz</span></div><button class="arrow" id="next" aria-label="Next station">›</button></div>
@@ -327,9 +327,10 @@ function jsonp(url){
   });
 }
 async function ask(term){
-  const url='https://itunes.apple.com/search?media=music&entity=song&country=US&limit=5&term='+encodeURIComponent(term);
-  try{return (await jsonp(url)).results}
-  catch(e){return (await (await fetch(url)).json()).results}
+  const url='https://itunes.apple.com//search?media=music&entity=song&country=US&limit=5&term='+encodeURIComponent(term);
+  // the double slash is on purpose: iPhones are redirected to the Music app from the single-slash address
+  try{return (await (await fetch(url)).json()).results}
+  catch(e){return (await jsonp(url)).results}
 }
 const plain=v=>v.toLowerCase().replace(/[\(\[].*?[\)\]]/g,' ').replace(/\b(feat|ft|featuring)\b.*$/,' ').replace(/[^a-z0-9]+/g,' ').trim();
 async function lookup(t){
