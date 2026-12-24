@@ -75,10 +75,13 @@ html,body{overflow:hidden;overscroll-behavior:none}
 @keyframes eq{from{transform:scaleY(.4)}to{transform:scaleY(1)}}
 #menu button[hidden]{display:none}
 #menu #airplay:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:24px}
+#menu{margin:0;z-index:10;min-width:230px;padding:6px;border-radius:22px;background:rgba(70,70,78,.38);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:0 14px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.16)}
+#menu button{border-bottom:1px solid rgba(255,255,255,.12);padding:14px 16px}
+#menu small{color:rgba(255,255,255,.55)!important}
 </style></head><body>
 <h1 id="title" role="status">Loading stations…</h1>
 <div class="right"><button id="scan">Scan</button><button id="dots" aria-label="Menu">⋮</button></div>
-<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><button id="airplay" hidden>AirPlay<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style="flex:none" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H6.5A2.5 2.5 0 0 0 4 11.5v7A2.5 2.5 0 0 0 6.500 21h11a2.500 2.500 0 0 0 2.500-2.500v-7A2.500 2.500 0 0 0 17.500 9H16M12 15V3M8.500 6.500 12 3l3.500 3.500"/></svg></button><button id="share" hidden>Share with AirDrop or text</button><small style="padding:8px 16px;color:#999">Version 50</small></div>
+<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><button id="airplay" hidden>AirPlay<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style="flex:none" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H6.5A2.5 2.5 0 0 0 4 11.5v7A2.5 2.5 0 0 0 6.500 21h11a2.500 2.500 0 0 0 2.500-2.500v-7A2.500 2.500 0 0 0 17.500 9H16M12 15V3M8.500 6.500 12 3l3.500 3.500"/></svg></button><small style="padding:8px 16px;color:#999">Version 52</small></div>
 <section class="card">
 <div class="top"><button id="power" aria-label="Play or stop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e53935" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></svg></button><button id="rec" aria-label="Record"><i></i></button></div>
 <div id="tune"><button class="arrow" id="prev" aria-label="Previous station">‹</button><div id="freq"><span id="num">92.3</span><span id="unit"><button id="star" aria-label="Favorite">☆</button>MHz</span></div><button class="arrow" id="next" aria-label="Next station">›</button></div>
@@ -476,11 +479,12 @@ if($('a').webkitShowPlaybackTargetPicker){
     a.webkitShowPlaybackTargetPicker();
   };
 }
-if(navigator.share){
-  $('share').hidden=false;
-  $('share').onclick=()=>{navigator.share({title:'My Radio',url:location.origin+location.pathname}).catch(()=>{})};
-}
-$('dots').onclick=()=>{$('menu').hidden=!$('menu').hidden};
+$('dots').onclick=()=>{
+  const m=$('menu');m.hidden=!m.hidden;
+  // open just under the dots instead of up at the top edge of the screen
+  const b=$('dots').getBoundingClientRect();
+  if(!m.hidden)m.style.top=(b.bottom+window.scrollY+8)+'px';
+};
 $('menu').onclick=()=>{$('menu').hidden=true};
 // a tap anywhere else closes the menu, and does nothing but close it
 let shut=0;
