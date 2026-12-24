@@ -81,9 +81,9 @@ html,body{overflow:hidden;overscroll-behavior:none}
 </style></head><body>
 <h1 id="title" role="status">Loading stations…</h1>
 <div class="right"><button id="scan">Scan</button><button id="dots" aria-label="Menu">⋮</button></div>
-<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><button id="airplay" hidden>AirPlay<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style="flex:none" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H6.5A2.5 2.5 0 0 0 4 11.5v7A2.5 2.5 0 0 0 6.500 21h11a2.500 2.500 0 0 0 2.500-2.500v-7A2.500 2.500 0 0 0 17.500 9H16M12 15V3M8.500 6.500 12 3l3.500 3.500"/></svg></button><small style="padding:8px 16px;color:#999">Version 63</small></div>
+<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><button id="airplay" hidden>AirPlay<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style="flex:none" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H6.5A2.5 2.5 0 0 0 4 11.5v7A2.5 2.5 0 0 0 6.500 21h11a2.500 2.500 0 0 0 2.500-2.500v-7A2.500 2.500 0 0 0 17.500 9H16M12 15V3M8.500 6.500 12 3l3.500 3.500"/></svg></button><small style="padding:8px 16px;color:#999">Version 64</small></div>
 <section class="card">
-<div class="top"><button id="power" aria-label="Play or stop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e53935" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></svg></button><button id="rec" aria-label="Record"><i></i></button></div>
+<div class="top"><button id="power" aria-label="Play or stop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e53935" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></svg></button><button id="rec" aria-label="Play or pause"><i></i></button></div>
 <div id="tune"><button class="arrow" id="prev" aria-label="Previous station">‹</button><div id="freq"><span id="num">92.3</span><span id="unit"><button id="star" aria-label="Favorite">☆</button>MHz</span></div><button class="arrow" id="next" aria-label="Next station">›</button></div>
 <div class="pad"><div class="scale"><span>86</span><span>89</span><span>92</span><span>95</span><span>98</span><span>101</span><span>104</span><span>107</span><span>110</span></div><div class="ticks"></div><div id="needle"></div><input id="dial" type="range" min="86" max="110" step="0.1" value="92.3" aria-label="Tuning dial"></div>
 <button id="add">Add to favorites</button>
@@ -268,7 +268,7 @@ function draw(){
 function needle(){const p=($('dial').value-86)/24;$('needle').style.left=`calc(28px + (100% - 56px) * ${p})`}
 $('dial').oninput=needle;needle();
 $('star').onclick=()=>{const s=all[i];if(!s)return;favs=favs.includes(s.f)?favs.filter(f=>f!==s.f):[...favs,s.f];try{localStorage.setItem('fmfavs',JSON.stringify(favs))}catch(e){}draw()};
-$('rec').onclick=()=>{$('title').textContent='Recording isn’t available'};
+$('rec').onclick=()=>{const a=$('a');!a.paused&&!a.ended&&!a.error&&!lostAt&&stuck<3?stopRadio():tune(i)};
 const NAMES={'91.9':'91.9 The Arrow','94.3':'94.3 The Shark','96.1':'My Country 96.1','97.5':'WALK 97.5','98.3':'KJOY 98.3','102.3':'102.3 WBAB','103.1':'103.1 The Wolf','103.5':'103.5 KTU','93.1':'Amor 93.1','97.9':'Mega 97.9','100.3':'Z100','101.1':'101.1 CBS-FM','101.9':'101.9 WFAN','102.7':'New 102.7','104.3':'Q104.3','106.7':'106.7 Lite FM','105.3':'Party 105.3','106.1':'106.1 BLI'};
 let custom={};
 try{custom=JSON.parse(localStorage.getItem('fmnames'))||{}}catch(e){}
@@ -612,7 +612,7 @@ function startUp(){
 function firstTap(e){
   if(!blocked||!$('a').paused)return;
   // the play buttons, dial and stations start it themselves
-  if(e.target.closest&&e.target.closest('#power,#prev,#next,.pad,li'))return;
+  if(e.target.closest&&e.target.closest('#power,#rec,#prev,#next,.pad,li'))return;
   tune(i);
 }
 document.addEventListener('click',firstTap);
