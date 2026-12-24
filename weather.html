@@ -36,7 +36,7 @@ h1 svg{width:16px;height:20px;flex:none}
 .big{font-size:28px}
 .d{display:flex;align-items:center;gap:10px;padding:11px 8px;font-size:15px;font-weight:600}
 .d .n{width:92px}.d .p{width:48px;font-size:12px;font-weight:400}.d svg{width:28px;height:28px}
-.d .hi{margin-left:auto}.d .hi,.d .lo{width:36px;text-align:right}
+.d .hi{margin-left:auto}.d .hi,.d .lo{width:32px;text-align:right}.d .lo{opacity:.85;margin-left:-4px}.d.past{opacity:.6}.d .p{display:flex;align-items:center}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 10px 0}
 .grid .card{margin:0;min-height:120px;display:flex;flex-direction:column}
 .k{font-size:13px;opacity:.8}.v{font-size:28px;margin-top:8px}.s{font-size:13px;opacity:.85;margin-top:auto}
@@ -46,7 +46,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-conten
 nav button{background:none;border:0;width:44px;height:44px;color:#fff}nav svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
 .grid .card{min-height:168px}.k{display:flex;align-items:center;gap:6px}.d2{font-size:15px;font-weight:500;line-height:1.3;margin-top:6px}
 .big2{font-size:30px;font-weight:600;margin-top:auto}.bar{position:relative;height:9px;border-radius:9px;background:rgba(255,255,255,.25);margin-top:10px}
-.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:9px}.bar b{position:absolute;top:-3px;width:15px;height:15px;margin-left:-7px;border-radius:50%;border:3px solid #fff}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:9px}.bar b{position:absolute;top:-6px;width:21px;height:21px;margin-left:-10px;border-radius:50%;border:2.500px solid #fff;font:700 10px/16px inherit;font-family:inherit;text-align:center}
 .pages{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.page{flex:0 0 100%;scroll-snap-align:start}
 .act{display:flex;justify-content:space-between;align-items:flex-end;margin:8px 8px 0}.act svg.ic{width:52px;height:46px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .faces{display:flex;gap:14px;text-align:center;font-size:12px}.faces svg{display:block;width:26px;height:26px;margin:6px auto 4px}
@@ -55,9 +55,9 @@ nav button{background:none;border:0;width:44px;height:44px;color:#fff}nav svg{wi
 #map{position:relative;height:260px;border-radius:16px;overflow:hidden;margin-top:10px;background:#dfe6e9}
 #map .layer{position:absolute;left:50%;top:50%}#map img{position:absolute;width:256px;height:256px}#map .pin{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4)}
 .credit{font-size:11px;opacity:.7;margin:8px 4px 0}
-#sheet{position:fixed;inset:0;z-index:20;overflow-y:auto;background:rgba(20,35,70,.30);-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);padding:calc(env(safe-area-inset-top) + 16px) 14px calc(env(safe-area-inset-bottom) + 24px);animation:sheetin .28s ease-out}
+.frost,#sheet{position:fixed;inset:0;z-index:20;overflow-y:auto;background:rgba(20,35,70,.30);-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);padding:calc(env(safe-area-inset-top) + 16px) 14px calc(env(safe-area-inset-bottom) + 24px);animation:sheetin .28s ease-out}
 @keyframes sheetin{from{opacity:0;transform:translateY(24px)}}
-#sheet .wrap{max-width:460px;margin:0 auto}
+.frost .wrap,#sheet .wrap{max-width:460px;margin:0 auto}
 #sheet .top{display:flex;gap:10px;align-items:center}
 #q{flex:1;min-width:0;font:17px inherit;font-family:inherit;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);border-radius:22px;padding:11px 18px;outline:0}
 #q::placeholder{color:rgba(255,255,255,.65)}
@@ -74,6 +74,17 @@ nav{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 .pud{transform-box:fill-box;transform-origin:center;animation:pud 40s ease-out both}@keyframes pud{from{transform:scale(.25);opacity:.4}}
 .rip{transform-box:fill-box;transform-origin:center;opacity:0;animation:rip 1.5s ease-out infinite}@keyframes rip{0%{transform:scale(.15);opacity:.9}100%{transform:scale(1);opacity:0}}
 .drift{transform-box:fill-box;transform-origin:50% 100%;animation:drift_ 45s ease-out both}@keyframes drift_{from{transform:scaleY(.18)}}
+#stick{position:fixed;left:0;right:0;top:0;z-index:5;padding:calc(env(safe-area-inset-top) + 16px) 28px 12px;font-size:21px;font-weight:600;background:rgba(20,35,70,.14);opacity:0;pointer-events:none;transition:opacity .25s}
+#stick.on{opacity:.97}#stick span{float:right;font-size:15px;font-weight:500;line-height:26px}
+#pages{position:absolute;left:70px;right:70px;top:8px;height:44px;display:flex;gap:2px;align-items:center;justify-content:center}
+#pages button{width:20px;height:30px;padding:0;background:none;border:0}#pages i{display:block;width:8px;height:8px;margin:auto;border-radius:50%;background:rgba(255,255,255,.4)}#pages .on i{background:#fff}
+#pages svg{width:11px;height:14px;fill:#fff;stroke:none}
+#long .top{display:flex;justify-content:space-between;align-items:center;padding:0 8px;font-size:17px}#long .d{padding:11px 16px}
+#close{background:none;border:0;color:#fff;font:600 16px inherit;font-family:inherit;padding:10px 4px}
+.all{display:block;margin:6px 0 0 auto;padding:8px;background:none;border:0;color:#fff;font:500 13px inherit;font-family:inherit}
+#scene{position:fixed!important}
+#stick{-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+.d .p svg{width:12px!important;height:14px!important;margin-right:2px}
 [hidden]{display:none!important}
 </style></head><body>
 <div id="fx"></div>
@@ -101,7 +112,9 @@ nav{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 <footer id="foot"></footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
-<nav><button id="here" aria-label="Locations"><svg viewBox="0 0 24 24"><path d="M2 5h20M2 12h8M2 19h8M17 21c-3-3-4-5-4-6.500a4 4 0 0 1 8 0c0 1.500-1 3.500-4 6.500z"/></svg></button><button id="find" aria-label="Search city"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="7.500"/><path d="M16 16l5.500 5.500"/></svg></button></nav>
+<div id="long" class="frost" hidden></div>
+<div id="stick"></div>
+<nav><div id="pages"></div><button id="here" aria-label="Locations"><svg viewBox="0 0 24 24"><path d="M2 5h20M2 12h8M2 19h8M17 21c-3-3-4-5-4-6.500a4 4 0 0 1 8 0c0 1.500-1 3.500-4 6.500z"/></svg></button><button id="find" aria-label="Search city"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="7.500"/><path d="M16 16l5.500 5.500"/></svg></button></nav>
 <script>
 const $=id=>document.getElementById(id);
 const HOME={lat:40.856,lon:-73.2007,name:'Smithtown'};
@@ -142,34 +155,34 @@ function person(feel,code,day,wind){
   const skin=['#d9a585','#eac0a0','#a9714f','#c98f6a'][style],skin2=['#bd8a6c','#cfa283','#8b5a3d','#ab7452'][style],hair=['#2b1c17','#7a4522','#1b1412','#9a6a32'][style],shoe=hot?'#f4f1ea':'#53301f',long=wet||cold||windy;
   const dark='rgba(0,0,0,.22)',lite='rgba(255,255,255,.2)',boots=!hot;
   // legs with a real knee and calf, creases, and laced shoes
-  const leg=(s,c,sc)=>`<g id="th${s}"><path d="M45.500 93Q52 90 59.500 94Q59 112 56.500 127Q56 134 55.500 138L48.500 138Q47.500 130 47 122Q45 106 45.500 93z" fill="${c}"/><path d="M56 96Q56 116 53.500 137L55.500 137Q59 116 59.500 95z" fill="${dark}"/><path d="M50 98Q49 116 50.500 133" stroke="${lite}" stroke-width=".7" fill="none"/>${hot?'<path d="M44.500 92Q52 89 60.500 93L59 120L52.500 119.500L52 108L50.500 119.500L45.500 119z" fill="#2f6f86"/><path d="M45.800 116.500h5M52.800 117h5.700M52 96v12" stroke="rgba(0,0,0,.28)" stroke-width=".7" fill="none"/>':''}
-  <g id="sh${s}"><path d="M48.500 133Q52 131 55.500 133Q58.500 146 56 158Q55 168 54.500 174L49.500 174Q49 164 48.500 154Q47.500 143 48.500 133z" fill="${c}"/><path d="M55 137Q57.500 148 54 160L52.500 173L54.500 173Q55 167 56 158Q58.500 146 55.500 133z" fill="${dark}"/><path d="M49.500 137q3 2 6 0M50 160q2.500 1.500 5 .3" stroke="${dark}" stroke-width=".7" fill="none"/>
-  ${boots?`<path d="M48.500 162L55.500 162L56 177Q56 179 54 179L40.500 179Q39 176 43 174Q48 172.500 48.500 169z" fill="${sc}"/><path d="M39.800 178.500h16.400v2.200h-15.600z" fill="#1c120d"/><path d="M48.800 166.500l4.500 1M48.300 169.500l4.500 1M47 172l4 1.200" stroke="rgba(255,255,255,.45)" stroke-width=".7"/><path d="M48.500 162h7" stroke="rgba(0,0,0,.35)" stroke-width="1.200"/>`
+  const leg=(s,c,sc)=>`<g id="th${s}"><path d="${hot?'M46 93Q52 89 58.500 93C60 103 57.500 117 55 128L55 138L50 138Q50 132 49 127C46.500 116 45 104 46 93z':'M46 93Q52 89 59 93C59.500 108 57 123 56 137Q52.500 140 48.800 137C48 122 45.500 107 46 93z'}" fill="${c}"/><path d="M56.500 95C56.500 110 55 125 54 137L56 137C57 123 59.500 108 59 93z" fill="${dark}"/>${hot?'<path d="M44.500 92Q52 89 60.500 93L59 120L52.500 119.500L52 108L50.500 119.500L45.500 119z" fill="#2f6f86"/><path d="M45.800 116.500h5M52.800 117h5.700M52 96v12" stroke="rgba(0,0,0,.28)" stroke-width=".7" fill="none"/>':''}
+  <g id="sh${s}"><path d="${hot?'M50 134Q52.500 131.500 55 134C58 142 57.500 150 54.500 161Q53.500 168 54 174L50.800 174Q50.800 166 50.300 158C49.500 150 49 141 50 134z':'M48.800 135Q52.500 131.500 56 135L55.300 170L49.800 170Q49.600 152 48.800 135z'}" fill="${c}"/><path d="${hot?'M55 136C57.500 147 54 156 53 164L53 173L54 173Q53.500 167 54.500 161C58 150 58 142 55 134z':'M53.500 134L56 135L55.300 170L53.300 170z'}" fill="${dark}"/>
+  ${boots?`<path d="M50 163L54.500 163L55.200 177Q55 179 53.500 179L42.500 179Q41.500 176.500 45 175Q49.500 173.500 50.300 169z" fill="${sc}"/><path d="M42 178.500h13.500v2h-12.800z" fill="#1c120d"/><path d="M50.300 167l3 .8M50 170l3 .8" stroke="rgba(255,255,255,.45)" stroke-width=".7"/><path d="M50 163h4.500" stroke="rgba(0,0,0,.35)" stroke-width="1.200"/>`
   :`<path d="M49.500 171L55 171L56 178Q56 179 54 179L41 179Q40 176 44 175Q48 174 49.500 171z" fill="${sc}"/><path d="M40.500 178.500h15.800v2.200h-15z" fill="#9aa0aa"/><path d="M48.500 174l4 1M47 175.500l3.500 1" stroke="#8b909a" stroke-width=".7"/>`}</g></g>`;
   // arms with an elbow, cuffs and proper hands
-  const arm=(id,c,sk,extra)=>`<g id="up${id}"><path d="M46.500 50Q49 44.500 55 46.500Q58.500 49 57.500 55L55.800 76Q52 79 48.500 76L47 62Q46 55 46.500 50z" fill="${c}"/><path d="M54.500 49Q56 62 53.500 77L55.800 76L57.500 55Q58 50 54.500 49z" fill="${dark}"/>${hot?`<path d="M47.500 61q4.500 2 9 0" stroke="${dark}" stroke-width="1" fill="none"/>`:''}
-  <g id="fo${id}"><path d="M48.500 73Q52 71 55.800 74L54.600 ${hot?86:96}L50.200 ${hot?86:96}z" fill="${hot?sk:c}"/><path d="M54 75L53 ${hot?86:95}L54.600 ${hot?86:96}L55.800 74z" fill="${dark}"/><path d="M49.500 76q3 2 5.500 .5" stroke="${dark}" stroke-width=".7" fill="none"/>${hot?'':`<path d="M50 92.500h4.900v4h-4.900z" fill="${dark}"/>`}
-  <path d="M50.200 96L54.600 96Q55.600 100 54.500 103Q53.800 106 52 106.500Q50.500 106 50.500 103.500L48.200 101.500Q47.800 100 49.500 99.500L50.500 100z" fill="${sk}"/><path d="M52 102v3.500M53.300 101.500v3.500" stroke="rgba(120,60,40,.45)" stroke-width=".5"/>${extra||''}</g></g>`;
+  const arm=(id,c,sk,extra)=>`<g id="up${id}"><path d="M48.500 50C50 45.500 55.500 45.500 57 50.500C58 57 55.500 66 54.800 76Q52.500 78 50.200 76C49.500 68 47 58 48.500 50z" fill="${c}"/><path d="M55 48C56.500 58 53 68 53 77L54.800 76C55.500 66 58 57 57 50.500z" fill="${dark}"/>${hot?`<path d="M47.500 61q4.500 2 9 0" stroke="${dark}" stroke-width="1" fill="none"/>`:''}
+  <g id="fo${id}"><path d="M50.200 74Q52.500 71.500 54.800 74C56 80 54.500 88 53.800 ${hot?86:96}L51 ${hot?86:96}C50.500 88 49.300 81 50.200 74z" fill="${hot?sk:c}"/><path d="M54.300 75C54.800 82 53 89 52.800 ${hot?86:96}L53.800 ${hot?86:96}C54.500 88 56 80 54.800 74z" fill="${dark}"/>${hot?'':`<path d="M51 93h2.900v3h-2.900z" fill="${dark}"/>`}
+  <path d="M51 96L53.800 96Q55 100 53.800 103Q53 106 52 106Q51 105.500 51.200 103L49.500 101Q49.300 99.800 50.700 99.600z" fill="${sk}"/>${extra||''}</g></g>`;
   const phone=!wet&&!hot&&!windy&&!warm,bottle=hot;
   const inHand=phone?'<rect x="49.500" y="96" width="5" height="12" rx="1.200" fill="#141a28"/>':bottle?'<rect x="48.500" y="97" width="7" height="17" rx="2.500" fill="#8fd3f4"/><rect x="49.800" y="113" width="4.400" height="4" fill="#2b6ca3"/>':'';
   return `<svg viewBox="-5 -35 110 220">
   <ellipse cx="52" cy="181" rx="27" ry="3.200" fill="rgba(10,20,40,.35)"/>
   <g id="rig">${arm('F',top2,skin2)}${leg('F',leg2,hot?'#cfcac0':'#3c2216')}${leg('N',leg1,shoe)}
   ${windy?'<path id="tail" d="M58 50Q78 70 96 120Q80 118 62 122z" fill="'+top2+'"/>':''}
-  <path d="M48 37h7v12h-7z" fill="${skin2}"/>
-  ${!long&&!hot&&wind>=8?'<path class="flap" d="M57 60Q68 76 73 97Q66 98 58 96z" fill="'+top2+'"/>':''}
-  <path d="M45 48Q52 43 59 48Q64 62 ${fem?'58 76':'61 80'}L${long?(fem?'68 134Q53 140 39 134':'65 134Q53 138 41 134'):(fem?'62 99Q52 102 43 99':'60 99Q52 102 44 99')}L${fem?'47 74':'44 74'}Q42 58 45 48z" fill="${top}"/>
-  <path d="M45 49Q42.500 62 ${fem?'48 76':'45 76'}L${long?(fem?'41 133':'43 133'):(fem?'45 98':'46 98')}" stroke="rgba(255,255,255,.22)" stroke-width="2.200" fill="none"/>
-  <path d="M48 52Q47 74 ${fem?'50 78':'49 80'}Q48.500 92 ${long?'47 134':'47.500 99'}" stroke="rgba(0,0,0,.3)" stroke-width=".8" fill="none"/>
-  <path d="M46 73q5 3 12 1M47 80q4 2 9 0${long?'M45 112q6 4 13 2M43 124l8 4M60 98q-3 14 0 30':'M46 92q6 2 13 0'}" stroke="rgba(0,0,0,.2)" stroke-width=".8" fill="none"/>
-  <path d="M${long?(fem?'40 131q14 6 27 0':'42 131q11 4 22 0'):(fem?'43.500 97q9 3 18 0':'44.500 97q8 3 15 0')}" stroke="rgba(255,255,255,.3)" stroke-width=".6" fill="none" stroke-dasharray="1.500 1"/>
-  <g fill="rgba(255,255,255,.6)"><circle cx="49.800" cy="60" r=".9"/><circle cx="49" cy="70" r=".9"/>${long?'<circle cx="49.500" cy="90" r=".9"/><circle cx="49" cy="101" r=".9"/>':''}</g>
-  <path d="M46.500 46.500L49 55L52.500 49L56.500 54L58.500 46.500L52.500 45z" fill="${top}" stroke="rgba(0,0,0,.25)" stroke-width=".7"/><path d="M45 ${long?98:88}h8" stroke="rgba(0,0,0,.28)" stroke-width="1.300"/>
-  <path d="M56 47q8 14 4 33L${long?'65 134L57 135':'60 99L55 100'}Q59 72 52 47z" fill="${top2}"/>
-  ${long?'<path d="M47 49l5 12l3-13" fill="#eef0f4"/>':''}
-  <g transform="translate(52 40) scale(.87) translate(-52 -42.5)"><path d="M43.500 25C44 18 48 16 52 16C59 16 62 21 61.500 29C61 35 58.500 38 57 39.500L57 46L49.500 46L49.500 42.500C46.500 43 43.800 42 43.800 40Q44.500 39 43.800 38.200Q43 37.500 44 36.600Q42.800 35.500 43.500 34L40.500 32.800Q42.300 30 43.300 27.500z" fill="${skin}"/><path d="M49.500 42.500Q54 42 57 38L57 46L49.500 46z" fill="rgba(90,40,20,.18)"/>
-  <path d="M44.200 27.300q2.300-1.500 5-.3" stroke="${hair}" stroke-width="1" fill="none" stroke-linecap="round"/><path d="M45 30q1.700-1.100 3.400 0q-1.700 1-3.400 0z" fill="#fff"/><circle cx="46.300" cy="30" r=".85" fill="#2a1a14"/><path d="M44.800 29.500q1.900-1.400 3.900 0" stroke="#3a2418" stroke-width=".6" fill="none"/><path d="M44 37.400q1.700.5 3.200-.1" stroke="#9a4f45" stroke-width="1" fill="none" stroke-linecap="round"/><path d="M42.200 32.600q1 .6 2 0" stroke="rgba(120,60,40,.5)" stroke-width=".6" fill="none"/><ellipse cx="49" cy="35" rx="2.600" ry="1.800" fill="rgba(200,90,70,.16)"/>
-  <ellipse cx="54" cy="31.500" rx="1.600" ry="2.500" fill="${skin2}"/>
+  <path d="M49.500 36h5q-.3 7 1.500 11l-7.500 1q1.500-5 1-12z" fill="${skin2}"/>
+  
+  <path d="${fem
+    ?(long?'M49 45.500C45.500 48 43.500 54 43.800 60C44 66 47 70 47.800 76C47.500 90 43 112 40 132Q53 139 67 132C64 112 58.500 92 57.300 77C57.300 70 61.500 63 61 55C60.500 49 57 45.500 54 45z'
+          :'M49 45.500C45.500 48 43.500 54 43.800 60C44 66 47.500 70 48 75C48 81 45 87 44.500 98Q52 102 61 98C62.500 89 58 82 57.300 76C57.300 70 61.500 63 61 55C60.500 49 57 45.500 54 45z')
+    :(long?'M49 45C44.500 47 42.500 53 43 61C43.500 69 46.500 75 46.500 82C46 98 44 118 43 133Q53 137 64 133C62.500 114 58.500 94 58.500 78C59.500 70 63.500 62 62.500 53C61.500 47 57.500 44.500 54 44.500z'
+          :'M49 45C44.500 47 43 53 43.500 61C44 72 45.500 85 45.500 99Q52.500 101 60 99C60.500 88 60 78 60.500 70C61.500 64 63.500 59 62.500 53C61.500 47 57.500 44.500 54 44.500z')}" fill="${top}"/>
+  <path d="${long?(fem?'M56 46C61 50 61.500 58 60 63C58 70 56.500 72 57.300 77C58.500 92 64 112 67 132L59 134.500C57 112 52.500 92 53 77C53.500 68 58 58 56 46z':'M56 45C62 48 63.500 56 62 62C60.500 70 58.500 74 58.500 80C58.500 96 62.500 116 64 133L57 135C55.500 114 54 94 54.500 80C55 68 59 58 56 45z')
+    :(fem?'M56 46C61 50 61.500 58 60 63C58 70 56.500 71 57.300 76C58 82 62.500 89 61 98L55.500 100C56 90 52.500 82 53 76C53.500 68 58 58 56 46z':'M56 45C62 48 63.500 56 62 62C60 70 60.500 84 60 99L54.500 100C54.500 90 54 80 55 70C56 62 59 56 56 45z')}" fill="${top2}"/>
+  <path d="M48 49C45 53 44.500 59 45.500 64C46.500 68 49 71 49.500 75" stroke="rgba(255,255,255,.22)" stroke-width="1.800" fill="none" stroke-linecap="round"/>
+  ${long?`<path d=\"M${fem?'48 75.500Q52.500 77.500 57.300 76':'46.800 81Q52.500 83 58.500 79.500'}\" stroke=\"rgba(0,0,0,.25)\" stroke-width=\"2\" fill=\"none\"/>`:''}
+  <path d="M48 46L50.500 53L53 48L56 51.500L57 45.500L53 44z" fill="${top2}"/>
+  <g transform="translate(52 40) scale(.82) translate(-52 -44)"><path d="M43.500 25C44 18 48 16 52 16C59 16 62 21 61.500 29C61 35 58.500 38 57 39.500L57 46L49.500 46L49.500 42.500C46.500 43 43.800 42 43.800 40Q44.500 39 43.800 38.200Q43 37.500 44 36.600Q42.800 35.500 43.500 34L40.500 32.800Q42.300 30 43.300 27.500z" fill="${skin}"/><path d="M49.500 42.500Q54 42 57 38L57 46L49.500 46z" fill="rgba(90,40,20,.18)"/>
+<ellipse cx="54" cy="31.500" rx="1.600" ry="2.500" fill="${skin2}"/>
   <path d="M43 25q0-12 11-11q11 1 9 16q-1 8-6 9q3-7 0-11q-2 2-3-3q-5 2-11 0z" fill="${hair}"/>
   <path d="M45 22q6-7 13-3M47 19.500q8-3 12 4M56 18q5 4 4.500 11M58 24q2 5 0 9" stroke="rgba(255,235,200,.28)" stroke-width=".6" fill="none"/>
   ${fem&&style===0?'<path d="M55 17q12 1 10 19l5 23q-9 6-15-1l1-20z" fill="'+hair+'"/>':''}
@@ -409,11 +422,17 @@ function lower(d,air,s){
   const dp=c.dew_point_2m,feelDew=dp<40?'Dry air':dp<55?'Comfortable':dp<65?'Noticeable humidity':'Muggy';
   const dP=c.pressure_msl-(h.pressure_msl[s-3]??c.pressure_msl),trend=dP>2?'Currently rising rapidly':dP>.6?'Currently rising':dP<-2?'Currently falling rapidly':dP<-.6?'Currently falling':'Holding steady';
   const mi=c.visibility/5280,vis=mi>10?'Unlimited visibility':mi>5?'Good visibility':mi>1?'Reduced visibility':'Very poor visibility';
-  const compass_=`<svg viewBox="0 0 100 100" width="104" height="104" style="margin:auto auto 0" text-anchor="middle" fill="#fff"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="7"/><g font-size="8" font-weight="700"><text x="50" y="9" fill="#ff8a7a">N</text><text x="94" y="53">E</text><text x="50" y="97">S</text><text x="6" y="53">W</text></g><path transform="rotate(${c.wind_direction_10m+180} 50 50)" d="M50 12l5 11h-10z"/><text x="50" y="50" font-size="20" font-weight="600">${f(w)}</text><text x="50" y="65" font-size="11">mph</text></svg>`;
-  const pct=Math.max(0,Math.min(1,(c.pressure_msl-975)/70));
-  const gauge=`<svg viewBox="0 0 100 84" width="110" height="92" style="margin:auto auto 0" text-anchor="middle" fill="#fff"><path d="M20 78A40 40 0 1 1 80 78" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="8" stroke-linecap="round"/><path d="M20 78A40 40 0 1 1 80 78" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" pathLength="100" stroke-dasharray="${pct*100} 100"/><text x="50" y="52" font-size="17" font-weight="600">${(c.pressure_msl*.02953).toFixed(2)}</text><text x="50" y="68" font-size="11">inHg</text></svg>`;
+  const tick=(a,r1,r2,cx,cy)=>{const s=Math.sin(a*Math.PI/180),c_=-Math.cos(a*Math.PI/180);return `M${(cx+r1*s).toFixed(1)} ${(cy+r1*c_).toFixed(1)}L${(cx+r2*s).toFixed(1)} ${(cy+r2*c_).toFixed(1)}`};
+  const ticks=Array.from({length:72},(_,i)=>tick(i*5,40,47,50,50)).join('');
+  const compass_=`<svg viewBox="0 0 100 100" width="108" height="108" style="margin:auto auto 0" text-anchor="middle" fill="#fff"><circle cx="50" cy="50" r="43.500" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="10"/><path d="${ticks}" stroke="rgba(255,255,255,.3)" stroke-width=".6"/>
+    <g font-size="7.500" font-weight="700">${[['N',0,'#ff7a6a'],['NE',45],['E',90],['SE',135],['S',180],['SW',225],['W',270],['NW',315]].map(([n,a,col])=>`<text transform="rotate(${a} 50 50)" x="50" y="9.300" fill="${col||'rgba(255,255,255,.75)'}" font-size="${n.length>1?5.500:7.500}">${n}</text>`).join('')}</g>
+    <path transform="rotate(${c.wind_direction_10m+180} 50 50)" d="M50 11l6 11l-6-3l-6 3z"/><text x="50" y="52" font-size="19" font-weight="600">${f(w)}</text><text x="50" y="68" font-size="12" font-weight="600">mph</text></svg>`;
+  const pct=Math.max(0,Math.min(1,(c.pressure_msl-975)/70)),end=-140+280*pct;
+  const arc=Array.from({length:57},(_,i)=>tick(-140+i*5,38,45,50,52)).join('');
+  const gauge=`<svg viewBox="0 0 100 90" width="116" height="104" style="margin:auto auto 0" text-anchor="middle" fill="#fff"><path d="M23.300 83.800A41.500 41.500 0 1 1 76.700 83.800" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="9" stroke-linecap="round"/><path d="${arc}" stroke="rgba(255,255,255,.35)" stroke-width=".6"/><path d="M23.300 83.800A41.500 41.500 0 1 1 76.700 83.800" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="${pct*100} 100"/>
+    <circle cx="${50+41.5*Math.sin(end*Math.PI/180)}" cy="${52-41.5*Math.cos(end*Math.PI/180)}" r="5.200"/><text x="50" y="54" font-size="17" font-weight="600">${(c.pressure_msl*.02953).toFixed(2)}</text><text x="50" y="71" font-size="12" font-weight="600">inHg</text></svg>`;
   $('grid').innerHTML=
-    card(ic('M12 8a4 4 0 1 0 .01 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M5 19l1.500-1.500'),'UV index',rest<3?'Low rest of day':`Up to ${uvName(rest).toLowerCase()} today`,`<div class="big2">${uvName(uv)}</div><div class="bar" style="background:linear-gradient(90deg,#8bc800,#f5c400,#ff8a00,#f0402a,#9b3fd0)"><b style="left:${Math.max(6,Math.min(94,uv/11*100))}%;background:${uv<3?'#8bc800':uv<6?'#f5c400':uv<8?'#ff8a00':'#f0402a'}"></b></div>`)+
+    card(ic('M12 8a4 4 0 1 0 .01 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M5 19l1.500-1.500'),'UV index',rest<3?'Low rest of day':`Up to ${uvName(rest).toLowerCase()} today`,`<div class="big2">${uvName(uv)}</div><div class="bar" style="background:linear-gradient(90deg,#8bc800,#f5c400,#ff8a00,#f0402a,#9b3fd0)"><b style="left:${Math.max(6,Math.min(94,uv/11*100))}%;background:${uv<3?'#8bc800':uv<6?'#f5c400':uv<8?'#ff8a00':'#f0402a'}">${uv}</b></div>`)+
     card(ic('M12 3s7 7.5 7 12a7 7 0 0 1-14 0c0-4.500 7-12 7-12zM9 17l6-6'),'Humidity',dh>6?'Higher than yesterday':dh<-6?'Lower than yesterday':'Similar to yesterday',`<div class="big2">${hum}%</div><div class="bar"><i style="width:${hum}%;background:#8fe3f5"></i></div>`)+
     card(ic('M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h6'),'Wind',breeze,compass_)+
     card(ic('M9 14V5a2.500 2.500 0 0 1 5 0v9a4.500 4.500 0 1 1-5 0'),'Dew point',feelDew,`<div class="big2">${f(dp)}°</div>`)+
@@ -454,7 +473,8 @@ function show(d,air,alerts){
   if(alerts&&alerts.length){const a=alerts[0];$('alert').hidden=false;$('alert').innerHTML=`<div class="title">⚠︎ Severe weather alerts</div><div class="row">${esc(a.properties.headline||a.properties.event)}</div>`}else $('alert').hidden=true;
   let s=h.time.findIndex(t=>t.slice(0,13)===now.slice(0,13));if(s<0)s=0;
   const next=h.time.slice(s,s+24).map((t,j)=>s+j);
-  $('summary').textContent=`${word(c.weather_code,c.is_day)}. ${c.is_day?'High '+f(y.temperature_2m_max[T]):'Low '+f(y.temperature_2m_min[T+1])}°.`;
+  const about=t=>{const v=f(t),d=Math.floor(v/10)*10,u=v-d;return v<10&&v>-10?`around ${v}°`:v<0?`around ${v}°`:`in the ${u<4?'low':u<7?'mid':'upper'} ${d}s`};
+  $('summary').textContent=`${word(c.weather_code,c.is_day)}. ${c.is_day?'Highs today '+about(y.temperature_2m_max[T]):'Lows overnight '+about(y.temperature_2m_min[T+1])}.`;
   // hours, with sunrise and sunset slotted in where they fall
   let cols=[];next.forEach((n,j)=>{cols.push({n,j});events.forEach(e=>{if(next[j+1]!==undefined&&e.t>h.time[n]&&e.t<=h.time[next[j+1]]&&e.t>now)cols.push({e})})});
   const temps=next.map((n,j)=>j?h.temperature_2m[n]:c.temperature_2m),top=Math.max(...temps),low=Math.min(...temps),W=56;
@@ -465,21 +485,27 @@ function show(d,air,alerts){
     const n=col.n,t=temps[col.j],p=h.precipitation_probability[n]||0;pts.push([x,Y(t)]);
     out+=`<text x="${x}" y="24" font-size="12" opacity=".85">${col.j?hr(h.time[n]):'Now'}</text>${at(h.weather_code[n],h.is_day[n],x,36,30)}<text x="${x}" y="92" font-size="17" font-weight="600">${f(t)}°</text>${drop(x-13,162,p,'d'+(i++))}<text x="${x+6}" y="172" font-size="11">${p}%</text>`;
   });
-  $('hours').innerHTML=`<svg width="${W*cols.length}" height="182">${out}<polyline points="${pts.join(' ')}" fill="none" stroke="#ffe08a" stroke-width="1.700"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.200"/>`).join('')}</svg>`;
+  $('hours').innerHTML=`<svg width="${W*cols.length}" height="182">${out}<defs><linearGradient id="tl" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="112" y2="140"><stop offset="0" stop-color="#ffd23f"/><stop offset=".45" stop-color="#ffe9a8"/><stop offset="1" stop-color="#e6eeff"/></linearGradient></defs><polyline points="${pts.join(' ')}" fill="none" stroke="url(#tl)" stroke-width="1.900"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.200"/>`).join('')}</svg>`;
   // rain or snow amounts, only when some is coming
   const six=next.slice(0,12),amt=six.map(n=>h.precipitation[n]||0),sum=amt.reduce((a,b)=>a+b,0),maxA=Math.max(...amt,.1);
   $('rain').hidden=!sum;
   if(sum)$('rain').innerHTML=`<svg width="${six.length*60}" height="150">${six.map((n,j)=>{const x=j*60+30,hh=amt[j]?Math.max(4,amt[j]/maxA*84):0;return `<text x="${x}" y="16" font-size="12" opacity=".85">${hr(h.time[n])}</text><rect x="${x-24}" y="${122-hh}" width="48" height="${hh}" fill="rgba(160,225,235,.55)"/><rect x="${x-24}" y="${122-hh}" width="48" height="2" fill="#c8f4f8" opacity="${hh?1:0}"/><text x="${x}" y="142" font-size="12" font-weight="600">${amt[j].toFixed(2)}</text>`}).join('')}<text x="12" y="142" font-size="11">in</text></svg>`;
   // one tip card
-  const total=amt.reduce((a,b)=>a+b,0),wetNext=next.slice(1,13).find(n=>h.precipitation_probability[n]>=50);
+  const total=amt.reduce((a,b)=>a+b,0),wetNext=next.slice(1,13).find(n=>h.precipitation_probability[n]>=50),tips=[];
   if(wetNext!==undefined){const sn=kind(h.weather_code[wetNext])==='snow';
-    $('tip').innerHTML=`<div class="title">${sn?'❄︎ Bundle up!':'☂︎ Grab an umbrella!'}</div><div class="row"><span>${sn?'Snow':'Rain'} likely around ${hr(h.time[wetNext])}</span><span class="big">${total.toFixed(2)}<small> in</small></span></div>`}
-  else if(c.is_day&&set_>now){
-    const p=Math.max(0,Math.min(1,mins(y.sunrise[T],now)/mins(y.sunrise[T],set_))),a=Math.PI*(1-p),sx=70+55*Math.cos(a),sy=66-55*Math.sin(a);
-    $('tip').innerHTML=`<div class="title">☼ Don’t miss the sunset</div><div class="row"><span>Sunset will be at ${clock(set_)}</span><svg width="140" height="72" fill="none" stroke="#fff"><path d="M15 66a55 55 0 0 1 110 0" stroke-width="1.500"/><path d="M0 66h140" opacity=".4"/><circle cx="${sx}" cy="${sy}" r="5" fill="#ffd05a" stroke="none"/></svg></div>`}
-  else{const diff=f(y.temperature_2m_max[T]-y.temperature_2m_max[0]);
-    $('tip').innerHTML=`<div class="title">🌡︎ Today’s temperature</div><div class="row"><span>${diff===0?'Expect the same as yesterday':`${diff>0?'Warmer':'Colder'} than yesterday`}</span><span class="big">${Math.abs(diff)}°</span></div>`}
-  $('days').innerHTML=y.time.map((t,j)=>{const p=y.precipitation_probability_max[j]||0;return `<div class="d"><span class="n">${j===0?'Yesterday':j===1?'Today':new Date(t+'T12:00').toLocaleDateString('en-US',{weekday:'short'})}</span>${j?`<span class="p"><svg style="width:9px;height:12px;margin-right:3px" viewBox="-5 -3 10 15"><path d="M0-3q5 6.500 5 9.500a5 5 0 0 1-10 0q0-3 5-9.500z" fill="#bfe6ff"/></svg>${p}%</span>${icon(y.weather_code[j],1)}${icon(y.weather_code[j],0)}`:''}<span class="hi">${f(y.temperature_2m_max[j])}°</span><span class="lo">${f(y.temperature_2m_min[j])}°</span></div>`}).join('');
+    tips.push(`<div class="title">${sn?'❄︎ Bundle up!':'☂︎ Grab an umbrella!'}</div><div class="row"><span>${sn?'Snow':'Rain'} likely around ${hr(h.time[wetNext])}</span><span class="big">${total.toFixed(2)}<small> in</small></span></div>`)}
+  if(c.is_day&&set_>now){
+    const p=Math.max(0,Math.min(1,mins(y.sunrise[T],now)/mins(y.sunrise[T],set_))),a=Math.PI*(1-p),sx=70+55*Math.cos(a),sy=56-48*Math.sin(a);
+    tips.push(`<div class="title">☼ Don’t miss the sunset</div><div class="row"><span>Sunset will be at ${clock(set_)}</span><svg width="130" height="60" viewBox="0 0 140 62" fill="none" stroke="#fff"><path d="M15 56a55 48 0 0 1 110 0" stroke-width="1.500"/><path d="M0 56h140" opacity=".4"/><circle cx="${sx}" cy="${sy}" r="5" fill="#ffd05a" stroke="none"/></svg></div>`)}
+  const sunny=y.time.findIndex((t,j)=>j>T&&y.weather_code[j]<=1);
+  if(sunny>0)tips.push(`<div class="title">☼ Sunny day ahead</div><div class="row"><span>Expect ${sunny===T+1?'tomorrow':new Date(y.time[sunny]+'T12:00').toLocaleDateString('en-US',{weekday:'long'})} to be the next sunny day</span></div>`);
+  const diff=f(y.temperature_2m_max[T]-y.temperature_2m_max[0]);
+  tips.push(`<div class="title">🌡︎ Today’s temperature</div><div class="row"><span>${diff===0?'Expect the same as yesterday':`${diff>0?'Warmer':'Colder'} than yesterday`}</span><span class="big">${Math.abs(diff)}°</span></div>`);
+  $('tip').innerHTML=`<div class="pages">${tips.map(t=>`<div class="page">${t}</div>`).join('')}</div><div class="dots">${tips.map((t,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`;
+  const tp=$('tip').querySelector('.pages');tp.onscroll=()=>{const i=Math.round(tp.scrollLeft/tp.clientWidth);$('tip').querySelectorAll('.dots i').forEach((e,j)=>e.className=i===j?'on':'')};
+  const dayRow=(t,j,id)=>{const p=y.precipitation_probability_max[j]||0;return `<div class="d${j?'':' past'}"><span class="n">${j===0?'Yesterday':j===1?'Today':new Date(t+'T12:00').toLocaleDateString('en-US',{weekday:'short'})}</span>${j?`<span class="p"><svg style="width:16px;height:18px" viewBox="-8 -5 16 18">${drop(0,0,p,id+j)}</svg>${p}%</span>${icon(y.weather_code[j],1)}${icon(y.weather_code[j],0)}`:''}<span class="hi">${f(y.temperature_2m_max[j])}°</span><span class="lo">${f(y.temperature_2m_min[j])}°</span></div>`};
+  $('days').innerHTML=y.time.slice(0,9).map((t,j)=>dayRow(t,j,'dd')).join('')+(y.time.length>9?`<button class="all">${y.time.length-1}-day forecast ›</button>`:'');
+  const all=$('days').querySelector('.all');if(all)all.onclick=()=>{$('long').innerHTML=`<div class="wrap"><div class="top"><b>${y.time.length-1}-day forecast</b><button id="close">Done</button></div><div class="glass">${y.time.map((t,j)=>dayRow(t,j,'dl').replace('<span class="n">',`<span class="n">`).replace(/<span class="n">([A-Z][a-z]{2})<\/span>/,(m,d)=>`<span class="n">${d} ${+t.slice(8)}</span>`)).join('')}</div></div>`;$('long').hidden=false;$('close').onclick=()=>$('long').hidden=true};
   lower(d,air,s);
   $('data').hidden=false;
 }
@@ -489,7 +515,7 @@ async function load(){
   $('place').textContent=p.name;
   const q=`latitude=${p.lat}&longitude=${p.lon}&timezone=auto`;
   try{
-    const r=await fetch(`https://api.open-meteo.com/v1/forecast?${q}&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&forecast_days=10&past_days=1&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,dew_point_2m,visibility&hourly=apparent_temperature,wind_speed_10m,relative_humidity_2m,uv_index,pressure_msl,precipitation,temperature_2m,precipitation_probability,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max`,{cache:'no-store'});
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?${q}&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&forecast_days=16&past_days=1&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,dew_point_2m,visibility&hourly=apparent_temperature,wind_speed_10m,relative_humidity_2m,uv_index,pressure_msl,precipitation,temperature_2m,precipitation_probability,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max`,{cache:'no-store'});
     if(!r.ok)throw 0;
     const d=await r.json();
     let air=null;try{air=await(await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${q}&current=us_aqi`)).json()}catch(e){}
@@ -523,13 +549,20 @@ function locate(){
 let shown=[],hunt=0,timer;
 const places=()=>get('wxlist',[{lat:40.856,lon:-73.2007,name:'Smithtown',area:'New York'}]);
 const row=(p,i,del)=>`<div class="pl"><button class="go" data-i="${i}">${esc(p.name)}<small>${esc(p.area||'')}</small></button>${del?`<button class="x" data-x="${i}" aria-label="Remove">×</button>`:''}</div>`;
+function dots(){
+  const list=places().slice(0,6),at_=(p)=>!follow&&p.name===place.name;
+  $('pages').innerHTML=`<button data-p="-1" class="${follow?'on':''}" aria-label="My location"><svg viewBox="0 0 12 16" style="opacity:${follow?1:.4}"><path d="M6 0a6 6 0 0 1 6 6c0 4-6 10-6 10S0 10 0 6a6 6 0 0 1 6-6zm0 4a2 2 0 1 0 0 4a2 2 0 0 0 0-4z"/></svg></button>`+list.map((p,i)=>`<button data-p="${i}" class="${at_(p)?'on':''}" aria-label="${esc(p.name)}"><i></i></button>`).join('');
+}
+$('pages').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.p;scrollTo(0,0);
+  if(i<0){follow=true;set('wxfollow',true);dots();locate()}else{const p=places()[i];follow=false;set('wxfollow',false);place={lat:p.lat,lon:p.lon,name:p.name};set('wxplace',place);dots();load()}};
+addEventListener('scroll',()=>{$('stick').innerHTML=`${esc($('place').textContent)}<span>${$('temp').textContent} ${esc($('cond').textContent)}</span>`;$('stick').classList.toggle('on',scrollY>150)},{passive:true});
 function home(){
   shown=places();
   $('found').innerHTML=`<div class="glass"><div class="pl"><button class="go" data-here="1">⌖ Use my location<small>${follow?'Following you now':'Follow where you are'}</small></button></div></div>`+
     (shown.length?`<div class="glass">${shown.map((p,i)=>row(p,i,true)).join('')}</div>`:'');
 }
 function openSheet(typing){$('sheet').hidden=false;$('q').value='';home();if(typing)$('q').focus()}
-function closeSheet(){$('q').blur();$('sheet').hidden=true;clearTimeout(timer);hunt++}
+function closeSheet(){dots();$('q').blur();$('sheet').hidden=true;clearTimeout(timer);hunt++}
 function pick(p){
   follow=false;set('wxfollow',false);place={lat:p.lat,lon:p.lon,name:p.name};set('wxplace',place);
   set('wxlist',[p,...places().filter(o=>!(o.name===p.name&&o.area===p.area))].slice(0,8));
@@ -541,7 +574,7 @@ $('done').onclick=closeSheet;
 $('found').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.here){follow=true;set('wxfollow',true);closeSheet();scrollTo(0,0);locate()}
-  else if(b.dataset.x!==undefined){set('wxlist',places().filter((p,i)=>i!==+b.dataset.x));home()}
+  else if(b.dataset.x!==undefined){set('wxlist',places().filter((p,i)=>i!==+b.dataset.x));home();dots()}
   else pick(shown[+b.dataset.i]);
 };
 $('q').oninput=()=>{
@@ -556,6 +589,7 @@ $('q').oninput=()=>{
     }catch(e){if(n===hunt)$('found').innerHTML='<div class="glass"><div class="none">Search isn’t working right now</div></div>'}
   },300);
 };
+dots();
 const saved=get('wxlast3',null);
 if(saved&&saved.p.name===place.name){try{$('place').textContent=place.name;show(saved.d,saved.air)}catch(e){}}
 follow?locate():load();
