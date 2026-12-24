@@ -57,8 +57,7 @@ nav{font-size:15px}nav button{padding:18px}
 #list li.drag{background:#333;border-radius:12px;transform:scale(1.03)}
 #now{font-size:15px}
 #drift{position:absolute;left:14px;right:14px;top:-11px;width:calc(100% - 28px);height:16px;pointer-events:none}
-#list{flex:1 1 0;height:auto;min-height:60px}
-#np{flex:1 1 0;min-height:200px;display:flex;align-items:stretch;gap:12px;padding:12px;overflow:hidden}
+#np{flex:none;height:180px;display:flex;align-items:stretch;gap:12px;padding:12px;overflow:hidden}
 #np[hidden]{display:none}
 #banner{display:flex;flex:0 0 32%;align-self:flex-start;min-height:90px;align-items:center;justify-content:center;font-size:18px;text-align:center}
 #songs{flex:1;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-left:1px solid #444;padding-left:12px;text-align:left}
@@ -70,7 +69,7 @@ nav{font-size:15px}nav button{padding:18px}
 </style></head><body>
 <h1 id="title" role="status">Loading stations…</h1>
 <div class="right"><button id="scan">Scan</button><button id="dots" aria-label="Menu">⋮</button></div>
-<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><small style="padding:8px 16px;color:#999">Version 29</small></div>
+<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><small style="padding:8px 16px;color:#999">Version 31</small></div>
 <section class="card">
 <div class="top"><button id="power" aria-label="Play or stop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e53935" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></svg></button><button id="rec" aria-label="Record"><i></i></button></div>
 <div id="tune"><button class="arrow" id="prev" aria-label="Previous station">‹</button><div id="freq"><span id="num">92.3</span><span id="unit"><button id="star" aria-label="Favorite">☆</button>MHz</span></div><button class="arrow" id="next" aria-label="Next station">›</button></div>
