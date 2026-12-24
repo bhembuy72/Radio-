@@ -334,6 +334,9 @@ function media(title,artist,art){
   try{
     m.setActionHandler('previoustrack',()=>skip(-1));
     m.setActionHandler('nexttrack',()=>skip(1));
+    m.setActionHandler('play',()=>tune(i));
+    m.setActionHandler('pause',()=>stopRadio());
+    m.setActionHandler('stop',()=>stopRadio());
   }catch(e){}
 }
 const MOUNTS={'98.3':['WKJYFM','WKJYFMAAC'],'94.3':['WWSKFM','WWSKFMAAC'],'97.5':['WALKFM','WALKFMAAC'],'103.1':['WWWFFM','WWWFFMAAC','WBZOFM','WBZOFMAAC']};
@@ -462,7 +465,7 @@ function tune(n){
 }
 $('a').onerror=()=>fail();
 $('a').onplaying=()=>{showName()};
-$('a').onpause=()=>{if($('a').paused)$('title').textContent='Radio off'};
+$('a').onpause=()=>{if($('a').paused)$('title').textContent=wanted&&!blocked?'Paused, will resume':'Radio off'};
 $('power').onclick=()=>{$('a').paused?tune(i):$('a').pause()};
 $('prev').onclick=()=>tune(i-1);$('next').onclick=()=>tune(i+1);
 const pad=document.querySelector('.pad');
@@ -477,7 +480,7 @@ function snap(){
   const v=+$('dial').value,d=n=>Math.abs(all[n].f-v);
   const best=all.reduce((k,x,n)=>d(n)<d(k)?n:k,0);
   if(all.length&&d(best)<0.35)return tune(best);
-  $('a').pause();
+  wanted=false;endDrop();$('a').pause();
   setTimeout(()=>{$('title').textContent='No station at '+v.toFixed(1)},80);
 }
 $('scan').onclick=()=>locate();
@@ -573,14 +576,16 @@ const baseTune=tune;
 tune=function(n){
   if(!all.length)return;
   attempt=0;unlock();endDrop();staticOff();staticOn();
+  blocked=false;
   baseTune(n);
+  wanted=!!all[i].url;
   if(!all[i].url)setTimeout(staticOn,100);
 };
 const baseFail=fail;
 fail=function(e){
   if(e&&e.name==='AbortError'||live)return;
   const x=all[i];
-  if(e&&e.name==='NotAllowedError'){staticOff();$('title').textContent='Tap power to play';return}
+  if(e&&e.name==='NotAllowedError'){staticOff();blocked=true;$('title').textContent='Tap anywhere to play';return}
   if(x&&x.urls&&attempt<x.urls.length-1){
     if($('a').src!==x.urls[attempt])return;
     $('a').src=x.urls[++attempt];$('a').play().catch(fail);return;
@@ -591,23 +596,27 @@ $('a').onerror=()=>fail();
 const basePlaying=$('a').onplaying,basePause=$('a').onpause;
 $('a').onplaying=basePlaying;
 $('a').onpause=basePause;
-$('power').onclick=()=>{
-  if(noise){staticOff();$('a').pause();$('title').textContent='Radio off'}
-  else if($('a').paused)tune(i);
-  else $('a').pause();
-};
+$('power').onclick=()=>{wanted&&!blocked?stopRadio():tune(i)};
 const baseSnap=snap;
 snap=function(){baseSnap();if($('a').paused)setTimeout(staticOn,100)};
 pad.onpointerup=()=>{if(sliding){sliding=false;snap()}};
 $('dial').onchange=snap;
 pad.addEventListener('pointerdown',unlock);
-// iPhones usually block sound until the first tap, so fall back to asking for one
+// start on open; if the iPhone blocks it, the first tap anywhere starts it
 function startUp(){
   const x=all[i],a=$('a');
-  if(!x||x.f!=='103.1'||!x.url||!a.paused)return;
-  a.src=x.url;
-  a.play().catch(()=>{if(a.paused&&all[i]===x)$('title').textContent='Tap ⏻ for The Wolf'});
+  if(!x||!x.url||!a.paused)return;
+  wanted=true;a.src=x.url;
+  a.play().catch(e=>{if(e&&e.name==='NotAllowedError'&&a.paused&&all[i]===x){blocked=true;$('title').textContent='Tap anywhere to play'}});
 }
+function firstTap(e){
+  if(!blocked||!$('a').paused)return;
+  // the play buttons, dial and stations start it themselves
+  if(e.target.closest&&e.target.closest('#power,#prev,#next,.pad,li'))return;
+  tune(i);
+}
+document.addEventListener('click',firstTap);
+document.addEventListener('touchend',firstTap);
 scan().then(()=>{startUp();locate(true)});
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 function snow(){
@@ -683,19 +692,41 @@ document.addEventListener('touchmove',e=>{
 },{passive:false});
 document.addEventListener('touchend',settle);
 document.addEventListener('touchcancel',settle);
-// Lost signal: if a playing station stops moving, play static and keep trying to reconnect.
-let live=false,lostAt=0,stuck=0,last=0;
+// Keep playing unless stopped: after lost signal, a phone call, etc., keep trying until it is back.
+let wanted=false,blocked=false,live=false,lostAt=0,stuck=0,last=0;
 function endDrop(){live=false;stuck=0;last=0;if(lostAt){lostAt=0;staticOff()}}
-$('a').addEventListener('playing',()=>{live=true;stuck=0});
-$('a').addEventListener('pause',()=>{if(!lostAt&&$('a').paused)live=false});
-$('power').addEventListener('click',endDrop,true);
-setInterval(()=>{
+function stopRadio(){wanted=false;endDrop();staticOff();$('a').pause();$('title').textContent='Radio off'}
+$('a').addEventListener('playing',()=>{live=true;blocked=false;stuck=0;if(lostAt){lostAt=0;staticOff()}showName()});
+function retry(){
+  const a=$('a'),x=all[i];
+  if(!x||!x.url)return;
+  // try the station's other addresses in turn
+  const urls=x.urls&&x.urls.length?x.urls:[x.url];
+  attempt=(attempt+1)%urls.length;last=0;
+  a.src=urls[attempt];a.play().catch(()=>{});
+}
+function watch(){
   const a=$('a');
-  if(!live)return;
-  if(a.currentTime>last){last=a.currentTime;stuck=0;if(lostAt){lostAt=0;staticOff()}return}
-  if(++stuck<3)return;
-  if(!lostAt){lostAt=Date.now();staticOn(true)}
-  else if(!noise)staticOn(true); // keep the static going until the station is back
-  if(stuck%6===0){last=0;a.src=a.src;a.play().catch(()=>{})}
-},1000);
+  if(!wanted||blocked)return;
+  if(navigator.audioSession&&navigator.audioSession.state==='interrupted')return;
+  if(!a.paused&&!a.ended&&!a.error&&a.currentTime>last){
+    last=a.currentTime;stuck=0;live=true;if(lostAt){lostAt=0;staticOff()}
+    if($('title').textContent==='Paused, will resume')showName();return;
+  }
+  stuck++;
+  // paused by the phone itself (a call, a video): stay quiet, then take it back
+  const taken=a.paused&&!a.ended&&!a.error&&!lostAt;
+  if(!taken&&live&&stuck>=3){
+    if(!lostAt){lostAt=Date.now();staticOn(true)}
+    else if(!noise)staticOn(true); // keep the static going until the station is back
+  }
+  if(stuck%(taken?4:8)===0)retry();
+}
+setInterval(watch,1000);
+// signal back, or you came back to the app: try right away
+function now(){const a=$('a');if(wanted&&!blocked&&(a.paused||a.error||a.ended||lostAt))retry()}
+window.addEventListener('online',now);
+window.addEventListener('pageshow',now);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)now()});
+if(navigator.audioSession&&navigator.audioSession.addEventListener)navigator.audioSession.addEventListener('statechange',now);
 </script></body></html>
