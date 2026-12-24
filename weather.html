@@ -19,6 +19,7 @@ h1 svg{width:16px;height:20px;flex:none}
 #temp{font-size:76px;font-weight:300;letter-spacing:-2px;line-height:1;margin-top:40px}
 #cond{font-size:22px;font-weight:500;margin-top:20px;max-width:240px}
 #info{position:absolute;left:28px;bottom:4px;font-size:15px;line-height:1.35;font-weight:500}
+#bush{position:absolute;right:8px;bottom:38px;width:150px;height:62px}
 #who{position:absolute;right:36px;bottom:14px;width:94px;height:188px}
 #who svg{width:100%;height:100%;overflow:visible}
 #who .flap,#who #pony{animation:flap .55s ease-in-out infinite alternate;transform-origin:58px 56px}
@@ -94,9 +95,9 @@ nav{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 <main>
 <div id="scene"></div>
 <div class="hero">
-<h1><svg viewBox="0 0 16 20" fill="none" stroke="#fff" stroke-width="1.7"><path d="M8 19C3.500 14 1 10.800 1 7.500a7 7 0 0 1 14 0C15 10.800 12.500 14 8 19z"/><circle cx="8" cy="7.500" r="2.400"/></svg><span id="place">Weather</span><small style="margin-left:auto;font-size:13px;font-weight:600;opacity:.7">Version 37</small></h1>
+<h1><svg viewBox="0 0 16 20" fill="none" stroke="#fff" stroke-width="1.7"><path d="M8 19C3.500 14 1 10.800 1 7.500a7 7 0 0 1 14 0C15 10.800 12.500 14 8 19z"/><circle cx="8" cy="7.500" r="2.400"/></svg><span id="place">Weather</span><small style="margin-left:auto;font-size:13px;font-weight:600;opacity:.7">Version 45</small></h1>
 <div id="temp">--°</div><div id="cond">Loading…</div>
-<div id="ground"></div><div id="info"></div><div id="who"></div>
+<div id="ground"></div><div id="info"></div><div id="bush" hidden><svg viewBox="0 0 150 62" width="100%" height="100%"><path d="M4 60C2 52 9 46 20 46C26 46 30 43 36 40C44 36 52 37 57 33C62 17 74 9 88 11C96 4 112 4 117 16C128 17 133 26 134 35C144 38 149 47 146 60Z" fill="#1f9a86"/><path d="M88 60C92 46 104 40 116 42C118 30 128 30 134 35C144 38 149 47 146 60Z" fill="#17877a"/></svg></div><div id="who"></div>
 </div>
 <div id="msg" hidden></div>
 <div id="data" hidden style="position:relative">
@@ -249,7 +250,7 @@ function scene(code,day,sun){
     if(day)s+='<circle cx="212" cy="70" r="14" fill="#ffd04a"/><circle cx="212" cy="70" r="24" fill="#ffd04a" opacity=".2"/><circle cx="231" cy="94" r="5" fill="#fff" opacity=".35"/><circle cx="243" cy="111" r="8" fill="#fff" opacity=".25"/>';
     else{s+='<path d="M240 70a17 17 0 1 0 14 27a29 29 0 0 1-14-27z" fill="#dfe8ff"/>';[[196,74,5],[318,52,4],[362,128,3.2],[214,178,3],[252,34,3],[300,104,2.4]].forEach(([x,y,r])=>s+=`<path d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}z" fill="#fff" opacity=".85"/>`)}
   }
-  if(k==='storm')s+='<g class="tw"><path d="M322 80l-13 24h10l-8 20l24-28h-11l9-16z" fill="#ffd23f"/></g>';
+  if(k==='storm')s+='<g class="tw"><path d="M262 66l-19 34h14l-11 28l35-40h-16l13-22z" fill="#ffd23f"/></g>'+cloud(230,30,1.35,.95);
   if(code===2&&day)s+=cloud(222,66,1,.9);
   if(code===3||(wet&&k!=='storm')||snow)s+=cloud(286,48,1.15,.9)+cloud(188,92,.6,.45);
   
@@ -258,7 +259,8 @@ function scene(code,day,sun){
   if(snow)s+='<g stroke="#fff" stroke-width="1.300" opacity=".75">'+[[196,108],[236,70],[360,150],[214,190],[372,230],[182,250]].map(([x,y])=>`<path d="M${x-4} ${y}h8M${x-2} ${y-3.500}l4 7M${x+2} ${y-3.500}l-4 7"/>`).join('')+'</g>';
   const sc=$('scene');if(sky)b=sky[4];
   sc.style.background=sky?`linear-gradient(${sky[0]},${sky[1]} 26%,${sky[2]} 48%,${sky[3]} 68%,${sky[4]})`:`linear-gradient(${a},${b})`;
-  sc.innerHTML=`<svg viewBox="0 0 390 390" preserveAspectRatio="xMidYMin slice" width="100%" height="100%">${s}</svg>`;
+  sc.innerHTML=`<svg viewBox="0 0 390 390" preserveAspectRatio="xMidYMin slice" width="100%" height="100%"><g transform="translate(0 22)">${s}</g></svg>`;
+  bush();
   const st=document.documentElement.style;st.setProperty('--bg',b);st.setProperty('--card','rgba(10,25,60,.17)');st.background=b;
   const fx=$('fx');fx.textContent='';
   weatherOnBox(snow?'snow':wet?'rain':null,[65,67,75,82,86,95,96,99].includes(code));
@@ -272,6 +274,10 @@ function scene(code,day,sun){
   }
 }
 let outfit=null,walkRaf;
+function bush(){
+  if(!outfit)return;const [feel,code,day,wind]=outfit;
+  $('bush').hidden=!(day&&code<=2&&feel>=55&&feel<=85&&wind<18)||$('who').classList.contains('object');
+}
 // some weather gets a picture instead of a person
 function artFor(code,day,feel,wind){
   const k=kind(code),spark=(x,y,z)=>`<path class="tw" d="M${x} ${y-z}q${z*.15} ${z*.85} ${z} ${z}q-${z*.85} ${z*.15}-${z} ${z}q-${z*.15}-${z*.85}-${z}-${z}q${z*.85}-${z*.15} ${z}-${z}z" fill="#fff"/>`;
@@ -282,9 +288,9 @@ function artFor(code,day,feel,wind){
     <ellipse cx="80" cy="166" rx="76" ry="9" fill="rgba(5,10,35,.35)"/><path d="M10 164L62 76l52 88z" fill="#31416f"/><path d="M62 76l56 10l36 70l-40 8z" fill="#232f55"/>
     <path d="M32 164L62 100l30 64z" fill="#ff8a4c"/><path d="M62 100L48 164H32z" fill="#3c5087"/><path d="M62 100l16 64h14z" fill="#3c5087"/><path d="M50 164l12-46l11 46z" fill="#ffc166"/>
     <path d="M62 76v-8M118 86l34 76M10 164L2 172" stroke="#aab6dc" stroke-width="1.500"/><g class="tw"><path d="M136 166q-10-9-2-20q1 7 6 8q-2-11 6-16q-1 9 5 15q4 11-6 13z" fill="#ff9a3c"/><path d="M141 165q-5-5 1-12q6 7 1 12z" fill="#ffd45a"/></g><path d="M128 170l26-6M128 164l26 7" stroke="#7a4b30" stroke-width="3.500" stroke-linecap="round"/>`;
-  else if((k==='clear'||k==='part')&&!day)s=`<defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#ff9d1c"/></linearGradient></defs>
-    <path d="M78 22C128 30 150 78 130 122C110 166 56 172 26 144C62 142 88 116 88 82C88 56 84 37 78 22z" fill="url(#mg)"/>
-    <g fill="#f08a12" opacity=".7"><circle cx="120" cy="84" r="8"/><circle cx="108" cy="126" r="11"/><circle cx="72" cy="150" r="5"/><circle cx="112" cy="56" r="4"/></g>
+  else if((k==='clear'||k==='part')&&!day)s=`<defs><linearGradient id="mg" x1=".7" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#ffd500"/><stop offset=".55" stop-color="#ffb400"/><stop offset="1" stop-color="#ff8a00"/></linearGradient><linearGradient id="mh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6a08"/><stop offset="1" stop-color="#ff8c0a"/></linearGradient></defs>
+    <ellipse cx="116" cy="157" rx="34" ry="8" fill="rgba(10,15,45,.3)"/>
+    <g transform="translate(4 20) scale(.24) translate(0 0)"><path d="M390 30C480 60 555 135 586 220C540 232 538 312 600 330C588 430 532 522 440 572C420 524 345 524 335 602C212 606 102 540 50 438C80 440 110 432 138 428C150 478 250 476 247 380C345 320 405 190 390 30z" fill="url(#mg)"/><path d="M586 220C540 232 538 312 600 330L599 308C566 292 560 250 586 232z" fill="url(#mh)"/><circle cx="502" cy="238" r="23" fill="url(#mh)"/><circle cx="462" cy="423" r="40" fill="url(#mh)"/><circle cx="367" cy="462" r="22" fill="url(#mh)"/></g>
     ${k==='part'?cl(10,108,.9,'#c9d3ee','#9aa8d0'):''}${spark(34,52,9)}${spark(58,102,5)}${spark(140,36,6)}${spark(16,104,4)}`;
   else if(k==='storm')s=`${cl(34,26,1.25,'#9aa8c4','#74839f')}<path d="M92 96l-24 40h17l-9 30l36-44h-18l14-26z" fill="#ffd23f"/>${cl(4,70,.8,'#c3cde2','#97a6c4')}`;
   else if(k==='fog')s=`${cl(30,30,1.2,'#eef2f8','#c9d3e3')}<g stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".7"><path d="M24 122h112M44 142h104M20 162h80"/></g>`;
@@ -374,8 +380,8 @@ function walkIn(){
   cancelAnimationFrame(walkRaf);let turn=0;try{window.TURN=(+localStorage.getItem('wxwho')||0)+1;localStorage.setItem('wxwho',window.TURN%60)}catch(e){}try{turn=+localStorage.getItem('wxturn')||0;localStorage.setItem('wxturn',(turn+1)%3)}catch(e){}
   const art=(window.SHOWART!==undefined?window.SHOWART:turn===2)?artFor(outfit[1],outfit[2],outfit[0],outfit[3]):'';
   w.classList.toggle('object',!!art);
-  if(art){w.style.transform='';w.innerHTML=art;return}
-  w.innerHTML=person(...outfit);
+  if(art){w.style.transform='';w.innerHTML=art;bush();return}
+  w.innerHTML=person(...outfit);bush();
   const [feel,code,,wind]=outfit,k=kind(code),wet=k==='rain'||k==='storm',snowy=k==='snow';
   const hot=feel>=82&&!wet&&!snowy,warm=feel>=68&&!wet&&!snowy,windy=wind>=18&&!wet&&!snowy&&feel<68;
   // [shoulder, elbow] once standing
@@ -758,7 +764,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=37;
+const APPVER=45;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
