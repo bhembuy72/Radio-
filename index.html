@@ -60,16 +60,17 @@ nav{font-size:15px}nav button{padding:18px}
 <button id="add">Add to favorites</button>
 </section>
 <ul class="card" id="list"></ul>
-<nav><button id="tabF">Favorites</button><button id="tabS" class="on">Stations</button></nav>
+<nav><button id="tabF" class="on">Favorites</button><button id="tabS">Stations</button></nav>
 <audio id="a"></audio>
 <script>
 const $=id=>document.getElementById(id);
-let all=[],favs=[],i=0,onlyFavs=false;
+let all=[],favs=[],i=0,onlyFavs=true;
 try{favs=JSON.parse(localStorage.getItem('fmfavs'))||[]}catch(e){}
 const LI=[["88.1", ["WCWP"]], ["88.3", ["WLIW"]], ["88.5", ["WKWZ"]], ["88.7", ["WRHU"]], ["89.3", ["WGSS"]], ["90.1", ["WUSB"]], ["90.3", ["WHPC"]], ["91.9", ["WSHR"]], ["92.1", ["WLNG"]], ["92.9", ["WEHM"]], ["94.3", ["WWSK", "The Shark"]], ["95.3", ["WHFM"]], ["96.1", ["WJVC", "My Country 96"]], ["97.5", ["WALK 97", "WALK-FM"]], ["98.3", ["WKJY", "KJOY"]], ["101.7", ["WBEA"]], ["102.3", ["WBAB"]], ["102.5", ["WBAZ"]], ["103.1", ["WWWF", "103.1 The Wolf"]], ["103.9", ["WRCN", "LI News Radio"]], ["104.7", ["WHLI"]], ["105.3", ["WDRE", "Party 105"]], ["106.1", ["WBLI", "106.1 BLI"]], ["107.1", ["WLIR"]]];
 const HLS=!!document.createElement('audio').canPlayType('application/vnd.apple.mpegurl');
 const WBAB='https://sim-im-cmg.streamguys1.com/lon1023/lon1023-sgplayer-aac';
-const DIRECT={'102.3':WBAB};
+const STW='https://playerservices.streamtheworld.com/api/livestream-redirect/';
+const DIRECT={'102.3':[WBAB],'106.1':['https://sim-im-cmg.streamguys1.com/lon1061/lon1061-sgplayer-aac'],'97.5':[STW+'WALKFMAAC.aac',STW+'WALKFM.mp3']};
 let area='';
 try{area=localStorage.getItem('area')||''}catch(e){}
 async function find(terms){
@@ -88,7 +89,7 @@ async function find(terms){
 async function longIsland(){
   area='li';try{localStorage.setItem('area',area)}catch(e){}
   $('title').textContent='Scanning Long Island…';
-  all=await Promise.all(LI.map(async([f,t])=>{const d=DIRECT[f],s=d?null:await find(t);return{f,name:t[0],url:d||(s?s.url_resolved:'')}}));
+  all=await Promise.all(LI.map(async([f,t])=>{const s=await find(t),urls=[...(DIRECT[f]||[]),...(s?[s.url_resolved]:[])];return{f,name:t[0],url:urls[0]||'',urls}}));
   i=0;draw();
   $('title').textContent=all.filter(x=>x.url).length+' of '+all.length+' can stream';
 }
@@ -119,6 +120,7 @@ function draw(){
   $('list').innerHTML='';
   $('add').textContent=s&&favs.includes(s.f)?'In your favorites':'Add to favorites';
   const order=onlyFavs?favs.map(f=>all.findIndex(x=>x.f===f)).filter(n=>n>=0):all.map((x,n)=>n);
+  if(onlyFavs&&!order.length){const li=document.createElement('li');li.textContent='No favorites yet. Add them from Stations.';li.style.cssText='padding:14px 4px;font-size:15px';$('list').append(li)}
   order.forEach(n=>{
     const x=all[n];
     const fav=favs.includes(x.f);
@@ -160,7 +162,7 @@ function media(title,artist,art){
   if(!('mediaSession' in navigator))return;
   navigator.mediaSession.metadata=new MediaMetadata({title,artist,artwork:art?[{src:art}]:[]});
 }
-const FEEDS={'97.5':1461,'94.3':6077,'95.3':5901,'102.3':5901};
+const FEEDS={'95.3':5901,'102.3':5901,'106.1':5902};
 async function nowSong(){
   const el=$('song'),x=all[i],id=x&&FEEDS[x.f];
   if(!el||$('a').paused)return;
@@ -231,5 +233,58 @@ $('clear').onclick=()=>{if(confirm('Clear all favorites?')){favs=[];try{localSto
 for(const [id,v] of [['tabF',true],['tabS',false]])$(id).onclick=()=>{
   onlyFavs=v;$('tabF').className=v?'on':'';$('tabS').className=v?'':'on';draw();
 };
+let ctx,noise,attempt=0;
+function unlock(){
+  const C=window.AudioContext||window.webkitAudioContext;
+  if(!C)return;
+  ctx=ctx||new C();
+  if(ctx.state!=='running')ctx.resume();
+}
+document.addEventListener('pointerdown',unlock,true);
+document.addEventListener('click',unlock,true);
+function staticOn(){
+  if(!ctx||noise)return;
+  const buf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),d=buf.getChannelData(0);
+  for(let k=0;k<d.length;k++)d[k]=(Math.random()*2-1)*(Math.random()<.002?1:.45);
+  const src=ctx.createBufferSource(),band=ctx.createBiquadFilter(),gain=ctx.createGain();
+  src.buffer=buf;src.loop=true;band.type='bandpass';band.frequency.value=2200;band.Q.value=.4;gain.gain.value=.22;
+  src.connect(band);band.connect(gain);gain.connect(ctx.destination);src.start();noise=src;
+}
+function staticOff(){if(noise){noise.stop();noise=null}}
+const baseTune=tune;
+tune=function(n){
+  if(!all.length)return;
+  attempt=0;unlock();staticOn();
+  baseTune(n);
+  if(!all[i].url)setTimeout(staticOn,100);
+};
+const baseFail=fail;
+fail=function(e){
+  if(e&&e.name==='AbortError')return;
+  const x=all[i];
+  if(e&&e.name==='NotAllowedError'){staticOff();$('title').textContent='Tap power to play';return}
+  staticOn();
+  if(x&&x.urls&&attempt<x.urls.length-1){
+    if($('a').src!==x.urls[attempt])return;
+    $('a').src=x.urls[++attempt];$('a').play().catch(fail);return;
+  }
+  baseFail(e);
+};
+$('a').onerror=()=>fail();
+const basePlaying=$('a').onplaying,basePause=$('a').onpause;
+$('a').onplaying=()=>{setTimeout(()=>{if(!$('a').paused)staticOff()},500);basePlaying()};
+$('a').onwaiting=$('a').onstalled=()=>{if(!$('a').paused&&$('a').readyState<3)staticOn()};
+$('a').onpause=()=>{staticOff();basePause()};
+$('power').onclick=()=>{
+  if(noise){staticOff();$('a').pause();$('title').textContent='Radio off'}
+  else if($('a').paused)tune(i);
+  else $('a').pause();
+};
+const baseSnap=snap;
+snap=function(){baseSnap();if($('a').paused)setTimeout(staticOn,100)};
+pad.onpointerup=()=>{if(sliding){sliding=false;snap()}};
+$('dial').onchange=snap;
+pad.addEventListener('pointerdown',()=>{unlock();staticOn()});
+pad.addEventListener('pointercancel',()=>{if(!$('a').paused)staticOff()});
 scan();
 </script></body></html>
