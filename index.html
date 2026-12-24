@@ -71,7 +71,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 </style></head><body>
 <h1 id="title" role="status">Loading stations…</h1>
 <div class="right"><button id="scan">Scan</button><button id="dots" aria-label="Menu">⋮</button></div>
-<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><small style="padding:8px 16px;color:#999">Version 33</small></div>
+<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><small style="padding:8px 16px;color:#999">Version 34</small></div>
 <section class="card">
 <div class="top"><button id="power" aria-label="Play or stop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e53935" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></svg></button><button id="rec" aria-label="Record"><i></i></button></div>
 <div id="tune"><button class="arrow" id="prev" aria-label="Previous station">‹</button><div id="freq"><span id="num">92.3</span><span id="unit"><button id="star" aria-label="Favorite">☆</button>MHz</span></div><button class="arrow" id="next" aria-label="Next station">›</button></div>
@@ -560,12 +560,13 @@ document.addEventListener('touchstart',e=>{
 },{passive:true});
 document.addEventListener('touchmove',e=>{
   if(!pull||drag&&document.querySelector('#list li.drag'))return;
+  // claim the gesture from the first movement, or the iPhone starts bouncing the whole page
+  if(e.cancelable)e.preventDefault();
   const dx=e.touches[0].clientX-pull.x,dy=e.touches[0].clientY-pull.y;
   if(!pull.on){
     if(Math.abs(dy)<8||Math.abs(dy)<Math.abs(dx))return;
     pull.on=true;
   }
-  e.preventDefault();
   const move=Math.sign(dy)*Math.min(140,Math.abs(dy)*.5),set=movers(dy<0);
   for(const el of movers(true)){el.style.transition='';el.style.transform=set.includes(el)?'translateY('+move+'px)':''}
 },{passive:false});
