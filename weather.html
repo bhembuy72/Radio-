@@ -94,7 +94,7 @@ nav{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 <main>
 <div id="scene"></div>
 <div class="hero">
-<h1><svg viewBox="0 0 16 20" fill="none" stroke="#fff" stroke-width="1.7"><path d="M8 19C3.500 14 1 10.800 1 7.500a7 7 0 0 1 14 0C15 10.800 12.500 14 8 19z"/><circle cx="8" cy="7.500" r="2.400"/></svg><span id="place">Weather</span></h1>
+<h1><svg viewBox="0 0 16 20" fill="none" stroke="#fff" stroke-width="1.7"><path d="M8 19C3.500 14 1 10.800 1 7.500a7 7 0 0 1 14 0C15 10.800 12.500 14 8 19z"/><circle cx="8" cy="7.500" r="2.400"/></svg><span id="place">Weather</span><small style="margin-left:auto;font-size:13px;font-weight:600;opacity:.7">Version 32</small></h1>
 <div id="temp">--°</div><div id="cond">Loading…</div>
 <div id="ground"></div><div id="info"></div><div id="who"></div>
 </div>
@@ -107,6 +107,7 @@ nav{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 <div class="card" id="days"></div>
 <div class="card" id="act"></div>
 <div class="card" id="aqi" hidden></div>
+<div class="card" id="pollen" hidden></div>
 <div class="grid" id="grid"></div>
 <div class="card" id="sun"></div>
 <div class="card" id="mooncard"></div>
@@ -146,6 +147,7 @@ function icon(code,day){
   else s=cloud(1,-3,.98,'#97a6c4','#73839f')+'<path d="M21 22l-8 11h6l-3 8l11-13h-6l4-6z" fill="#ffd12e"/>'+drop(9,29)+drop(32,28);
   // at night a moon sits behind the clouds
   if(!day&&k!=='clear'&&k!=='part'){if(k==='cloud')s=cloud(0,6,.94);s='<path transform="translate(29 11) scale(.95)" d="M-2-11a11.500 11.500 0 1 0 13 16A19 19 0 0 1-2-11z" fill="#cfdcff"/><g transform="translate(0 7) scale(.83)">'+s+'</g>'}
+  if(k==='rain')s='<path d="M15 9l-7 13M24 9l-3 5.500M19 23l-3.500 6.500M34 9l-7 13M29 25l-2.500 4.500" stroke="#fff" stroke-width="2.600" stroke-linecap="round" fill="none"/>';
   return `<svg viewBox="0 0 40 40" overflow="visible">${s}</svg>`;
 }
 const at=(c,day,x,y,w)=>icon(c,day).replace('<svg ',`<svg x="${x-w/2}" y="${y}" width="${w}" height="${w}" `);
@@ -154,20 +156,20 @@ const drop=(x,y,p,clip)=>`<clipPath id="${clip}"><rect x="${x-6}" y="${y+11-Math
 // our own figure, standing in profile and facing left, dressed for the weather
 function person(feel,code,day,wind){
   CAST=[
- {f:1,b:0,h:0,s:['#eac0a0','#cfa283'],hair:'#3a2219',rain:'#d9a520',snow:'#1f5f73',cold:'#7a2f45',mild:'#2f5d55',warm:'#c96f4a',hot:'#f2efe8',windy:'#3b4f8f',pants:'#59607a',hat:'#e0662f',scarf:'#e8a33a',umb:['#222c4e','#2e3b66']},
- {f:0,b:1,h:1,s:['#f1c9a8','#d6a988'],hair:'#8a4a20',beard:1,glasses:1,rain:'#2f7d76',snow:'#6b4a8a',cold:'#3d4a5c',mild:'#7d6b4f',warm:'#4f86a8',hot:'#dfe8ee',windy:'#5b6e48',pants:'#4a3f35',hat:'#2f6f86',scarf:'#c9cfd8',umb:['#2b2b33','#3d3d49']},
- {f:1,b:2,h:2,s:['#8d5a3b','#74472d'],hair:'#17100e',earring:1,rain:'#c8402f',snow:'#8a2f66',cold:'#4b3a86',mild:'#b5533c',warm:'#e0a12e',hot:'#f6d7b0',windy:'#2f6f62',pants:'#2f3447',hat:'#d9a520',scarf:'#f0c6d4',umb:['#5a1f3f','#742a52']},
- {f:0,b:3,h:3,s:['#c98f6a','#ab7452'],hair:'#9a6a32',pack:1,rain:'#2b4f8c',snow:'#a5461f',cold:'#27496d',mild:'#56704a',warm:'#8c3b3b',hot:'#cfe0c8',windy:'#6a4b32',pants:'#6b6455',hat:'#27303f',scarf:'#d96a3c',umb:['#1f4a44','#2a605a']},
- {f:1,b:4,h:3,s:['#e8bd9d','#cc9f80'],hair:'#c9c6c2',glasses:1,rain:'#6a7f3a',snow:'#2f5f9a',cold:'#56704a',mild:'#8a4f7d',warm:'#3f8f86',hot:'#e9d9ee',windy:'#8c3b3b',pants:'#514a5c',hat:'#8c3b3b',scarf:'#8fc1c9',umb:['#6b2430','#86303f']},
- {f:0,b:3,h:2,s:['#6f442c','#5a3521'],hair:'#14100e',beard:1,phones:1,rain:'#d26a1f',snow:'#2e3f57',cold:'#8a5a1f',mild:'#a5452f',warm:'#2e6b9e',hot:'#f1e3a8',windy:'#47506b',pants:'#33363f',hat:'#23262f',scarf:'#4f9a8a',umb:['#2c2c54','#3b3b70']},
- {f:1,b:1,h:1,s:['#d9a585','#bd8a6c'],hair:'#a8431f',rain:'#3f7fb5',snow:'#b23a52',cold:'#2f5d55',mild:'#4a5fa0',warm:'#d9636f',hot:'#cdeee4',windy:'#7a4a8f',pants:'#3f5573',hat:'#4b3a86',scarf:'#f2efe8',umb:['#24534a','#306d61']},
- {f:0,b:2,h:0,s:['#e3ae8c','#c58f70'],hair:'#b9b5ad',beard:1,bald:1,glasses:1,rain:'#4d5a2e',snow:'#7a2f2f',cold:'#4a3f35',mild:'#35607a',warm:'#6f7f4a',hot:'#e8e2d0',windy:'#2d4a3e',pants:'#4b4e58',hat:'#5b4a3a',scarf:'#b5533c',umb:['#3a3a3a','#4e4e4e']}],
- who=window.WHO!==undefined?window.WHO:(new Date().getDate()+(window.TURN||0))%8,P=CAST[who],fem=!!P.f,style=P.h,k=kind(code),wet=k==='rain'||k==='storm',snowy=k==='snow',windy=wind>=18&&!wet&&!snowy,cold=!wet&&(feel<45||snowy),hot=feel>=82&&!wet&&!snowy,warm=feel>=68&&!wet&&!snowy;
+ {shape:'hourglass',size:[1.34, 1.24, 1],f:1,b:0,h:0,s:['#eac0a0','#cfa283'],hair:'#3a2219',rain:'#d9a520',snow:'#1f5f73',cold:'#7a2f45',mild:'#2f5d55',warm:'#c96f4a',hot:'#f2efe8',windy:'#3b4f8f',pants:'#59607a',hat:'#e0662f',scarf:'#e8a33a',umb:['#222c4e','#2e3b66']},
+ {shape:'straight',size:[1.04, 1.02, 1.08],f:0,b:1,h:1,s:['#f1c9a8','#d6a988'],hair:'#8a4a20',beard:1,glasses:1,rain:'#2f7d76',snow:'#6b4a8a',cold:'#3d4a5c',mild:'#7d6b4f',warm:'#4f86a8',hot:'#dfe8ee',windy:'#5b6e48',pants:'#4a3f35',hat:'#2f6f86',scarf:'#c9cfd8',umb:['#2b2b33','#3d3d49']},
+ {shape:'hips',size:[1.48, 1.45, 0.9],f:1,b:2,h:2,s:['#8d5a3b','#74472d'],hair:'#17100e',earring:1,rain:'#c8402f',snow:'#8a2f66',cold:'#4b3a86',mild:'#b5533c',warm:'#e0a12e',hot:'#f6d7b0',windy:'#2f6f62',pants:'#2f3447',hat:'#d9a520',scarf:'#f0c6d4',umb:['#5a1f3f','#742a52']},
+ {shape:'broad',size:[1.48, 1.32, 1.04],f:0,b:3,h:3,s:['#c98f6a','#ab7452'],hair:'#9a6a32',pack:1,rain:'#2b4f8c',snow:'#a5461f',cold:'#27496d',mild:'#56704a',warm:'#8c3b3b',hot:'#cfe0c8',windy:'#6a4b32',pants:'#6b6455',hat:'#27303f',scarf:'#d96a3c',umb:['#1f4a44','#2a605a']},
+ {shape:'straight',size:[1.14, 1.1, 0.89],f:1,b:4,h:3,s:['#e8bd9d','#cc9f80'],hair:'#c9c6c2',glasses:1,rain:'#6a7f3a',snow:'#2f5f9a',cold:'#56704a',mild:'#8a4f7d',warm:'#3f8f86',hot:'#e9d9ee',windy:'#8c3b3b',pants:'#514a5c',hat:'#8c3b3b',scarf:'#8fc1c9',umb:['#6b2430','#86303f']},
+ {shape:'belly',size:[1.5, 1.32, 0.98],f:0,b:3,h:2,s:['#6f442c','#5a3521'],hair:'#14100e',beard:1,phones:1,rain:'#d26a1f',snow:'#2e3f57',cold:'#8a5a1f',mild:'#a5452f',warm:'#2e6b9e',hot:'#f1e3a8',windy:'#47506b',pants:'#33363f',hat:'#23262f',scarf:'#4f9a8a',umb:['#2c2c54','#3b3b70']},
+ {shape:'hourglass',size:[1.16, 1.1, 1.06],f:1,b:1,h:1,s:['#d9a585','#bd8a6c'],hair:'#a8431f',rain:'#3f7fb5',snow:'#b23a52',cold:'#2f5d55',mild:'#4a5fa0',warm:'#d9636f',hot:'#cdeee4',windy:'#7a4a8f',pants:'#3f5573',hat:'#4b3a86',scarf:'#f2efe8',umb:['#24534a','#306d61']},
+ {shape:'belly',size:[1.52, 1.3, 0.92],f:0,b:2,h:0,s:['#e3ae8c','#c58f70'],hair:'#b9b5ad',beard:1,bald:1,glasses:1,rain:'#4d5a2e',snow:'#7a2f2f',cold:'#4a3f35',mild:'#35607a',warm:'#6f7f4a',hot:'#e8e2d0',windy:'#2d4a3e',pants:'#4b4e58',hat:'#5b4a3a',scarf:'#b5533c',umb:['#3a3a3a','#4e4e4e']}],
+ who=window.WHO!==undefined?window.WHO:(new Date().getDate()+(window.TURN||0))%8,P=CAST[who],fem=!!P.f,style=P.h,k=kind(code),wet=k==='rain'||k==='storm',snowy=k==='snow',windy=wind>=18&&!wet&&!snowy&&feel<68,cold=!wet&&(feel<45||snowy),freezing=feel<45||snowy,hot=feel>=82&&!wet&&!snowy,warm=feel>=68&&!wet&&!snowy;
   const top=wet?P.rain:snowy?P.snow:cold?P.cold:windy?P.windy:hot?P.hot:warm?P.warm:P.mild;
   const top2='#'+[1,3,5].map(k_=>Math.round(parseInt(top.slice(k_,k_+2),16)*(hot?.86:.78)).toString(16).padStart(2,'0')).join('');
   const leg1=hot?P.s[0]:P.pants,leg2=hot?P.s[1]:'#'+[1,3,5].map(k_=>Math.round(parseInt(P.pants.slice(k_,k_+2),16)*.76).toString(16).padStart(2,'0')).join('');
-  const skin=P.s[0],skin2=P.s[1],hair=P.hair,shoe=hot?'#f4f1ea':'#53301f',long=wet||cold||windy;
-  const [tw,lw,ht]=[[1,1,1],[.84,.88,1.07],[1.68,1.45,.89],[1.48,1.28,1.02],[1.18,1.12,.9]][window.BUILD!==undefined?window.BUILD:P.b];
+  const skin=P.s[0],skin2=P.s[1],hair=P.hair,shoe=hot?'#f4f1ea':'#53301f',long=wet||cold||windy||feel<52,bare=hot||(!wet&&feel>=72),hand=freezing?P.hat:null;
+  const [tw,lw,ht]=window.BUILD!==undefined?[1.3,1.2,1]:P.size,waisted=P.shape==='hourglass'||P.shape==='hips';
   const wide=(x,s)=>`<g transform="translate(52 0) scale(${x} 1) translate(-52 0)">${s}</g>`;
   const dark='rgba(0,0,0,.22)',lite='rgba(255,255,255,.2)',boots=!hot;
   // legs with a real knee and calf, creases, and laced shoes
@@ -176,28 +178,28 @@ function person(feel,code,day,wind){
   ${boots?`<path d="M50 163L54.500 163L55.200 177Q55 179 53.500 179L42.500 179Q41.500 176.500 45 175Q49.500 173.500 50.300 169z" fill="${sc}"/><path d="M42 178.500h13.500v2h-12.800z" fill="#1c120d"/>`
   :`<path d="M49.500 171L55 171L56 178Q56 179 54 179L41 179Q40 176 44 175Q48 174 49.500 171z" fill="${sc}"/><path d="M40.500 178.500h15.800v2.200h-15z" fill="#9aa0aa"/>`}</g></g>`;
   // arms with an elbow, cuffs and proper hands
-  const arm=(id,c,sk,extra)=>`<g id="up${id}"><path d="M48.500 50C50 45.500 55.500 45.500 57 50.500C58 57 55.500 66 54.800 76Q52.500 78 50.200 76C49.500 68 47 58 48.500 50z" fill="${c}"/><path d="M55 48C56.500 58 53 68 53 77L54.800 76C55.500 66 58 57 57 50.500z" fill="${dark}"/>${hot?``:''}
-  <g id="fo${id}"><path d="M50.200 74Q52.500 71.500 54.800 74C56 80 54.500 88 53.800 96L51 96C50.500 88 49.300 81 50.200 74z" fill="${hot?sk:c}"/><path d="M54.300 75C54.800 82 53 89 52.800 96L53.800 96C54.500 88 56 80 54.800 74z" fill="${dark}"/>${hot?'':`<path d="M51 93h2.900v3h-2.900z" fill="${dark}"/>`}
-  <path d="M51 96L53.800 96Q55 100 53.800 103Q53 106 52 106Q51 105.500 51.200 103L49.500 101Q49.300 99.800 50.700 99.600z" fill="${sk}"/>${extra||''}</g></g>`;
+  const arm=(id,c,sk,extra)=>`<g id="up${id}"><path d="M48.500 50C50 45.500 55.500 45.500 57 50.500C58 57 55.500 66 54.800 76Q52.500 78 50.200 76C49.500 68 47 58 48.500 50z" fill="${c}" stroke="${c}" stroke-width="3.200" stroke-linejoin="round"/><path d="M55 48C56.500 58 53 68 53 77L54.800 76C55.500 66 58 57 57 50.500z" fill="${dark}"/>${hot?``:''}
+  <g id="fo${id}"><path d="M50.200 74Q52.500 71.500 54.800 74C56 80 54.500 88 53.800 96L51 96C50.500 88 49.300 81 50.200 74z" fill="${bare?sk:c}" stroke="${bare?sk:c}" stroke-width="2.400" stroke-linejoin="round"/><path d="M54.300 75C54.800 82 53 89 52.800 96L53.800 96C54.500 88 56 80 54.800 74z" fill="${dark}"/>${bare?'':`<path d="M51 93h2.900v3h-2.900z" fill="${dark}"/>`}
+  <path d="M51 96L53.800 96Q55 100 53.800 103Q53 106 52 106Q51 105.500 51.200 103L49.500 101Q49.300 99.800 50.700 99.600z" fill="${hand||sk}" stroke="${hand||'none'}" stroke-width="2.800" stroke-linejoin="round"/>${extra||''}</g></g>`;
   const phone=!wet&&!hot&&!windy,bottle=hot;
-  const inHand=wet?'<circle cx="52" cy="101" r="4.300" fill="'+skin+'"/>':phone?'<g id="phn"><rect x="49.500" y="96" width="5" height="12" rx="1.200" fill="#141a28"/></g>':bottle?'<g id="btl"><rect x="48.500" y="94" width="7" height="15" rx="2.500" fill="#8fd3f4"/><rect x="49.800" y="90.500" width="4.400" height="4" fill="#2b6ca3"/></g>':'';
+  const inHand=wet?'<circle cx="52" cy="101" r="4.300" fill="'+(hand||skin)+'"/>':phone?'<g id="phn"><rect x="49.500" y="96" width="5" height="12" rx="1.200" fill="#141a28"/></g>':bottle?'<g id="btl"><rect x="48.500" y="94" width="7" height="15" rx="2.500" fill="#8fd3f4"/><rect x="49.800" y="90.500" width="4.400" height="4" fill="#2b6ca3"/></g>':'';
   return `<svg viewBox="-5 -35 110 220">
   <ellipse cx="52" cy="181" rx="27" ry="3.200" fill="rgba(10,20,40,.35)"/>
   <g transform="translate(52 181) scale(${ht}) translate(-52 -181)"><g id="rig">${arm('F',top2,skin2)}${wide(lw,leg('F',leg2,hot?'#cfcac0':'#3c2216'))}${wide(lw,leg('N',leg1,shoe))}
   ${windy?'<path id="tail" d="M58 50Q78 70 96 120Q80 118 62 122z" fill="'+top2+'"/>':''}
   <path d="M49.500 36h5q-.3 7 1.500 11l-7.500 1q1.500-5 1-12z" fill="${skin2}"/>
   
-  <g transform="translate(52 0) scale(${tw} 1) translate(-52 0)"><path d="${fem
+  <g transform="translate(52 0) scale(${tw} 1) translate(-52 0)"><path d="${waisted
     ?(long?'M49 45.500C45.500 48 43.500 54 43.800 60C44 66 47 70 47.800 76C47.500 90 43 112 40 132Q53 139 67 132C64 112 58.500 92 57.300 77C57.300 70 61.500 63 61 55C60.500 49 57 45.500 54 45z'
           :'M49 45.500C45.500 48 43.500 54 43.800 60C44 66 47.500 70 48 75C48 81 45 87 44.500 98Q52 102 61 98C62.500 89 58 82 57.300 76C57.300 70 61.500 63 61 55C60.500 49 57 45.500 54 45z')
     :(long?'M49 45C44.500 47 42.500 53 43 61C43.500 69 46.500 75 46.500 82C46 98 44 118 43 133Q53 137 64 133C62.500 114 58.500 94 58.500 78C59.500 70 63.500 62 62.500 53C61.500 47 57.500 44.500 54 44.500z'
           :'M49 45C44.500 47 43 53 43.500 61C44 72 45.500 85 45.500 99Q52.500 101 60 99C60.500 88 60 78 60.500 70C61.500 64 63.500 59 62.500 53C61.500 47 57.500 44.500 54 44.500z')}" fill="${top}"/>
-  <path d="${long?(fem?'M56 46C61 50 61.500 58 60 63C58 70 56.500 72 57.300 77C58.500 92 64 112 67 132L59 134.500C57 112 52.500 92 53 77C53.500 68 58 58 56 46z':'M56 45C62 48 63.500 56 62 62C60.500 70 58.500 74 58.500 80C58.500 96 62.500 116 64 133L57 135C55.500 114 54 94 54.500 80C55 68 59 58 56 45z')
-    :(fem?'M56 46C61 50 61.500 58 60 63C58 70 56.500 71 57.300 76C58 82 62.500 89 61 98L55.500 100C56 90 52.500 82 53 76C53.500 68 58 58 56 46z':'M56 45C62 48 63.500 56 62 62C60 70 60.500 84 60 99L54.500 100C54.500 90 54 80 55 70C56 62 59 56 56 45z')}" fill="${top2}"/>
+  <path d="${long?(waisted?'M56 46C61 50 61.500 58 60 63C58 70 56.500 72 57.300 77C58.500 92 64 112 67 132L59 134.500C57 112 52.500 92 53 77C53.500 68 58 58 56 46z':'M56 45C62 48 63.500 56 62 62C60.500 70 58.500 74 58.500 80C58.500 96 62.500 116 64 133L57 135C55.500 114 54 94 54.500 80C55 68 59 58 56 45z')
+    :(waisted?'M56 46C61 50 61.500 58 60 63C58 70 56.500 71 57.300 76C58 82 62.500 89 61 98L55.500 100C56 90 52.500 82 53 76C53.500 68 58 58 56 46z':'M56 45C62 48 63.500 56 62 62C60 70 60.500 84 60 99L54.500 100C54.500 90 54 80 55 70C56 62 59 56 56 45z')}" fill="${top2}"/>
   
   ${long?``:''}
   <path d="M48 46L50.500 53L53 48L56 51.500L57 45.500L53 44z" fill="${top2}"/>
-  </g>${wet?'<path d="M73-4L29 63" stroke="#c9ced8" stroke-width="1.800" fill="none"/><path d="M33 57L27 66q-4 6-9 2q-4-4 0-10" stroke="#3a281f" stroke-width="2.800" fill="none" stroke-linecap="round"/>':''}
+  ${P.shape==='belly'?'<path d="M50 56C47.500 64 44.500 72 44.500 80C44.500 89 46.500 95 48 99L60 97L60 66z" fill="'+top+'"/>':''}${P.shape==='hips'?'<path d="M49 76C47 84 43.500 90 44 99Q53 103 63 99C65.500 90 62 82 57 75z" fill="'+top+'"/>':''}${P.shape==='broad'?'<path d="M54 44C46 44 42 50 42.500 58C43 64 45 69 47 74L62 68C65 56 63 45 54 44z" fill="'+top+'"/>':''}</g>${wet?'<path d="M73-4L29 63" stroke="#c9ced8" stroke-width="1.800" fill="none"/><path d="M33 57L27 66q-4 6-9 2q-4-4 0-10" stroke="#3a281f" stroke-width="2.800" fill="none" stroke-linecap="round"/>':''}
   <g transform="translate(52 40) scale(.82) translate(-52 -44)"><g id="head"><path d="M43.500 25C44 18 48 16 52 16C59 16 62 21 61.500 29C61 35 58.500 38 57 39.500L57 46L49.500 46L49.500 42.500C46.500 43 43.800 42 43.800 40Q44.500 39 43.800 38.200Q43 37.500 44 36.600Q42.800 35.500 43.500 34L40.500 32.800Q42.300 30 43.300 27.500z" fill="${skin}"/><path d="M49.500 42.500Q54 42 57 38L57 46L49.500 46z" fill="rgba(90,40,20,.18)"/>
 <ellipse cx="54" cy="31.500" rx="1.600" ry="2.500" fill="${skin2}"/>
   ${P.bald?'<path d="M59 25q5 4 3 11q-3 4-6 3q3-6 1-9z" fill="'+hair+'"/>':'<path d="M43 25q0-12 11-11q11 1 9 16q-1 8-6 9q3-7 0-11q-2 2-3-3q-5 2-11 0z" fill="'+hair+'"/>'}
@@ -212,11 +214,11 @@ function person(feel,code,day,wind){
   ${P.glasses?'<g fill="none" stroke="#1d2230" stroke-width=".9"><circle cx="46.300" cy="28.600" r="2.900"/><path d="M49.200 28.400L54.500 30.500"/></g>':''}
   ${P.earring?'<circle cx="54" cy="36" r="1.700" fill="none" stroke="#ffcf4a" stroke-width="1"/>':''}
   ${P.phones&&!wet?'<path d="M53 27Q52 12 60 14" stroke="#e9edf5" stroke-width="2.400" fill="none"/><ellipse cx="54" cy="31.500" rx="3.600" ry="4.600" fill="#e9edf5"/><ellipse cx="54" cy="31.500" rx="1.800" ry="2.600" fill="#8f97a8"/>':''}</g></g>
-  ${cold?'<path d="M45 43q8 5 15 0l1 7q-8 5-16 1z" fill="'+P.scarf+'"/><path d="M57 48l6 24l-6 1l-4-23z" fill="'+P.scarf+'"/>':''}
+  ${freezing?'<path d="M45 43q8 5 15 0l1 7q-8 5-16 1z" fill="'+P.scarf+'"/><path d="M57 48l6 24l-6 1l-4-23z" fill="'+P.scarf+'"/>':''}
   ${snowy?'<path d="M59 50L41 96" stroke="#5a3d12" stroke-width="2"/><rect x="31" y="93" width="23" height="15" rx="3" fill="#e2ac2c"/><path d="M31 99h23" stroke="#a87c14" stroke-width="1.400"/>':''}
   ${wet||warm||P.pack?'<path d="M60 56q13 6 9 28q-3 6-10 3z" fill="#6d3f2c"/>':''}
     ${wet?'<path d="M75-5l5-5" stroke="#c9ced8" stroke-width="2" stroke-linecap="round"/><path d="M0-7C22-23 55-20 75-5C93 10 101 34 101 60C92 54 84 49 74 43C66 33 55 28 45 23C33 13 15 7 0-7z" fill="'+P.umb[0]+'"/><path d="M75-5C93 10 101 34 101 60C92 54 84 49 74 43C82 27 82 10 75-5z" fill="'+P.umb[1]+'"/>':''}
-  ${wide(!wet&&tw>1.2?1.18:1,arm('N',top,skin,inHand))}</g></g></svg>`;
+  ${wide(1,arm('N',top,skin,(hand?'<path d="M50.400 93.500h4.200v4h-4.200z" fill="'+hand+'"/>':'')+inHand))}</g></g></svg>`;
 }
 
 function scene(code,day,sunsetNear){
@@ -358,32 +360,34 @@ function walkIn(){
   if(art){w.style.transform='';w.innerHTML=art;return}
   w.innerHTML=person(...outfit);
   const [feel,code,,wind]=outfit,k=kind(code),wet=k==='rain'||k==='storm',snowy=k==='snow';
-  const hot=feel>=82&&!wet&&!snowy,warm=feel>=68&&!wet&&!snowy,windy=wind>=18&&!wet&&!snowy;
+  const hot=feel>=82&&!wet&&!snowy,warm=feel>=68&&!wet&&!snowy,windy=wind>=18&&!wet&&!snowy&&feel<68;
   // [shoulder, elbow] once standing
-  const hold=wet?[28,105]:hot?[50,150]:windy?[95,120]:[8,112];
+  const hold=wet?[28,105]:hot?[50,150]:windy?[95,120]:[-4,120];
   const q=id=>w.querySelector('#'+id),rot=(id,a,x,y)=>q(id).setAttribute('transform',`rotate(${a} ${x} ${y})`);
-  const D=!wet&&!windy?135:240,T=!wet&&!windy?4200:2800,rad=Math.PI/180;let t0;
+  // U is the share of the time spent walking: an even stride that eases to a stop, feet matched to the ground
+  const D=170,U=q('btl')?.82:q('phn')?.74:1,T=U<1?3600:2600,rad=Math.PI/180;let t0;
   const frame=t=>{
     if(!t0)t0=t;
-    const u=Math.min(1,(t-t0)/T),p=u<.6?u/.75:.8+(1-(1-(u-.6)/.4)**2)*.2; // steady stride, then slow down
-    const x=D*(1-p),amp=Math.min(1,(1-u)/.28),ph=(D*p)/118*Math.PI*2;
+    const u=Math.min(1,(t-t0)/T),s=Math.min(1,u/U),a=.68,v=2/(1+a),p=s<a?v*s:v*a+v*(s-a)-v*(s-a)**2/(2*(1-a));
+    const x=D*(1-p),amp=Math.min(1,(1-s)/(1-a)),ph=(D*p)/108*Math.PI*2+Math.PI*.3;
     let low=0;
-    ['N','F'].forEach((s,i)=>{const f=ph+i*Math.PI,th=amp*23*Math.sin(f)+(1-amp)*(i?-4:4),kn=-amp*(6+48*Math.max(0,Math.cos(f))**2);
-      rot('th'+s,th,52,96);rot('sh'+s,kn,52,136);low=Math.max(low,40*Math.cos(th*rad)+40*Math.cos((th+kn)*rad))});
-    q('rig').setAttribute('transform',`translate(0 ${80-low})`);
-    const sw=-20*Math.sin(ph),m=Math.min(1,Math.max(0,(u-.72)/.28)),mm=m*m*(3-2*m);
-    rot('upF',-sw*amp,52,50);rot('foF',14,52,76);
+    ['N','F'].forEach((leg,i)=>{const f=ph+i*Math.PI,swing=Math.max(0,Math.cos(f)),th=amp*22*Math.sin(f)+(1-amp)*(i?-3:3),kn=-amp*(4+50*swing**2+8*Math.max(0,-Math.cos(f-1.3))**4);
+      rot('th'+leg,th,52,96);rot('sh'+leg,kn,52,136);low=Math.max(low,40*Math.cos(th*rad)+40*Math.cos((th+kn)*rad))});
+    q('rig').setAttribute('transform',`translate(0 ${80-low}) rotate(${-2.5*amp} 52 181)`);
+    const sw=-17*Math.sin(ph)*amp,bend=14+9*Math.max(0,-Math.sin(ph))*amp,m=Math.min(1,Math.max(0,(u-.6)/.4)),mm=m*m*(3-2*m);
+    rot('upF',-sw,52,50);rot('foF',14+9*Math.max(0,Math.sin(ph))*amp,52,76);
     if(wet){rot('upN',2,52,50);rot('foN',117,52,76)}
     else{
       const ease=(a,b)=>{const n=Math.min(1,Math.max(0,(u-a)/(b-a)));return n*n*(3-2*n)},mix=(a,b,n)=>[a[0]+(b[0]-a[0])*n,a[1]+(b[1]-a[1])*n];
-      let pose=[sw*amp,14],tilt=0;
+      let pose=[sw,bend],tilt=0;
       if(q('btl')){ // raise, tip it back for a sip, then carry it at the side
-        const up=ease(.2,.38),down=ease(.62,.78),sip=up*(1-down);
-        pose=mix(mix(pose,[88,119],up),[5,12],down);tilt=15*ease(.32,.44)*(1-ease(.58,.68));
+        const up=ease(.24,.42),down=ease(.64,.8),sip=up*(1-down);
+        pose=mix(mix(pose,[88,119],up),[5,12],down);tilt=15*ease(.36,.48)*(1-ease(.6,.7));
         rot('btl',138*sip-pose[0]-pose[1],52,101)}
-      else if(q('phn')){ // reach into the pocket, pull the phone out, look down at it
-        pose=mix(mix(pose,[-4,35],ease(.18,.36)),[8,112],ease(.42,.66));tilt=-17*ease(.52,.72);
-        q('phn').setAttribute('opacity',u<.39?0:1)}
+      else if(q('phn')){ // reach into the pocket, bring the phone up in front of the chest, look down at it
+        const up=ease(.55,.82);pose=mix(mix(pose,[-6,42],ease(.32,.5)),[-4,120],up);tilt=-15*ease(.64,.86);
+        q('phn').setAttribute('opacity',u<.52?0:1);
+        rot('phn',(-pose[0]-pose[1]-38)*up,52,101)} // screen turned up toward the face
       else pose=mix(pose,hold,mm);
       rot('upN',pose[0],52,50);rot('foN',pose[1],52,76);rot('head',tilt,53,43)}
     w.style.transform=`translateX(${x}px)`;
@@ -437,9 +441,16 @@ function lower(d,air,s){
   const c=d.current,h=d.hourly,y=d.daily,f=Math.round,now=c.time,T=1;
   // activity pages
   const hours=[s,s+1,s+2];
-  $('act').innerHTML=`<div class="pages">${ACTS.map(([name,art,words,lines],a)=>{const rs=hours.map(n=>rate(a,h,n));return `<div class="page"><div class="title">${name}</div><div class="act"><svg class="ic" viewBox="0 0 52 46">${art}</svg><div class="faces">${hours.map((n,i)=>`<div>${hr(h.time[n])}${face(rs[i])}${words[rs[i]]}</div>`).join('')}</div></div><div class="rt">${words[rs[0]]}<small>${lines[rs[0]]} right now${a===0?' (estimate)':''}</small></div></div>`}).join('')}</div><div class="dots">${ACTS.map((x,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`;
+  const icy=h.temperature_2m.slice(s,s+36).some(t=>t<=34);
+  $('act').innerHTML=`<div class="pages">${ACTS.map(([name,art,words,lines],a)=>{if(a===0&&!icy)return '';const rs=hours.map(n=>rate(a,h,n));return `<div class="page"><div class="title">${name}</div><div class="act"><svg class="ic" viewBox="0 0 52 46">${art}</svg><div class="faces">${hours.map((n,i)=>`<div>${hr(h.time[n])}${face(rs[i])}${words[rs[i]]}</div>`).join('')}</div></div><div class="rt">${words[rs[0]]}<small>${lines[rs[0]]} right now${a===0?' (estimate)':''}</small></div></div>`}).join('')}</div><div class="dots">${ACTS.slice(icy?0:1).map((x,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`;
   const pg=$('act').querySelector('.pages');pg.onscroll=()=>{const i=Math.round(pg.scrollLeft/pg.clientWidth);$('act').querySelectorAll('.dots i').forEach((e,j)=>e.className=i===j?'on':'')};
   // air quality bar
+  // pollen: the card exists only while there is some to report
+  {const a=air&&air.current||{},sum=(...k)=>k.reduce((t,n)=>t+(a[n+'_pollen']||0),0),
+    ico={Tree:'<path d="M14 3l8 11h-4l7 9h-9v6h-4v-6H3l7-9H6z"/>',Grass:'<path d="M3 29q2-12-2-19q8 5 9 13q0-13 6-20q-1 11 2 19q2-9 10-12q-7 8-6 19z"/>',Ragweed:'<path d="M13 30L9 4l5 8l5-5l-3 10l9-3l-8 9l7 2l-8 3z"/>'},
+    list=[['Tree',sum('alder','birch','olive')],['Grass',sum('grass')],['Ragweed',sum('ragweed','mugwort')]];
+  $('pollen').hidden=!list.some(x=>x[1]>=1);
+  $('pollen').innerHTML=$('pollen').hidden?'':`<div class="title">Pollen</div><div style="display:flex;text-align:center;margin-top:12px">${list.map(([n,v])=>`<div style="flex:1">${(()=>{const [part,col]=v<1?[0,'#fff']:v<20?[.35,'#8fd14f']:v<80?[.65,'#ff9d2e']:[1,'#f0503c'];return `<svg width="42" height="42" viewBox="0 0 32 32"><g fill="rgba(255,255,255,${part?.35:.9})">${ico[n]}</g>${part?`<clipPath id="pl${n}"><rect x="0" y="${31-28*part}" width="32" height="32"><animate attributeName="y" from="32" to="${31-28*part}" dur="1.400s" fill="freeze"/></rect></clipPath><g fill="${col}" clip-path="url(#pl${n})">${ico[n]}</g>`:''}</svg>`})()}<div style="font-weight:700;font-size:18px">${v<1?'None':v<20?'Low':v<80?'Moderate':'High'}</div><div style="font-size:13px;opacity:.7">${n}</div></div>`).join('')}</div>`}
   const q=air&&air.current&&air.current.us_aqi;$('aqi').hidden=q==null;
   if(q!=null){const [w,col]=q<=50?['Good','#9be15d']:q<=100?['Moderate','#ffd23f']:q<=150?['Unhealthy for some','#ff9020']:q<=200?['Unhealthy','#f0503c']:['Very unhealthy','#a05ad0'];
     $('aqi').innerHTML=`<div class="title">AQI</div><div class="rt" style="margin-top:4px">${w} (${f(q)})</div><div class="bar" style="margin:10px 8px 2px"><i style="width:${Math.min(100,Math.max(4,q/3))}%;background:${col}"></i></div>`}
@@ -530,9 +541,11 @@ function show(d,air,alerts){
   });
   $('hours').innerHTML=`<svg width="${W*cols.length}" height="182">${out}<defs><linearGradient id="tl" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="112" y2="140"><stop offset="0" stop-color="#ffd23f"/><stop offset=".45" stop-color="#ffe9a8"/><stop offset="1" stop-color="#e6eeff"/></linearGradient></defs><polyline points="${pts.join(' ')}" fill="none" stroke="url(#tl)" stroke-width="1.900"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.200"/>`).join('')}</svg>`;
   // rain or snow amounts, only when some is coming
-  const six=next.slice(0,12),amt=six.map(n=>h.precipitation[n]||0),sum=amt.reduce((a,b)=>a+b,0),maxA=Math.max(...amt,.1);
-  $('rain').hidden=!sum;
-  if(sum)$('rain').innerHTML=`<svg width="${six.length*60}" height="150">${six.map((n,j)=>{const x=j*60+30,hh=amt[j]?Math.max(4,amt[j]/maxA*84):0;return `<text x="${x}" y="16" font-size="12" opacity=".85">${hr(h.time[n])}</text><rect x="${x-24}" y="${122-hh}" width="48" height="${hh}" fill="rgba(160,225,235,.55)"/><rect x="${x-24}" y="${122-hh}" width="48" height="2" fill="#c8f4f8" opacity="${hh?1:0}"/><text x="${x}" y="142" font-size="12" font-weight="600">${amt[j].toFixed(2)}</text>`}).join('')}<text x="12" y="142" font-size="11">in</text></svg>`;
+  const six=next.slice(0,12),due=n=>h.precipitation_probability[n]>=20||h.weather_code[n]>=51,
+    flakes=six.map(n=>due(n)&&h.snowfall?h.snowfall[n]||0:0),snowDue=flakes.reduce((a,b)=>a+b,0)>=.1,
+    amt=snowDue?flakes:six.map(n=>due(n)?h.precipitation[n]||0:0),sum=amt.reduce((a,b)=>a+b,0),maxA=Math.max(...amt,.1);
+  $('rain').hidden=sum<.01;
+  if(sum>=.01)$('rain').innerHTML=`<div class="title">${snowDue?'Snow':'Rain'} (inches)</div><svg width="${six.length*60}" height="150">${six.map((n,j)=>{const x=j*60+30,hh=amt[j]?Math.max(4,amt[j]/maxA*84):0;return `<text x="${x}" y="16" font-size="12" opacity=".85">${hr(h.time[n])}</text><rect x="${x-24}" y="${122-hh}" width="48" height="${hh}" fill="rgba(160,225,235,.55)"/><rect x="${x-24}" y="${122-hh}" width="48" height="2" fill="#c8f4f8" opacity="${hh?1:0}"/><text x="${x}" y="142" font-size="12" font-weight="600">${amt[j].toFixed(2)}</text>`}).join('')}</svg>`;
   // one tip card
   const total=amt.reduce((a,b)=>a+b,0),wetNext=next.slice(1,13).find(n=>h.precipitation_probability[n]>=50),tips=[];
   if(wetNext!==undefined){const sn=kind(h.weather_code[wetNext])==='snow';
@@ -609,11 +622,11 @@ async function load(){
   $('place').textContent=p.name;
   const q=`latitude=${p.lat}&longitude=${p.lon}&timezone=auto`;
   try{
-    const r=await fetch(`https://api.open-meteo.com/v1/forecast?${q}&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&forecast_days=16&past_days=1&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,dew_point_2m,visibility&hourly=apparent_temperature,wind_speed_10m,relative_humidity_2m,uv_index,pressure_msl,precipitation,temperature_2m,precipitation_probability,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max`,{cache:'no-store'});
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?${q}&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&forecast_days=16&past_days=1&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,dew_point_2m,visibility&hourly=snowfall,apparent_temperature,wind_speed_10m,relative_humidity_2m,uv_index,pressure_msl,precipitation,temperature_2m,precipitation_probability,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max`,{cache:'no-store'});
     if(!r.ok)throw 0;
     const d=await r.json();
-    const official=useNws(d,await nws(p));
-    let air=null;try{air=await(await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${q}&current=us_aqi`)).json()}catch(e){}
+    let official=false;try{official=useNws(d,await nws(p))}catch(e){}
+    let air=null;try{air=await(await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${q}&current=us_aqi,alder_pollen,birch_pollen,olive_pollen,grass_pollen,ragweed_pollen,mugwort_pollen`)).json()}catch(e){}
     let alerts=[];try{alerts=(await(await fetch(`https://api.weather.gov/alerts/active?point=${p.lat},${p.lon}`)).json()).features||[]}catch(e){}
     if(n!==asked)return;
     const first=!last;
@@ -693,4 +706,10 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;walk
 setInterval(()=>{if(!document.hidden)follow?locate():load()},600000);
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+const APPVER=32;
+async function newer(){
+  try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
+    if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
+}
+newer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)newer()});
 </script></body></html>
