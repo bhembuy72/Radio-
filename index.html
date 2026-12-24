@@ -71,7 +71,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 </style></head><body>
 <h1 id="title" role="status">Loading stations…</h1>
 <div class="right"><button id="scan">Scan</button><button id="dots" aria-label="Menu">⋮</button></div>
-<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><small style="padding:8px 16px;color:#999">Version 40</small></div>
+<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><small style="padding:8px 16px;color:#999">Version 41</small></div>
 <section class="card">
 <div class="top"><button id="power" aria-label="Play or stop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e53935" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></svg></button><button id="rec" aria-label="Record"><i></i></button></div>
 <div id="tune"><button class="arrow" id="prev" aria-label="Previous station">‹</button><div id="freq"><span id="num">92.3</span><span id="unit"><button id="star" aria-label="Favorite">☆</button>MHz</span></div><button class="arrow" id="next" aria-label="Next station">›</button></div>
@@ -336,6 +336,17 @@ async function ask(term){
   catch(e){return (await jsonp(url)).results}
 }
 const plain=v=>v.toLowerCase().replace(/[\(\[].*?[\)\]]/g,' ').replace(/\b(feat|ft|featuring)\b.*$/,' ').replace(/[^a-z0-9]+/g,' ').trim();
+// album covers from Deezer, which answers iPhones when Apple's search does not
+const covers={};
+async function cover(t){
+  const k=t.title+'|'+t.artist;
+  if(!(k in covers))try{
+    const d=await jsonp('https://api.deezer.com/search?output=jsonp&limit=5&q='+encodeURIComponent(plain(t.artist)+' '+plain(t.title)));
+    const hit=(d.data||[]).find(r=>plain(r.title||'')===plain(t.title));
+    covers[k]=hit&&hit.album&&hit.album.cover_xl||'';
+  }catch(e){}
+  return covers[k]||'';
+}
 async function lookup(t){
   const k=t.title+'|'+t.artist;
   if(!(k in found))try{
@@ -346,7 +357,7 @@ async function lookup(t){
   const f=found[k];
   t.exact=!!(f&&f.url&&f.url.startsWith('https://'));
   if(t.exact)t.href=f.url.replace(/&uo=\d+/,'');
-  t.art=f&&f.art;
+  t.art=(f&&f.art)||await cover(t);
 }
 async function history(x){
   const h=hist[x.f];
