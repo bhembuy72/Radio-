@@ -68,10 +68,11 @@ nav{font-size:15px}nav button{padding:18px}
 #banner img{max-width:100%;max-height:100%}
 html,body{overflow:hidden;overscroll-behavior:none}
 #list{overscroll-behavior:contain}
+#try{font-size:12px;color:#999;border-bottom:1px solid #333}#try p{display:flex;gap:8px;margin:6px 0}#npsong #try a{flex:1;text-align:center;border:1px solid #e53935;border-radius:10px;font-size:13px}
 </style></head><body>
 <h1 id="title" role="status">Loading stations…</h1>
 <div class="right"><button id="scan">Scan</button><button id="dots" aria-label="Menu">⋮</button></div>
-<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><small style="padding:8px 16px;color:#999">Version 36</small></div>
+<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><small style="padding:8px 16px;color:#999">Version 37</small></div>
 <section class="card">
 <div class="top"><button id="power" aria-label="Play or stop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e53935" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></svg></button><button id="rec" aria-label="Record"><i></i></button></div>
 <div id="tune"><button class="arrow" id="prev" aria-label="Previous station">‹</button><div id="freq"><span id="num">92.3</span><span id="unit"><button id="star" aria-label="Favorite">☆</button>MHz</span></div><button class="arrow" id="next" aria-label="Next station">›</button></div>
@@ -188,6 +189,17 @@ function nowPanel(){
     for(const t of songs){
       const a=document.createElement('a'),sub=document.createElement('span');
       a.href=t.href;a.target='_blank';a.rel='noopener';a.textContent=t.title;sub.textContent=t.artist+(t.exact?'':' · search only');a.append(sub);el.append(a);
+    }
+    const t=songs.find(t=>t.exact);
+    if(t){
+      // temporary: three link styles for the newest matched song, to see which one this iPhone follows
+      const id=(/[?&]i=(\d+)/.exec(t.href)||[])[1],box=document.createElement('div');
+      box.id='try';box.textContent='Link test: '+t.title;
+      const row=document.createElement('p');
+      for(const [name,href] of [['Test A','https://geo.music.apple.com/'+t.href.split('music.apple.com/')[1]+'&app=music'],['Test B','https://music.apple.com/us/song/'+id],['Test C',t.href.replace(/^https:/,'music:')]]){
+        const a=document.createElement('a');a.href=href;a.textContent=name;row.append(a);
+      }
+      box.append(row);el.prepend(box);
     }
   }else el.textContent=!mounts(x).length?'This station doesn’t have a song list the app can read.':h?'No song list came back from this station.':'Checking for songs…';
 }
@@ -329,7 +341,7 @@ async function lookup(t){
   }catch(e){}
   const f=found[k];
   t.exact=!!(f&&f.url&&f.url.startsWith('https://'));
-  if(t.exact)t.href=f.url;
+  if(t.exact)t.href=f.url.replace(/&uo=\d+/,'');
   t.art=f&&f.art;
 }
 async function history(x){
