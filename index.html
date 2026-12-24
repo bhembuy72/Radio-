@@ -71,7 +71,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 </style></head><body>
 <h1 id="title" role="status">Loading stations…</h1>
 <div class="right"><button id="scan">Scan</button><button id="dots" aria-label="Menu">⋮</button></div>
-<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><small style="padding:8px 16px;color:#999">Version 42</small></div>
+<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><small style="padding:8px 16px;color:#999">Version 44</small></div>
 <section class="card">
 <div class="top"><button id="power" aria-label="Play or stop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e53935" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></svg></button><button id="rec" aria-label="Record"><i></i></button></div>
 <div id="tune"><button class="arrow" id="prev" aria-label="Previous station">‹</button><div id="freq"><span id="num">92.3</span><span id="unit"><button id="star" aria-label="Favorite">☆</button>MHz</span></div><button class="arrow" id="next" aria-label="Next station">›</button></div>
@@ -264,7 +264,7 @@ function tile(x){
   g.fillStyle='#999';g.font='46px system-ui';g.fillText((custom[x.f]||(area==='li'&&NAMES[x.f])||x.name).replace(x.f,'').trim(),256,430,470);
   return c.toDataURL('image/png');
 }
-let artKey='',goodArt='';
+let artKey='',shown='';
 function skip(d){
   for(let k=1;k<=all.length;k++){const n=((i+d*k)%all.length+all.length)%all.length;if(all[n].url)return tune(n)}
 }
@@ -296,11 +296,20 @@ function media(title,artist,art){
   const key=artKey=[x.f,title,artist,art].join('|');
   const logo=(x.logo||'').replace(/^http:/,'https:');
   const plain=()=>show(fallback,{sizes:'512x512',type:'image/png'});
-  if(art&&art===goodArt)show(art);
-  else{
-    plain();
-    if(!art&&!own&&logo)stationLogo(logo,key,src=>{if(all[i]===x)show(src)});
-    if(art){const img=new Image();img.onload=()=>{if(key===artKey&&all[i]===x&&img.naturalWidth>1){goodArt=art;show(art)}};img.src=art}
+  // Title and picture go to the lock screen in one step: an iPhone can keep the last picture
+  // if only the picture changes afterwards. So load the cover first.
+  const station=()=>{
+    if(shown===key)return;
+    shown=key;plain();
+    if(!own&&logo)stationLogo(logo,key,src=>{if(all[i]===x)show(src)});
+  };
+  if(!art)station();
+  else if(shown!==key){
+    const img=new Image();
+    const slow=setTimeout(()=>{if(key===artKey&&all[i]===x)station()},5000);
+    img.onload=()=>{clearTimeout(slow);if(key===artKey&&all[i]===x&&img.naturalWidth>1){shown=key;show(art)}};
+    img.onerror=()=>{clearTimeout(slow);if(key===artKey&&all[i]===x)station()};
+    img.src=art;
   }
   try{if(!$('a').src.includes('.m3u8'))m.setPositionState({duration:Infinity});else m.setPositionState()}catch(e){}
   try{
@@ -318,7 +327,7 @@ function music(t){
   return 'https://music.apple.com/us/search?term='+encodeURIComponent(t.title+' '+t.artist);
 }
 // iPhones often refuse a normal request to Apple's song search, so ask with a script tag first
-let jn=0;
+let jn=0,appleOff=false;
 function jsonp(url){
   return new Promise((ok,no)=>{
     const cb='apple'+(++jn),el=document.createElement('script');
@@ -349,11 +358,11 @@ async function cover(t){
 }
 async function lookup(t){
   const k=t.title+'|'+t.artist;
-  if(!(k in found))try{
+  if(!appleOff&&!(k in found))try{
     const list=await ask(plain(t.title)+' '+plain(t.artist));
     const d=list.find(r=>plain(r.trackName||'')===plain(t.title));
     found[k]=d?{url:d.trackViewUrl,art:(d.artworkUrl100||'').replace('100x100','600x600')}:null;
-  }catch(e){}
+  }catch(e){appleOff=true}
   const f=found[k];
   t.exact=!!(f&&f.url&&f.url.startsWith('https://'));
   if(t.exact)t.href=f.url.replace(/&uo=\d+/,'');
@@ -361,7 +370,7 @@ async function lookup(t){
 }
 async function history(x){
   const h=hist[x.f];
-  if(h&&Date.now()-h.at<15000)return h.songs;
+  if(h&&Date.now()-h.at<4000)return h.songs;
   let songs=[];
   for(const m of mounts(x)){
     try{
@@ -376,24 +385,35 @@ async function history(x){
       if(songs.length){good[x.f]=m;break}
     }catch(e){}
   }
-  await Promise.all(songs.map(lookup));
+  // names first: nothing here may hold up the current song
   hist[x.f]={at:Date.now(),songs};
   return songs;
 }
+let asking='';
 async function nowSong(){
-  const x=all[i],el=$('song'),playing=!$('a').paused;
-  if(!x||(!playing&&$('np').hidden))return;
-  const songs=await history(x);
-  if(all[i]!==x)return;
-  nowPanel();
-  if(!el||!el.isConnected||$('a').paused)return;
-  const station=$('title').firstChild.textContent,t=songs[0];
-  const on=t&&Date.now()<t.start+(t.len||240000)+60000;
-  el.textContent=on?t.title+(t.artist?' · '+t.artist:''):'';
-  if(on)media(t.title,(t.artist?t.artist+' · ':'')+station,t.art);
-  else media(station,x.f+' MHz');
+  const x=all[i],playing=!$('a').paused;
+  if(!x||(!playing&&$('np').hidden)||asking===x.f)return;
+  asking=x.f;
+  try{
+    const songs=await history(x);
+    if(all[i]!==x)return;
+    nowPanel();
+    const t=songs[0],on=t&&Date.now()<t.start+(t.len||240000)+60000;
+    const paint=()=>{const el=$('song');if(el&&all[i]===x&&!$('a').paused)el.textContent=on?t.title+(t.artist?' · '+t.artist:''):''};
+    paint();
+    // the cover for this song only, and never wait long for it
+    if(on&&!t.art)await Promise.race([cover(t).then(u=>{if(u)t.art=u}),new Promise(ok=>setTimeout(ok,2500))]);
+    if(all[i]!==x)return;
+    if($('song')&&!$('a').paused){
+      const station=$('title').firstChild.textContent;
+      paint();
+      if(on)media(t.title,(t.artist?t.artist+' · ':'')+station,t.art);
+      else media(station,x.f+' MHz');
+    }
+    Promise.all(songs.map(lookup)).then(()=>{if(all[i]===x)nowPanel()});
+  }finally{if(asking===x.f)asking=''}
 }
-setInterval(nowSong,10000);
+setInterval(nowSong,5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)nowSong()});
 function showName(){
   const x=all[i],t=$('title'),sub=document.createElement('div');
