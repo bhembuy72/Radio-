@@ -70,7 +70,7 @@ nav{font-size:15px}nav button{padding:18px}
 </style></head><body>
 <h1 id="title" role="status">Loading stations…</h1>
 <div class="right"><button id="scan">Scan</button><button id="dots" aria-label="Menu">⋮</button></div>
-<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><small style="padding:8px 16px;color:#999">Version 26</small></div>
+<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><small style="padding:8px 16px;color:#999">Version 27</small></div>
 <section class="card">
 <div class="top"><button id="power" aria-label="Play or stop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e53935" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></svg></button><button id="rec" aria-label="Record"><i></i></button></div>
 <div id="tune"><button class="arrow" id="prev" aria-label="Previous station">‹</button><div id="freq"><span id="num">92.3</span><span id="unit"><button id="star" aria-label="Favorite">☆</button>MHz</span></div><button class="arrow" id="next" aria-label="Next station">›</button></div>
@@ -159,6 +159,20 @@ function trim(src,done){
     const d=g.getImageData(0,0,c.width,c.height).data;let l=c.width,t=c.height,rt=0,b=0;
     for(let y=0;y<c.height;y++)for(let X=0;X<c.width;X++){const k=(y*c.width+X)*4;if(d[k]+d[k+1]+d[k+2]>90){l=Math.min(l,X);rt=Math.max(rt,X);t=Math.min(t,y);b=Math.max(b,y)}}
     const o=document.createElement('canvas');o.width=rt-l+1;o.height=b-t+1;o.getContext('2d').drawImage(c,l,t,o.width,o.height,0,0,o.width,o.height);
+    // clear only the black that touches the edge, so black inside the artwork stays
+    const q=o.getContext('2d'),W=o.width,H=o.height,p=q.getImageData(0,0,W,H),u=p.data,todo=[];
+    for(let X=0;X<W;X++)todo.push(X,(H-1)*W+X);
+    for(let y=0;y<H;y++)todo.push(y*W,y*W+W-1);
+    while(todo.length){
+      const n=todo.pop(),k=n*4;
+      if(!u[k+3]||u[k]+u[k+1]+u[k+2]>60)continue;
+      u[k+3]=0;
+      if(n%W)todo.push(n-1);
+      if(n%W<W-1)todo.push(n+1);
+      if(n>=W)todo.push(n-W);
+      if(n<W*(H-1))todo.push(n+W);
+    }
+    q.putImageData(p,0,0);
     done(trimmed[src]=o.toDataURL());
   };
   img.src=src;
