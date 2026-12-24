@@ -72,7 +72,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 </style></head><body>
 <h1 id="title" role="status">Loading stations…</h1>
 <div class="right"><button id="scan">Scan</button><button id="dots" aria-label="Menu">⋮</button></div>
-<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><small style="padding:8px 16px;color:#999">Version 38</small></div>
+<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><small style="padding:8px 16px;color:#999">Version 39</small></div>
 <section class="card">
 <div class="top"><button id="power" aria-label="Play or stop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e53935" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></svg></button><button id="rec" aria-label="Record"><i></i></button></div>
 <div id="tune"><button class="arrow" id="prev" aria-label="Previous station">‹</button><div id="freq"><span id="num">92.3</span><span id="unit"><button id="star" aria-label="Favorite">☆</button>MHz</span></div><button class="arrow" id="next" aria-label="Next station">›</button></div>
@@ -128,8 +128,10 @@ function miles(s){
 function replaceList(list){
   const cur=!$('a').paused&&all[i];
   if(cur&&!list.some(x=>x.url===cur.url))list=[...list.filter(x=>x.f!==cur.f),cur].sort((a,b)=>a.f-b.f);
+  const at=all[i]&&all[i].f;
   all=list;
-  i=Math.max(0,all.findIndex(x=>cur?x.url===cur.url:x.f==='92.3'));draw();
+  // open on The Wolf; a later refresh stays wherever the dial already is
+  i=Math.max(0,all.findIndex(x=>cur?x.url===cur.url:x.f===(at||'103.1')));draw();
 }
 async function scan(){
   if(area==='li')return longIsland();
@@ -510,7 +512,14 @@ snap=function(){baseSnap();if($('a').paused)setTimeout(staticOn,100)};
 pad.onpointerup=()=>{if(sliding){sliding=false;snap()}};
 $('dial').onchange=snap;
 pad.addEventListener('pointerdown',unlock);
-scan().then(()=>locate(true));
+// iPhones usually block sound until the first tap, so fall back to asking for one
+function startUp(){
+  const x=all[i],a=$('a');
+  if(!x||x.f!=='103.1'||!x.url||!a.paused)return;
+  a.src=x.url;
+  a.play().catch(()=>{if(a.paused&&all[i]===x)$('title').textContent='Tap ⏻ for The Wolf'});
+}
+scan().then(()=>{startUp();locate(true)});
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 function snow(){
   const on=new Date().getMonth()===11,flakes=document.querySelectorAll('.flake');
