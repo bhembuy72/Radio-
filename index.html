@@ -58,16 +58,19 @@ nav{font-size:15px}nav button{padding:18px}
 #now{font-size:15px}
 #drift{position:absolute;left:14px;right:14px;top:-11px;width:calc(100% - 28px);height:16px;pointer-events:none}
 #list{flex:1 1 0;height:auto;min-height:60px}
-#np{flex:1 1 0;min-height:150px;display:flex;flex-direction:column;align-items:center;padding:12px 16px;overflow:auto;text-align:center}
+#np{flex:1 1 0;min-height:200px;display:flex;align-items:flex-start;gap:12px;padding:12px;overflow:auto}
 #np[hidden]{display:none}
-#banner{display:flex;flex:1 1 0;min-height:44px;width:100%;align-items:center;justify-content:center;font-size:24px}
-#np hr{width:100%;border:0;border-top:1px solid #444;margin:8px 0}
-#npsong{font-size:17px;color:#ddd}
+#banner{display:flex;flex:0 0 32%;min-height:90px;align-items:center;justify-content:center;font-size:18px;text-align:center}
+#songs{flex:1;min-width:0;border-left:1px solid #444;padding-left:12px;text-align:left}
+#songs .head{font-size:12px;color:#888;margin-bottom:2px}
+#npsong{font-size:14px;color:#ddd}
+#npsong a{display:block;padding:6px 0;border-bottom:1px solid #333;color:#fafafa;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#npsong a span{display:block;font-size:12px;color:#999;overflow:hidden;text-overflow:ellipsis}
 #banner img{max-width:100%;max-height:100%}
 </style></head><body>
 <h1 id="title" role="status">Loading stations…</h1>
 <div class="right"><button id="scan">Scan</button><button id="dots" aria-label="Menu">⋮</button></div>
-<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><small style="padding:8px 16px;color:#999">Version 25</small></div>
+<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><small style="padding:8px 16px;color:#999">Version 26</small></div>
 <section class="card">
 <div class="top"><button id="power" aria-label="Play or stop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e53935" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></svg></button><button id="rec" aria-label="Record"><i></i></button></div>
 <div id="tune"><button class="arrow" id="prev" aria-label="Previous station">‹</button><div id="freq"><span id="num">92.3</span><span id="unit"><button id="star" aria-label="Favorite">☆</button>MHz</span></div><button class="arrow" id="next" aria-label="Next station">›</button></div>
@@ -75,7 +78,7 @@ nav{font-size:15px}nav button{padding:18px}
 <button id="add">Add to favorites</button>
 </section>
 <ul class="card" id="list"></ul>
-<section class="card" id="np" hidden><div id="banner"></div><hr><div id="npsong" role="status"></div></section>
+<section class="card" id="np" hidden><div id="banner"></div><div id="songs"><div class="head">Last 5 songs</div><div id="npsong" role="status"></div></div></section>
 <nav><button id="tabF" class="on">Favorites</button><button id="now">What’s playing</button></nav>
 <audio id="a"></audio>
 <script>
@@ -86,8 +89,7 @@ const LI=[["88.1", ["WCWP"]], ["88.3", ["WLIW"]], ["88.5", ["WKWZ"]], ["88.7", [
 const HLS=!!document.createElement('audio').canPlayType('application/vnd.apple.mpegurl');
 const WBAB='https://sim-im-cmg.streamguys1.com/lon1023/lon1023-sgplayer-aac';
 const STW='https://playerservices.streamtheworld.com/api/livestream-redirect/';
-const HL=id=>HLS?['https://stream.revma.ihrhls.com/zc'+id+'/hls.m3u8']:[];
-const DIRECT={'102.3':[...HL(5901),WBAB],'106.1':[...HL(5902),'https://sim-im-cmg.streamguys1.com/lon1061/lon1061-sgplayer-aac'],'97.5':[STW+'WALKFMAAC.aac',STW+'WALKFM.mp3']};
+const DIRECT={'102.3':[WBAB],'106.1':['https://sim-im-cmg.streamguys1.com/lon1061/lon1061-sgplayer-aac'],'97.5':[STW+'WALKFMAAC.aac',STW+'WALKFM.mp3']};
 let area='';
 try{area=localStorage.getItem('area')||(localStorage.getItem('region')?'':'li')}catch(e){}
 async function find(terms){
@@ -185,14 +187,20 @@ function nowLink(){
   banner(x,name);
   nowPanel();
 }
+let listed='';
 function nowPanel(){
   const x=all[i],el=$('npsong');
   if(!x||!el)return;
-  const song=$('song');
-  el.textContent=!(area==='li'&&FEEDS[x.f])?'Song names for this station aren’t available in the app.'
-    :$('a').paused?'Press play to see the song.'
-    :!song?'Checking for the song…'
-    :song.textContent||'No song playing right now.';
+  const h=hist[x.f],songs=h&&h.songs;
+  const key=x.f+'|'+(songs&&songs.length?songs.map(t=>t.title+t.artist+t.href).join():!mounts(x).length?'none':h?'empty':'wait');
+  if(key===listed)return;
+  listed=key;el.textContent='';
+  if(songs&&songs.length){
+    for(const t of songs){
+      const a=document.createElement('a'),sub=document.createElement('span');
+      a.href=t.href;a.textContent=t.title;sub.textContent=t.artist;a.append(sub);el.append(a);
+    }
+  }else el.textContent=!mounts(x).length?'This station doesn’t have a song list the app can read.':h?'No song list came back from this station.':'Checking for songs…';
 }
 function draw(){
   if(drag)return;
@@ -296,22 +304,59 @@ function media(title,artist,art){
     m.setActionHandler('nexttrack',()=>skip(1));
   }catch(e){}
 }
-const FEEDS={'95.3':5901,'102.3':5901,'106.1':5902};
-async function nowSong(){
-  const el=$('song'),x=all[i],id=area==='li'&&x&&FEEDS[x.f];
-  if(!el||$('a').paused)return;
-  const station=$('title').firstChild.textContent;
-  if(!id||artKey.split('|')[0]!==x.f)media(station,x.f+' MHz');
-  if(!id)return;
-  let text='Song info unavailable';
-  try{
-    const res=await fetch(`https://us.api.iheart.com/api/v3/live-meta/stream/${id}/currentTrackMeta`,{cache:'no-store'});
-    if(res.status===204){text='';if(all[i]===x)media(station,x.f+' MHz')}
-    else if(res.ok){const d=await res.json();const end=d.endTime<1e12?d.endTime*1000:d.endTime;
-      if(end&&Date.now()>end+45000){text='';if(all[i]===x)media(station,x.f+' MHz')}
-      else if(d.title){text=d.title+(d.artist?' · '+d.artist:'');if(all[i]===x&&!$('a').paused)media(d.title,(d.artist?d.artist+' · ':'')+station,d.imagePath&&d.imagePath.replace(/^http:/,'https:'))}}
+const MOUNTS={'94.3':['WWSKFM','WWSKFMAAC'],'97.5':['WALKFM','WALKFMAAC'],'103.1':['WWWFFM','WWWFFMAAC','WBZOFM','WBZOFMAAC']};
+const hist={},good={},found={};
+function mounts(x){
+  const m=/streamtheworld\.com\/(?:.*\/)?([A-Z0-9_]+?)(?:\.mp3|\.aac|_SC)?(?:\?|$)/.exec(x.url||'');
+  return [...new Set([good[x.f],m&&m[1],...((area==='li'&&MOUNTS[x.f])||[])].filter(Boolean))];
+}
+function music(t){
+  return 'music://music.apple.com/us/search?term='+encodeURIComponent(t.title+' '+t.artist);
+}
+async function lookup(t){
+  const k=t.title+'|'+t.artist;
+  if(!(k in found))try{
+    const res=await fetch('https://itunes.apple.com/search?media=music&entity=song&country=US&limit=1&term='+encodeURIComponent(t.title+' '+t.artist));
+    const d=(await res.json()).results[0];
+    found[k]=d?{url:d.trackViewUrl,art:(d.artworkUrl100||'').replace('100x100','600x600')}:null;
   }catch(e){}
-  if(el.isConnected&&all[i]===x)el.textContent=text;
+  const f=found[k];
+  if(f&&f.url&&f.url.startsWith('https://'))t.href=f.url.replace(/^https:/,'music:');
+  t.art=f&&f.art;
+}
+async function history(x){
+  const h=hist[x.f];
+  if(h&&Date.now()-h.at<15000)return h.songs;
+  let songs=[];
+  for(const m of mounts(x)){
+    try{
+      const res=await fetch('https://np.tritondigital.com/public/nowplaying?mountName='+m+'&numberToFetch=5&eventType=track',{cache:'no-store'});
+      if(!res.ok)continue;
+      const doc=new DOMParser().parseFromString(await res.text(),'text/xml');
+      songs=[...doc.querySelectorAll('nowplaying-info')].map(n=>{
+        const v=k=>(n.querySelector('property[name="'+k+'"]')||{textContent:''}).textContent.trim();
+        const t={title:v('cue_title'),artist:v('track_artist_name'),start:+v('cue_time_start'),len:+v('cue_time_duration')};
+        t.href=music(t);return t;
+      }).filter(t=>t.title).slice(0,5);
+      if(songs.length){good[x.f]=m;break}
+    }catch(e){}
+  }
+  await Promise.all(songs.map(lookup));
+  hist[x.f]={at:Date.now(),songs};
+  return songs;
+}
+async function nowSong(){
+  const x=all[i],el=$('song'),playing=!$('a').paused;
+  if(!x||(!playing&&$('np').hidden))return;
+  const songs=await history(x);
+  if(all[i]!==x)return;
+  nowPanel();
+  if(!el||!el.isConnected||$('a').paused)return;
+  const station=$('title').firstChild.textContent,t=songs[0];
+  const on=t&&Date.now()<t.start+(t.len||240000)+60000;
+  el.textContent=on?t.title+(t.artist?' · '+t.artist:''):'';
+  if(on)media(t.title,(t.artist?t.artist+' · ':'')+station,t.art);
+  else media(station,x.f+' MHz');
 }
 setInterval(nowSong,10000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)nowSong()});
