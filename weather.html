@@ -95,7 +95,7 @@ nav{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 <main>
 <div id="scene"></div>
 <div class="hero">
-<h1><svg viewBox="0 0 16 20" fill="none" stroke="#fff" stroke-width="1.7"><path d="M8 19C3.500 14 1 10.800 1 7.500a7 7 0 0 1 14 0C15 10.800 12.500 14 8 19z"/><circle cx="8" cy="7.500" r="2.400"/></svg><span id="place">Weather</span><small style="margin-left:auto;font-size:13px;font-weight:600;opacity:.7">Version 45</small></h1>
+<h1><svg viewBox="0 0 16 20" fill="none" stroke="#fff" stroke-width="1.7"><path d="M8 19C3.500 14 1 10.800 1 7.500a7 7 0 0 1 14 0C15 10.800 12.500 14 8 19z"/><circle cx="8" cy="7.500" r="2.400"/></svg><span id="place">Weather</span><small style="margin-left:auto;font-size:13px;font-weight:600;opacity:.7">Version 47</small></h1>
 <div id="temp">--°</div><div id="cond">Loading…</div>
 <div id="ground"></div><div id="info"></div><div id="bush" hidden><svg viewBox="0 0 150 62" width="100%" height="100%"><path d="M4 60C2 52 9 46 20 46C26 46 30 43 36 40C44 36 52 37 57 33C62 17 74 9 88 11C96 4 112 4 117 16C128 17 133 26 134 35C144 38 149 47 146 60Z" fill="#1f9a86"/><path d="M88 60C92 46 104 40 116 42C118 30 128 30 134 35C144 38 149 47 146 60Z" fill="#17877a"/></svg></div><div id="who"></div>
 </div>
@@ -543,7 +543,7 @@ function show(d,air,alerts){
   const set_=y.sunset[T],mins=(a,b)=>(new Date(b)-new Date(a))/60000,near=set_&&Math.abs(mins(now,set_))<60;
   $('temp').textContent=f(c.temperature_2m)+'°';
   $('cond').textContent=word(c.weather_code,c.is_day);
-  $('info').innerHTML=`↑ ${f(y.temperature_2m_max[T])}° / ↓ ${f(y.temperature_2m_min[T])}°<br>Feels like ${f(c.apparent_temperature)}°<br>${new Date(now).toLocaleDateString('en-US',{weekday:'short'})}, ${clock(now)}`;
+  $('info').innerHTML=`↑ ${f(y.temperature_2m_max[T])}° / ↓ ${f(y.temperature_2m_min[T])}°<br>Feels like ${f(c.apparent_temperature)}°<br><span id="upd" style="opacity:.55;font-weight:400;font-size:13px">${stamp()}</span>`;
   outfit=[c.apparent_temperature,c.weather_code,c.is_day,c.wind_speed_10m];
   scene(c.weather_code,c.is_day,{rise:mins(y.sunrise[T],now),set:mins(set_,now)});
   
@@ -645,6 +645,15 @@ function showPlace(name){
   const [town,...rest]=String(name).split(', ');
   $('place').innerHTML=esc(town)+(rest.length?'<span style="display:none">, </span><small style="display:block;font-size:14px;font-weight:500;opacity:.8">'+esc(rest.join(', '))+'</small>':'');
 }
+let updatedAt=0;
+function stamp(){
+  if(!updatedAt)return 'Updating…';
+  const t=new Date(updatedAt),day=t.toDateString()===new Date().toDateString()?'':t.toLocaleDateString('en-US',{weekday:'short'})+' ';
+  return 'Updated '+day+t.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+' <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px" aria-label="Refresh"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>';
+}
+// tapping that line refreshes too
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#upd')){$('upd').textContent='Updating…';follow?locate(true):load();
+  setTimeout(()=>{if($('upd'))$('upd').innerHTML=stamp()},15000)}});
 async function load(){
   const p=place,n=++asked;
   showPlace(p.name);
@@ -660,7 +669,7 @@ async function load(){
     const first=!last;
     // visibility arrives in feet when imperial units are asked for, otherwise metres
     if(d.current_units&&d.current_units.visibility==='m')d.current.visibility*=3.28084;
-    show(d,air,alerts);last=Date.now();set('wxlast3',{p,d,air});
+    updatedAt=Date.now();show(d,air,alerts);last=updatedAt;set('wxlast3',{p,d,air,at:updatedAt});
     $('msg').hidden=true;$('foot').textContent='Updated '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(official?' · Forecast: National Weather Service (first 7 days), Open-Meteo':' · Weather data: Open-Meteo');
     if(first||p.name!==walked){walked=p.name;walkIn()}
   }catch(e){
@@ -734,7 +743,7 @@ $('q').oninput=()=>{
   },300);
 };
 dots();
-const saved=get('wxlast3',null);
+const saved=get('wxlast3',null);updatedAt=saved&&saved.at||0;
 if(saved&&saved.p.name===place.name){try{showPlace(place.name);show(saved.d,saved.air)}catch(e){}}
 follow?locate():load();
 // walk on again every time the app is brought back up, and keep the numbers fresh
@@ -764,7 +773,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=45;
+const APPVER=47;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
