@@ -81,7 +81,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
 </style></head><body>
 <h1 id="title" role="status">Loading stations…</h1>
 <div class="right"><button id="scan">Scan</button><button id="dots" aria-label="Menu">⋮</button></div>
-<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><button id="airplay" hidden>AirPlay<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style="flex:none" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H6.5A2.5 2.5 0 0 0 4 11.5v7A2.5 2.5 0 0 0 6.500 21h11a2.500 2.500 0 0 0 2.500-2.500v-7A2.500 2.500 0 0 0 17.500 9H16M12 15V3M8.500 6.500 12 3l3.500 3.500"/></svg></button><small style="padding:8px 16px;color:#999">Version 60</small></div>
+<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><button id="airplay" hidden>AirPlay<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" style="flex:none" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H6.5A2.5 2.5 0 0 0 4 11.5v7A2.5 2.5 0 0 0 6.500 21h11a2.500 2.500 0 0 0 2.500-2.500v-7A2.500 2.500 0 0 0 17.500 9H16M12 15V3M8.500 6.500 12 3l3.500 3.500"/></svg></button><small style="padding:8px 16px;color:#999">Version 61</small></div>
 <section class="card">
 <div class="top"><button id="power" aria-label="Play or stop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e53935" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></svg></button><button id="rec" aria-label="Record"><i></i></button></div>
 <div id="tune"><button class="arrow" id="prev" aria-label="Previous station">‹</button><div id="freq"><span id="num">92.3</span><span id="unit"><button id="star" aria-label="Favorite">☆</button>MHz</span></div><button class="arrow" id="next" aria-label="Next station">›</button></div>
@@ -96,22 +96,22 @@ html,body{overflow:hidden;overscroll-behavior:none}
 const $=id=>document.getElementById(id);
 let all=[],favs=[],i=0,onlyFavs=true;
 try{favs=JSON.parse(localStorage.getItem('fmfavs'))||[]}catch(e){}
-const LI=[["88.1", ["WCWP"]], ["88.3", ["WLIW"]], ["88.5", ["WKWZ"]], ["88.7", ["WRHU"]], ["89.3", ["WGSS"]], ["90.1", ["WUSB"]], ["90.3", ["WHPC"]], ["91.9", ["WSHR"]], ["92.1", ["WLNG"]], ["92.9", ["WEHM"]], ["93.1", ["WPAT-FM", "93.1 Amor"]], ["94.3", ["WWSK", "The Shark"]], ["95.3", ["WHFM"]], ["96.1", ["WJVC", "My Country 96"]], ["97.5", ["WALK 97", "WALK-FM"]], ["97.9", ["WSKQ", "Mega 97.9"]], ["98.3", ["WKJY", "KJOY"]], ["100.3", ["WHTZ", "Z100"]], ["101.1", ["WCBS-FM", "WCBS FM"]], ["101.7", ["WBEA"]], ["101.9", ["WFAN-FM", "WFAN"]], ["102.3", ["WBAB"]], ["102.5", ["WBAZ"]], ["102.7", ["WNEW", "New 102.7"]], ["103.1", ["WWWF", "103.1 The Wolf"]], ["103.5", ["WKTU", "103.5 KTU"]], ["103.9", ["WRCN", "LI News Radio"]], ["104.3", ["WAXQ", "Q104.3"]], ["104.7", ["WHLI"]], ["105.3", ["WDRE", "Party 105"]], ["106.1", ["WBLI", "106.1 BLI"]], ["106.7", ["WLTW", "Lite FM"]], ["107.1", ["WLIR"]]];
+const LI=[["88.1", ["WCWP"]], ["88.3", ["WLIW"]], ["88.5", ["WKWZ"]], ["88.7", ["WRHU"]], ["89.3", ["WGSS"]], ["90.1", ["WUSB"]], ["90.3", ["WHPC"]], ["91.9", ["WSHR"]], ["92.1", ["WLNG"]], ["92.9", ["WEHM"]], ["93.1", ["WPAT-FM", "93.1 Amor"]], ["94.3", ["WWSK"]], ["95.3", ["WHFM"]], ["96.1", ["WJVC", "My Country 96"]], ["97.5", ["WALK 97", "WALK-FM"]], ["97.9", ["WSKQ", "Mega 97.9"]], ["98.3", ["WKJY", "KJOY"]], ["100.3", ["WHTZ", "Z100"]], ["101.1", ["WCBS-FM", "WCBS FM"]], ["101.7", ["WBEA"]], ["101.9", ["WFAN-FM", "WFAN"]], ["102.3", ["WBAB"]], ["102.5", ["WBAZ"]], ["102.7", ["WNEW", "New 102.7"]], ["103.1", ["WWWF", "103.1 The Wolf"]], ["103.5", ["WKTU", "103.5 KTU"]], ["103.9", ["WRCN", "LI News Radio"]], ["104.3", ["WAXQ", "Q104.3"]], ["104.7", ["WHLI"]], ["105.3", ["WDRE", "Party 105"]], ["106.1", ["WBLI", "106.1 BLI"]], ["106.7", ["WLTW", "Lite FM"]], ["107.1", ["WLIR"]]];
 const HLS=!!document.createElement('audio').canPlayType('application/vnd.apple.mpegurl');
 const WBAB='https://sim-im-cmg.streamguys1.com/lon1023/lon1023-sgplayer-aac';
 const STW='https://playerservices.streamtheworld.com/api/livestream-redirect/';
-const DIRECT={'102.3':[WBAB],'106.1':['https://sim-im-cmg.streamguys1.com/lon1061/lon1061-sgplayer-aac'],'97.5':[STW+'WALKFMAAC.aac',STW+'WALKFM.mp3']};
+const DIRECT={'102.3':[WBAB],'94.3':[STW+'WWSKFMAAC.aac',STW+'WWSKFM.mp3'],'98.3':[STW+'WKJYFMAAC.aac',STW+'WKJYFM.mp3'],'106.1':['https://sim-im-cmg.streamguys1.com/lon1061/lon1061-sgplayer-aac'],'97.5':[STW+'WALKFMAAC.aac',STW+'WALKFM.mp3']};
 // tried only after the directory's streams; 1473 is the station number in iHeart's KTU web address
-const BACKUP={'103.5':['https://stream.revma.ihrhls.com/zc1473']};
+const BACKUP={'100.3':['https://stream.revma.ihrhls.com/zc1469'],'103.5':['https://stream.revma.ihrhls.com/zc1473']};
 let area='';
 try{area=localStorage.getItem('area')||(localStorage.getItem('region')?'':'li')}catch(e){}
-async function find(terms){
+async function find(terms,f){
   for(const q of terms){
     for(const h of ['de1','de2','fi1']){
       try{
         const r=await fetch(`https://${h}.api.radio-browser.info/json/stations/search?countrycode=US&hidebroken=true&is_https=true&order=clickcount&reverse=true&limit=20&name=${encodeURIComponent(q)}`);
         if(!r.ok)continue;
-        const hits=(await r.json()).filter(s=>(!s.hls||HLS)&&new RegExp('\\b'+q.replace(/\./g,'\\.')+'\\b','i').test(s.name));
+        const hits=(await r.json()).filter(s=>(!s.hls||HLS)&&new RegExp('\\b'+q.replace(/\./g,'\\.')+'\\b','i').test(s.name)&&(/^W[A-Z]{2,3}\b/.test(q)||/new york|new jersey|long island|^n[yj]$/i.test((s.state||'').trim())||(!(s.state||'').trim()&&!!f&&s.name.includes(f))));
         const h2=hits.find(s=>s.hls),m=h2?{...hits[0],url_resolved:h2.url_resolved,backup:(hits.find(s=>!s.hls)||{}).url_resolved}:hits[0];
         if(m)return m;
         break;
@@ -122,7 +122,7 @@ async function find(terms){
 async function longIsland(){
   area='li';try{localStorage.setItem('area',area)}catch(e){}
   if($('a').paused)$('title').textContent='Scanning Long Island…';
-  const list=await Promise.all(LI.map(async([f,t])=>{const s=await find(t),urls=[...(DIRECT[f]||[]),...(s?[s.url_resolved,s.backup].filter(Boolean):[]),...(BACKUP[f]||[])];return{f,name:t[0],url:urls[0]||'',urls,logo:s&&s.favicon||''}}));
+  const list=await Promise.all(LI.map(async([f,t])=>{const s=await find(t,f),urls=[...(DIRECT[f]||[]),...(s?[s.url_resolved,s.backup].filter(Boolean):[]),...(BACKUP[f]||[])];return{f,name:t[0],url:urls[0]||'',urls,logo:s&&s.favicon||''}}));
   
   replaceList(list);
   if($('a').paused)$('title').textContent=all.filter(x=>x.url).length+' of '+all.length+' can stream';
@@ -336,7 +336,7 @@ function media(title,artist,art){
     m.setActionHandler('nexttrack',()=>skip(1));
   }catch(e){}
 }
-const MOUNTS={'94.3':['WWSKFM','WWSKFMAAC'],'97.5':['WALKFM','WALKFMAAC'],'103.1':['WWWFFM','WWWFFMAAC','WBZOFM','WBZOFMAAC']};
+const MOUNTS={'98.3':['WKJYFM','WKJYFMAAC'],'94.3':['WWSKFM','WWSKFMAAC'],'97.5':['WALKFM','WALKFMAAC'],'103.1':['WWWFFM','WWWFFMAAC','WBZOFM','WBZOFMAAC']};
 const hist={},good={},found={};
 // iHeart stations keep their own list; the numbers are iHeart's station numbers for Z100 and KTU
 const IHEART={'100.3':1469,'103.5':1473};
