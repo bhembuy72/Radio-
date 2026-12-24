@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <title>Radio</title>
 <style>
 :root{color-scheme:dark}
@@ -49,6 +49,7 @@ nav{font-size:15px}nav button{padding:18px}
 .pad,.pad *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .top #power,.top #rec{margin:0}
 #song{font-size:22px;line-height:30px;color:#ddd}
+*{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 </style></head><body>
 <h1 id="title" role="status">Loading stations…</h1>
 <div class="right"><button id="scan">Scan</button><button id="dots" aria-label="Menu">⋮</button></div>
@@ -158,9 +159,39 @@ $('rec').onclick=()=>{$('title').textContent='Recording isn’t available'};
 const NAMES={'91.9':'91.9 The Arrow','94.3':'94.3 The Shark','96.1':'My Country 96.1','97.5':'WALK 97.5','98.3':'KJOY 98.3','102.3':'102.3 WBAB','103.1':'103.1 The Wolf','105.3':'Party 105.3','106.1':'106.1 BLI'};
 let custom={};
 try{custom=JSON.parse(localStorage.getItem('fmnames'))||{}}catch(e){}
+function tile(x){
+  const c=document.createElement('canvas');c.width=c.height=512;
+  const g=c.getContext&&c.getContext('2d');
+  if(!g)return '';
+  g.fillStyle='#000';g.fillRect(0,0,512,512);g.textAlign='center';
+  g.fillStyle='#e53935';g.font='80px system-ui';if(favs.includes(x.f))g.fillText('★',256,110);
+  g.fillStyle='#fff';g.font='300 170px system-ui';g.fillText(x.f,226,310);
+  g.font='48px system-ui';g.fillText('FM',449,310);
+  g.fillStyle='#999';g.font='46px system-ui';g.fillText((custom[x.f]||(area==='li'&&NAMES[x.f])||x.name).replace(x.f,'').trim(),256,430,470);
+  return c.toDataURL('image/png');
+}
+let artKey='',goodArt='';
 function media(title,artist,art){
   if(!('mediaSession' in navigator))return;
-  navigator.mediaSession.metadata=new MediaMetadata({title,artist,artwork:art?[{src:art}]:[]});
+  const m=navigator.mediaSession,x=all[i];
+  if(/^[\d.]+ MHz$/.test(artist)){
+    const name=(custom[x.f]||(area==='li'&&NAMES[x.f])||x.name).replace(x.f,'').trim();
+    title=x.f+' FM'+(name?' - '+name:'');artist='';
+  }
+  const fallback=tile(x);
+  const show=(src,extra)=>{m.metadata=new MediaMetadata({title,artist,artwork:src?[{src,...extra}]:[]})};
+  const key=artKey=[x.f,title,artist,art].join('|');
+  const plain=()=>show(fallback,{sizes:'512x512',type:'image/png'});
+  if(art&&art===goodArt)show(art);
+  else{
+    plain();
+    if(art){const img=new Image();img.onload=()=>{if(key===artKey&&all[i]===x&&img.naturalWidth>1){goodArt=art;show(art)}};img.src=art}
+  }
+  try{m.setPositionState({duration:Infinity})}catch(e){}
+  try{
+    m.setActionHandler('previoustrack',()=>tune(i-1));
+    m.setActionHandler('nexttrack',()=>tune(i+1));
+  }catch(e){}
 }
 const FEEDS={'95.3':5901,'102.3':5901,'106.1':5902};
 async function nowSong(){
@@ -174,7 +205,7 @@ async function nowSong(){
     if(res.status===204){text='';if(all[i]===x)media(station,x.f+' MHz')}
     else if(res.ok){const d=await res.json();const end=d.endTime<1e12?d.endTime*1000:d.endTime;
       if(end&&Date.now()>end+45000){text='';if(all[i]===x)media(station,x.f+' MHz')}
-      else if(d.title){text=d.title+(d.artist?' · '+d.artist:'');if(all[i]===x&&!$('a').paused)media(d.title,(d.artist?d.artist+' · ':'')+station,d.imagePath)}}
+      else if(d.title){text=d.title+(d.artist?' · '+d.artist:'');if(all[i]===x&&!$('a').paused)media(d.title,(d.artist?d.artist+' · ':'')+station,d.imagePath&&d.imagePath.replace(/^http:/,'https:'))}}
   }catch(e){}
   if(el.isConnected&&all[i]===x)el.textContent=text;
 }
@@ -249,8 +280,10 @@ function staticOn(){
   const src=ctx.createBufferSource(),band=ctx.createBiquadFilter(),gain=ctx.createGain();
   src.buffer=buf;src.loop=true;band.type='bandpass';band.frequency.value=2200;band.Q.value=.4;gain.gain.value=.22;
   src.connect(band);band.connect(gain);gain.connect(ctx.destination);src.start();noise=src;
+  $('a').muted=true;clearTimeout(staticTimer);staticTimer=setTimeout(staticOff,2000);
 }
-function staticOff(){if(noise){noise.stop();noise=null}}
+let staticTimer;
+function staticOff(){clearTimeout(staticTimer);$('a').muted=false;if(noise){noise.stop();noise=null}}
 const baseTune=tune;
 tune=function(n){
   if(!all.length)return;
@@ -263,7 +296,6 @@ fail=function(e){
   if(e&&e.name==='AbortError')return;
   const x=all[i];
   if(e&&e.name==='NotAllowedError'){staticOff();$('title').textContent='Tap power to play';return}
-  staticOn();
   if(x&&x.urls&&attempt<x.urls.length-1){
     if($('a').src!==x.urls[attempt])return;
     $('a').src=x.urls[++attempt];$('a').play().catch(fail);return;
@@ -272,9 +304,8 @@ fail=function(e){
 };
 $('a').onerror=()=>fail();
 const basePlaying=$('a').onplaying,basePause=$('a').onpause;
-$('a').onplaying=()=>{setTimeout(()=>{if(!$('a').paused)staticOff()},500);basePlaying()};
-$('a').onwaiting=$('a').onstalled=()=>{if(!$('a').paused&&$('a').readyState<3)staticOn()};
-$('a').onpause=()=>{staticOff();basePause()};
+$('a').onplaying=basePlaying;
+$('a').onpause=basePause;
 $('power').onclick=()=>{
   if(noise){staticOff();$('a').pause();$('title').textContent='Radio off'}
   else if($('a').paused)tune(i);
@@ -284,7 +315,7 @@ const baseSnap=snap;
 snap=function(){baseSnap();if($('a').paused)setTimeout(staticOn,100)};
 pad.onpointerup=()=>{if(sliding){sliding=false;snap()}};
 $('dial').onchange=snap;
-pad.addEventListener('pointerdown',()=>{unlock();staticOn()});
-pad.addEventListener('pointercancel',()=>{if(!$('a').paused)staticOff()});
+pad.addEventListener('pointerdown',unlock);
 scan();
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 </script></body></html>
