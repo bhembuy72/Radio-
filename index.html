@@ -66,10 +66,12 @@ nav{font-size:15px}nav button{padding:18px}
 #npsong a{display:block;padding:6px 0;border-bottom:1px solid #333;color:#fafafa;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #npsong a span{display:block;font-size:12px;color:#999;overflow:hidden;text-overflow:ellipsis}
 #banner img{max-width:100%;max-height:100%}
+html,body{overflow:hidden;overscroll-behavior:none}
+#list{overscroll-behavior:contain}
 </style></head><body>
 <h1 id="title" role="status">Loading stations…</h1>
 <div class="right"><button id="scan">Scan</button><button id="dots" aria-label="Menu">⋮</button></div>
-<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><small style="padding:8px 16px;color:#999">Version 31</small></div>
+<div id="menu" hidden><button id="loc">Use my location</button><button id="li">Long Island stations</button><button id="clear">Clear all favorites</button><small style="padding:8px 16px;color:#999">Version 33</small></div>
 <section class="card">
 <div class="top"><button id="power" aria-label="Play or stop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e53935" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9M7 6a8 8 0 1 0 10 0"/></svg></button><button id="rec" aria-label="Record"><i></i></button></div>
 <div id="tune"><button class="arrow" id="prev" aria-label="Previous station">‹</button><div id="freq"><span id="num">92.3</span><span id="unit"><button id="star" aria-label="Favorite">☆</button>MHz</span></div><button class="arrow" id="next" aria-label="Next station">›</button></div>
@@ -185,7 +187,7 @@ function nowPanel(){
   if(songs&&songs.length){
     for(const t of songs){
       const a=document.createElement('a'),sub=document.createElement('span');
-      a.href=t.href;a.textContent=t.title;sub.textContent=t.artist;a.append(sub);el.append(a);
+      a.href=t.href;a.textContent=t.title;sub.textContent=t.artist+(t.exact?'':' · search only');a.append(sub);el.append(a);
     }
   }else el.textContent=!mounts(x).length?'This station doesn’t have a song list the app can read.':h?'No song list came back from this station.':'Checking for songs…';
 }
@@ -300,15 +302,34 @@ function mounts(x){
 function music(t){
   return 'music://music.apple.com/us/search?term='+encodeURIComponent(t.title+' '+t.artist);
 }
+// iPhones often refuse a normal request to Apple's song search, so ask with a script tag first
+let jn=0;
+function jsonp(url){
+  return new Promise((ok,no)=>{
+    const cb='apple'+(++jn),el=document.createElement('script');
+    const end=()=>{clearTimeout(timer);el.remove();window[cb]=()=>{}};
+    const timer=setTimeout(()=>{end();no(new Error('timeout'))},6000);
+    window[cb]=d=>{end();ok(d)};
+    el.onerror=()=>{end();no(new Error('blocked'))};
+    el.src=url+'&callback='+cb;document.head.append(el);
+  });
+}
+async function ask(term){
+  const url='https://itunes.apple.com/search?media=music&entity=song&country=US&limit=5&term='+encodeURIComponent(term);
+  try{return (await jsonp(url)).results}
+  catch(e){return (await (await fetch(url)).json()).results}
+}
+const plain=v=>v.toLowerCase().replace(/[\(\[].*?[\)\]]/g,' ').replace(/\b(feat|ft|featuring)\b.*$/,' ').replace(/[^a-z0-9]+/g,' ').trim();
 async function lookup(t){
   const k=t.title+'|'+t.artist;
   if(!(k in found))try{
-    const res=await fetch('https://itunes.apple.com/search?media=music&entity=song&country=US&limit=1&term='+encodeURIComponent(t.title+' '+t.artist));
-    const d=(await res.json()).results[0];
+    const list=await ask(plain(t.title)+' '+plain(t.artist));
+    const d=list.find(r=>plain(r.trackName||'')===plain(t.title));
     found[k]=d?{url:d.trackViewUrl,art:(d.artworkUrl100||'').replace('100x100','600x600')}:null;
   }catch(e){}
   const f=found[k];
-  if(f&&f.url&&f.url.startsWith('https://'))t.href=f.url.replace(/^https:/,'music:');
+  t.exact=!!(f&&f.url&&f.url.startsWith('https://'));
+  if(t.exact)t.href=f.url.replace(/^https:/,'music:');
   t.art=f&&f.art;
 }
 async function history(x){
@@ -524,4 +545,30 @@ document.addEventListener('pointercancel',drop);
 list.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
 list.addEventListener('contextmenu',e=>e.preventDefault());
 list.addEventListener('click',e=>{if(Date.now()-dropped<400){e.stopPropagation();e.preventDefault()}},true);
+// Pull down: the station info stays put and the rest moves. Pull up: everything moves.
+let pull=null;
+const movers=up=>[...document.body.children].filter(e=>e.matches(up?'h1,div:not(.flake),section,ul,nav':'div:not(.flake),section,ul,nav'));
+function settle(){
+  if(!pull)return;
+  for(const e of movers(true)){e.style.transition='transform .3s ease-out';e.style.transform=''}
+  pull=null;
+}
+document.addEventListener('touchstart',e=>{
+  const box=e.target.closest('#list,#songs');
+  pull=e.touches.length===1&&!e.target.closest('.pad,#menu')&&!(box&&box.scrollHeight>box.clientHeight+1)
+    ?{x:e.touches[0].clientX,y:e.touches[0].clientY,on:false}:null;
+},{passive:true});
+document.addEventListener('touchmove',e=>{
+  if(!pull||drag&&document.querySelector('#list li.drag'))return;
+  const dx=e.touches[0].clientX-pull.x,dy=e.touches[0].clientY-pull.y;
+  if(!pull.on){
+    if(Math.abs(dy)<8||Math.abs(dy)<Math.abs(dx))return;
+    pull.on=true;
+  }
+  e.preventDefault();
+  const move=Math.sign(dy)*Math.min(140,Math.abs(dy)*.5),set=movers(dy<0);
+  for(const el of movers(true)){el.style.transition='';el.style.transform=set.includes(el)?'translateY('+move+'px)':''}
+},{passive:false});
+document.addEventListener('touchend',settle);
+document.addEventListener('touchcancel',settle);
 </script></body></html>
