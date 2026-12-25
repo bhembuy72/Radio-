@@ -141,7 +141,7 @@ nav{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 54</footer>
+<footer id="foot">Version 55</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -334,6 +334,8 @@ function artFor(code,day,feel,wind){
   else if(k==='storm')s=`${cl(34,26,1.25,'#9aa8c4','#74839f')}<path d="M92 96l-24 40h17l-9 30l36-44h-18l14-26z" fill="#ffd23f"/>${cl(4,70,.8,'#c3cde2','#97a6c4')}`;
   else if(k==='fog')s=`${cl(30,30,1.2,'#eef2f8','#c9d3e3')}<g stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".7"><path d="M24 122h112M44 142h104M20 162h80"/></g>`;
   const wet=k==='rain'||k==='storm';
+  // on snowy days the snowman and the clementines take turns
+  if(!s&&k==='snow'){let n=window.ORANGE;if(n===undefined){try{n=+localStorage.getItem('wxsnow')||0;localStorage.setItem('wxsnow',1-n)}catch(e){n=0}}if(n)s=`<defs><radialGradient id="og" cx=".35" cy=".4" r=".75"><stop offset="0" stop-color="#ffb02e"/><stop offset="1" stop-color="#f06a0c"/></radialGradient></defs><g transform="translate(84 118) scale(1.35) rotate(16)"><circle r="40" fill="url(#og)"/><path d="M-37-15C-31-48 31-48 37-15Q33-4 27-12Q22-20 16-10Q10 3 3-8Q-3-19-10-9Q-16-1-21-13Q-27-22-31-11Q-36-6-37-15z" fill="#fff"/><path d="M1-37q-2-10 4-17" stroke="#5a7d2a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M5-50q14-16 34-8q-13 17-34 8z" fill="#4f9d3a"/><circle cx="-18" cy="14" r="3" fill="#ffc66b"/><circle cx="-6" cy="24" r="2.5" fill="#ffc66b"/><circle cx="-22" cy="26" r="2" fill="#ffc66b"/></g><path d="M6 176q14-18 40-10q16-9 36 0q22-12 44-2q24-6 30 12q-4 8-30 8H28q-20 0-22-8z" fill="#fff"/><path d="M22 180q50 8 126-2q-6 6-22 6H40q-14 0-18-4z" fill="#d5e3f5"/><path class="tw" d="M20 51v14M13.9 54.5l12.2 7M13.9 61.5l12.2 -7" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path class="tw" d="M132 59v10M127.7 61.5l8.7 5M127.7 66.5l8.7 -5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path class="tw" d="M150 100v8M146.5 102.0l7.0 4M146.5 106.0l7.0 -4" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path class="tw" d="M96 26v8M92.5 28.0l7.0 4M92.5 32.0l7.0 -4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`}
   if(!s&&k==='snow')s=`<ellipse cx="80" cy="172" rx="62" ry="9" fill="#fff" opacity=".65"/>
     <circle cx="80" cy="134" r="38" fill="#fff"/><circle cx="80" cy="82" r="27" fill="#fff"/><path d="M106 134a38 38 0 0 1-52 35a44 44 0 0 0 52-35z" fill="#d5e3f5"/>
     <path d="M58 101q22 12 45 0l3 10q-24 13-51 0z" fill="#e2503f"/><path d="M92 108l15 30l-12 4l-13-31z" fill="#c33c2e"/>
@@ -820,7 +822,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=54;
+const APPVER=55;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
