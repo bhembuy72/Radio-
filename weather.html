@@ -96,7 +96,7 @@ nav{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 .a-ray,.a-glare,.a-drop,.a-heat,.a-frost,.a-shoot{opacity:0}
 #scene.go [class^=a-]{animation:var(--t,3.6s) ease-in-out both;animation-delay:calc(var(--t,3.6s)*var(--d,0))}
 #scene.go .a-sun{animation-name:a-sun}@keyframes a-sun{30%{transform:scale(1.02)}60%{transform:scale(.97)}80%{transform:scale(1.08)}}
-#scene.go .a-ray{animation-name:a-ray}@keyframes a-ray{0%{opacity:0;transform:rotate(0) scale(.7)}25%,70%{opacity:.9}100%{opacity:0;transform:rotate(60deg) scale(1.05)}}
+#scene.go .a-ray{animation-name:a-ray}@keyframes a-ray{0%{opacity:0;transform:scale(.6)}30%{opacity:.9}100%{opacity:0;transform:scale(2)}}
 #scene.go .a-glare{animation-name:a-glare}@keyframes a-glare{0%,15%{opacity:0;transform:translate(-70px,70px)}30%,65%{opacity:1}85%,100%{opacity:0;transform:translate(70px,-70px)}}
 #scene.go .a-sway{animation-name:a-sway}@keyframes a-sway{20%{transform:translateX(-18px)}45%{transform:translateX(15px)}70%{transform:translateX(-9px)}87%{transform:translateX(4px)}}
 #scene.go .a-swayb{animation-name:a-swayb}@keyframes a-swayb{20%{transform:translateX(14px)}45%{transform:translateX(-12px)}70%{transform:translateX(7px)}87%{transform:translateX(-3px)}}
@@ -115,8 +115,8 @@ nav{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 #scene.go .a-star{animation-name:a-star}@keyframes a-star{30%{transform:scale(2);opacity:1}55%{transform:scale(.5);opacity:.3}80%{transform:scale(1.5)}}
 #scene.go .a-shoot{animation-name:a-shoot;animation-timing-function:linear}@keyframes a-shoot{0%,25%{opacity:0;transform:translate(0,0)}35%,55%{opacity:1}70%,100%{opacity:0;transform:translate(-120px,70px)}}
 /* start the picture below the iPhone's top bar, like the town name */
-#scene svg{transform:translate(-26px,calc(env(safe-area-inset-top) - 18px))}
-#scene svg.storm{transform:translate(-6px,calc(env(safe-area-inset-top) - 24px))}
+#scene svg{transform:translate(-26px,max(22px,calc(env(safe-area-inset-top) - 18px)))}
+#scene svg.storm{transform:translate(-6px,max(22px,calc(env(safe-area-inset-top) - 24px)))}
 </style></head><body>
 <div id="fx"></div>
 <main>
@@ -141,7 +141,7 @@ nav{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 57</footer>
+<footer id="foot">Version 58</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -185,6 +185,8 @@ function icon(code,day){
   if(k==='snow')s='<g transform="translate(22.200 21.300)" stroke="#dbf0fb" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M0 0V-14.800M-3.700 -12.400L0 -10.600L3.700 -12.400" transform="rotate(0)"/><path d="M0 0V-14.800M-3.700 -12.400L0 -10.600L3.700 -12.400" transform="rotate(60)"/><path d="M0 0V-14.800M-3.700 -12.400L0 -10.600L3.700 -12.400" transform="rotate(120)"/><path d="M0 0V-14.800M-3.700 -12.400L0 -10.600L3.700 -12.400" transform="rotate(180)"/><path d="M0 0V-14.800M-3.700 -12.400L0 -10.600L3.700 -12.400" transform="rotate(240)"/><path d="M0 0V-14.800M-3.700 -12.400L0 -10.600L3.700 -12.400" transform="rotate(300)"/></g><g fill="#dbf0fb"><circle cx="12.400" cy="5.600" r="1.300"/><circle cx="5" cy="21.300" r="1.300"/><circle cx="11" cy="35.600" r="1.300"/><circle cx="33" cy="35.600" r="1.300"/></g><path d="M0 -2.400V2.400M-2.100 -1.200L2.100 1.200M-2.100 1.200L2.100 -1.200" transform="translate(33.300 5.800)" stroke="#dbf0fb" stroke-width="1.200" stroke-linecap="round"/>';
   // plain sunny: a flat sun with a soft pale ring
   if(k==='clear'&&day)s='<circle cx="20" cy="20" r="14" fill="#e9efd2" opacity=".55"/><circle cx="20" cy="20" r="11.300" fill="#f8d264"/>';
+  // plain cloudy, day or night: one puffy cloud
+  if(k==='cloud')s='<g fill="#eef0f3"><circle cx="29.300" cy="23.400" r="7.800"/><rect x="18" y="24" width="11.300" height="7.200"/></g><g fill="#fff"><circle cx="8.500" cy="25.700" r="5.500"/><circle cx="18" cy="19.400" r="10.500"/><rect x="8.500" y="22" width="11" height="9.200"/></g>';
   return `<svg viewBox="0 0 40 40" overflow="visible">${s}</svg>`;
 }
 const at=(c,day,x,y,w)=>icon(c,day).replace('<svg ',`<svg x="${x-w/2}" y="${y}" width="${w}" height="${w}" `);
@@ -289,7 +291,7 @@ function scene(code,day,sun){
   else if(clear||code===2){
     const frozen=outfit&&outfit[0]<=20&&!wet&&!snow,near=v=>typeof v==='number'&&v>-45&&v<45;
     const rays=[0,45,90,135,180,225,270,315].map(d=>`<path d="M212 40v-12" transform="rotate(${d} 212 70)"/>`).join('');
-    const disc=`<g class="a-ray"><g stroke="#ffe27a" stroke-width="3.5" stroke-linecap="round">${rays}</g></g><g class="${frozen?'a-shiver':'a-sun'}"><circle cx="212" cy="70" r="24" fill="#ffd04a" opacity=".2"/><circle cx="212" cy="70" r="14" fill="#ffd04a"/></g><clipPath id="suncut"><circle cx="212" cy="70" r="24"/></clipPath><g clip-path="url(#suncut)"><g class="a-glare"><path d="M190 48l44 44" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".85"/></g></g>`;
+    const disc=`<radialGradient id="sunglow"><stop offset=".3" stop-color="#ffe27a" stop-opacity=".95"/><stop offset=".65" stop-color="#ffd04a" stop-opacity=".4"/><stop offset="1" stop-color="#ffd04a" stop-opacity="0"/></radialGradient><g class="a-ray" style="--d:0"><circle cx="212" cy="70" r="34" fill="url(#sunglow)"/></g><g class="a-ray" style="--d:.2"><circle cx="212" cy="70" r="34" fill="url(#sunglow)"/></g><g class="a-ray" style="--d:.4"><circle cx="212" cy="70" r="34" fill="url(#sunglow)"/></g><g class="${frozen?'a-shiver':'a-sun'}"><circle cx="212" cy="70" r="24" fill="#ffd04a" opacity=".2"/><circle cx="212" cy="70" r="14" fill="#ffd04a"/></g><clipPath id="suncut"><circle cx="212" cy="70" r="24"/></clipPath><g clip-path="url(#suncut)"><g class="a-glare"><path d="M190 48l44 44" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".85"/></g></g>`;
     s+=moving(sun&&near(sun.rise)?'a-rise':sun&&near(sun.set)?'a-set':'a-still',disc);
     s+='<g class="a-star" style="--d:.2"><circle cx="231" cy="94" r="5" fill="#fff" opacity=".35"/></g><g class="a-star" style="--d:.3"><circle cx="243" cy="111" r="8" fill="#fff" opacity=".25"/></g>';
     if(hot)s+=[150,210,270].map((x,i)=>`<g class="a-heat" style="--d:${i*.08}"><path d="M${x} 150q10-9 20 0t20 0t20 0" stroke="#ffe9c4" stroke-width="3" fill="none" stroke-linecap="round"/></g>`).join('');
@@ -360,7 +362,7 @@ function artFor(code,day,feel,wind){
   else if(!s&&!wet&&feel<58)s=`<g class="tw" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"><path d="M56 56q-12-14 0-26t0-20M82 52q-12-14 0-26"/></g>
     <ellipse cx="78" cy="172" rx="66" ry="10" fill="#e3e9f6"/><path d="M26 92h100q-2 74-50 76q-48-2-50-76z" fill="#fdfbf6"/><path d="M104 92h22q-2 62-38 74q18-26 16-74z" fill="#dfe3ee"/><path d="M123 108q30-4 24 20q-5 20-34 20" stroke="#fdfbf6" stroke-width="10" fill="none"/>
     <g fill="#fff"><circle cx="48" cy="88" r="17"/><circle cx="76" cy="78" r="21"/><circle cx="103" cy="89" r="17"/><ellipse cx="76" cy="94" rx="50" ry="9"/></g>
-    <circle cx="124" cy="68" r="25" fill="#ffb52e"/><circle cx="124" cy="68" r="20" fill="#ffe680"/><path d="M124 50v36M106 68h36M111 55l26 26M137 55l-26 26" stroke="#fff6cf" stroke-width="2.500"/>`;
+    <circle cx="125" cy="93" r="26" fill="#ffb52e"/><circle cx="125" cy="93" r="21" fill="#ffe680"/><path d="M125 73v40M105 93h40M111 79l28 28M139 79l-28 28" stroke="#fff6cf" stroke-width="2.500"/><clipPath id="lip"><rect x="90" y="93" width="35" height="40"/></clipPath><g clip-path="url(#lip)"><path d="M26 92h100q-2 74-50 76q-48-2-50-76z" fill="#fdfbf6"/><path d="M104 92h22q-2 62-38 74q18-26 16-74z" fill="#dfe3ee"/></g><path d="M96 94h30" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`;
   else if(!s&&!wet)s=`<path d="M80 12q56 2 56 56q0 36-40 68H64q-40-32-40-68q0-54 56-56z" fill="#f0503c"/><path d="M80 12q24 4 24 58q0 36-12 66H68q-12-30-12-66q0-54 24-58z" fill="#ffb52e"/><path d="M80 12q8 8 8 60t-4 64h-8q-4-12-4-64t8-60z" fill="#fff3d6"/>
     <path d="M66 136l4 22M94 136l-4 22" stroke="#fff" stroke-width="2"/><rect x="66" y="156" width="28" height="22" rx="4" fill="#9a6236"/><path d="M66 164h28" stroke="#7a4b28" stroke-width="3"/>`;
   return s?`<svg viewBox="0 0 160 190" id="art">${s}</svg>`:'';
@@ -830,7 +832,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=57;
+const APPVER=58;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
