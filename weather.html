@@ -141,7 +141,7 @@ nav{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 52</footer>
+<footer id="foot">Version 53</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -175,7 +175,8 @@ function icon(code,day){
   else s=cloud(1,-3,.98,'#97a6c4','#73839f')+'<path d="M21 22l-8 11h6l-3 8l11-13h-6l4-6z" fill="#ffd12e"/>'+drop(9,29)+drop(32,28);
   // at night a moon sits behind the clouds
   if(!day&&k!=='clear'&&k!=='part'){if(k==='cloud')s=cloud(0,6,.94);s='<path transform="translate(29 11) scale(.95)" d="M-2-11a11.500 11.500 0 1 0 13 16A19 19 0 0 1-2-11z" fill="#cfdcff"/><g transform="translate(0 7) scale(.83)">'+s+'</g>'}
-  if(k==='rain')s='<path d="M15 9l-7 13M24 9l-3 5.500M19 23l-3.500 6.500M34 9l-7 13M29 25l-2.500 4.500" stroke="#fff" stroke-width="2.600" stroke-linecap="round" fill="none"/>';
+  if(k==='rain'){const d='M6.800 12.800L3.800 16M17.400 12.600L5.600 24.400M25.400 14.500L19.900 20.200M30.900 19.800L23.400 27.300M36 14.100L35.300 15';
+    s=`<g transform="translate(20 20) scale(1.18) translate(-20 -20)"><path d="${d}" stroke="#c3c8d2" stroke-width="4.500" stroke-linecap="round" fill="none"/><path d="${d}" stroke="#fbfcfe" stroke-width="3.100" stroke-linecap="round" fill="none"/></g>`}
   return `<svg viewBox="0 0 40 40" overflow="visible">${s}</svg>`;
 }
 const at=(c,day,x,y,w)=>icon(c,day).replace('<svg ',`<svg x="${x-w/2}" y="${y}" width="${w}" height="${w}" `);
@@ -819,7 +820,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=52;
+const APPVER=53;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
