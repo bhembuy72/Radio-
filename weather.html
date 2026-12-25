@@ -79,7 +79,7 @@ nav{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 .rip{transform-box:fill-box;transform-origin:center;opacity:0;animation:rip 1.5s ease-out infinite}@keyframes rip{0%{transform:scale(.15);opacity:.9}100%{transform:scale(1);opacity:0}}
 .drift{transform-box:fill-box;transform-origin:50% 100%;animation:drift_ 45s ease-out both}@keyframes drift_{from{transform:scaleY(.18)}}
 #stick{position:fixed;left:0;right:0;top:0;z-index:5;padding:calc(env(safe-area-inset-top) + 16px) 28px 12px;font-size:21px;font-weight:600;background:rgba(16,28,56,.5);opacity:0;pointer-events:none;transition:opacity .25s}
-#stick.on{opacity:.97}#stick span{float:right;font-size:15px;font-weight:500;line-height:26px}
+#stick.on{opacity:1}#stick span{float:right;font-size:15px;font-weight:500;line-height:26px}
 #pages{position:absolute;left:70px;right:70px;top:8px;height:44px;display:flex;gap:2px;align-items:center;justify-content:center}
 #pages button{width:20px;height:30px;padding:0;background:none;border:0}#pages i{display:block;width:8px;height:8px;margin:auto;border-radius:50%;background:rgba(255,255,255,.4)}#pages .on i{background:#fff}
 #pages svg{width:11px;height:14px;fill:#fff;stroke:none}
@@ -95,7 +95,7 @@ html,body{overscroll-behavior-y:contain}
 .dots4.go i{animation:dot1 1.2s ease-in-out infinite}
 .dots4 i:nth-child(1){--x:4px;--y:4px}.dots4 i:nth-child(2){--x:-4px;--y:4px}.dots4 i:nth-child(3){--x:4px;--y:-4px}.dots4 i:nth-child(4){--x:-4px;--y:-4px}
 @keyframes dot1{50%{transform:translate(var(--x),var(--y)) scale(.78)}}
-#stick{-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+#stick{background:linear-gradient(var(--top,#2c5f66) 72%,transparent);padding-bottom:34px}
 .d .p svg{width:12px!important;height:14px!important;margin-right:2px}
 [hidden]{display:none!important}
 *{touch-action:manipulation}
@@ -149,7 +149,7 @@ html,body{overscroll-behavior-y:contain}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 61</footer>
+<footer id="foot">Version 62</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -317,7 +317,7 @@ function scene(code,day,sun){
   if(k==='fog')s+='<g stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".3">'+['M150 150h170','M200 178h160','M130 206h130'].map((d,i)=>`<path class="${i%2?'a-fogb':'a-fog'}" d="${d}"/>`).join('')+'</g>';
   if(snow)s+='<g stroke="#fff" stroke-width="1.300" opacity=".75">'+[[196,108],[236,70],[360,150],[214,190],[372,230],[182,250]].map(([x,y],i)=>`<g class="a-flake" style="--d:${i*.03}"><path d="M${x-4} ${y}h8M${x-2} ${y-3.500}l4 7M${x+2} ${y-3.500}l-4 7"/></g>`).join('')+'</g>';
   const sc=$('scene');if(sky)b=sky[4];
-  sc.style.background=sky?`linear-gradient(${sky[0]},${sky[1]} 26%,${sky[2]} 48%,${sky[3]} 68%,${sky[4]})`:`linear-gradient(${a},${b})`;
+  document.documentElement.style.setProperty('--top',sky?sky[0]:a);sc.style.background=sky?`linear-gradient(${sky[0]},${sky[1]} 26%,${sky[2]} 48%,${sky[3]} 68%,${sky[4]})`:`linear-gradient(${a},${b})`;
   sc.innerHTML=`<svg class="${code>=95?'storm':''}" viewBox="0 0 390 390" preserveAspectRatio="xMidYMin slice" width="100%" height="100%"><g transform="translate(0 22)">${s}</g></svg>`;
   bush();
   const st=document.documentElement.style;st.setProperty('--bg',b);st.setProperty('--card','rgba(10,25,60,.17)');st.background=b;
@@ -885,7 +885,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=61;
+const APPVER=62;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
