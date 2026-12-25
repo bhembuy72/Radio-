@@ -164,7 +164,7 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 65</footer>
+<footer id="foot">Version 66</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -242,11 +242,11 @@ function person(feel,code,day,wind){
   ${slim&&boots?`<path d="M49 170h7l.5 7q0 3-3 3H40q-1-5 5-6.500z" fill="${sc}"/><path d="M40 178.500h16v2.200H40.500z" fill="#8f3f24"/>`:boots?`<path d="M50 163L54.500 163L55.200 177Q55 179 53.500 179L42.500 179Q41.500 176.500 45 175Q49.500 173.500 50.300 169z" fill="${sc}"/><path d="M42 178.500h13.500v2h-12.800z" fill="#1c120d"/>`
   :`<path d="M49.500 171L55 171L56 178Q56 179 54 179L41 179Q40 176 44 175Q48 174 49.500 171z" fill="${sc}"/><path d="M40.500 178.500h15.800v2.200h-15z" fill="#9aa0aa"/>`}</g></g>`;
   // arms with an elbow, cuffs and proper hands
-  const arm=(id,c,sk,extra)=>`<g id="up${id}"><path d="M48.500 50C50 45.500 55.500 45.500 57 50.500C58 57 55.500 66 54.800 76Q52.500 78 50.200 76C49.500 68 47 58 48.500 50z" fill="${c}" stroke="${c}" stroke-width="3.200" stroke-linejoin="round"/><path d="M55 48C56.500 58 53 68 53 77L54.800 76C55.500 66 58 57 57 50.500z" fill="${dark}"/>${hot?``:''}
-  <g id="fo${id}"><path d="M50.200 74Q52.500 71.500 54.800 74C56 80 54.500 88 53.800 96L51 96C50.500 88 49.300 81 50.200 74z" fill="${bare?sk:c}" stroke="${bare?sk:c}" stroke-width="2.800" stroke-linejoin="round"/><path d="M54.300 75C54.800 82 53 89 52.800 96L53.800 96C54.500 88 56 80 54.800 74z" fill="${dark}"/>${bare?'':`<path d="M51 93h2.900v3h-2.900z" fill="${dark}"/>`}
+  const arm=(id,c,sk,extra)=>`<g id="up${id}">${bare&&c!==sk?`<path d="M48.500 50C50 45.500 55.500 45.500 57 50.500C58 57 55.500 66 54.800 76Q52.500 78 50.200 76C49.500 68 47 58 48.500 50z" fill="${sk}" stroke="${sk}" stroke-width="3.200" stroke-linejoin="round"/><path d="M55 48C56.500 58 53 68 53 77L54.800 76C55.500 66 58 57 57 50.500z" fill="none"/><path d="M48.500 50C50 45.500 55.500 45.500 57 50.500C57.600 55 57 60 56 65L48.800 64C48 59 47.800 54 48.500 50z" fill="${c}" stroke="${c}" stroke-width="3.200" stroke-linejoin="round"/><path d="M47.600 64L57.200 65.100" stroke="rgba(0,0,0,.2)" stroke-width="2" fill="none"/>`:`<path d="M48.500 50C50 45.500 55.500 45.500 57 50.500C58 57 55.500 66 54.800 76Q52.500 78 50.200 76C49.500 68 47 58 48.500 50z" fill="${c}" stroke="${c}" stroke-width="3.200" stroke-linejoin="round"/><path d="M55 48C56.500 58 53 68 53 77L54.800 76C55.500 66 58 57 57 50.500z" fill="${dark}"/>`}${hot?``:''}
+  <g id="fo${id}"><path d="M50.200 74Q52.500 71.500 54.800 74C56 80 54.500 88 53.800 96L51 96C50.500 88 49.300 81 50.200 74z" fill="${bare?sk:c}" stroke="${bare?sk:c}" stroke-width="2.800" stroke-linejoin="round"/>${bare?'':`<path d="M54.300 75C54.800 82 53 89 52.800 96L53.800 96C54.500 88 56 80 54.800 74z" fill="${dark}"/><path d="M51 93h2.900v3h-2.900z" fill="${dark}"/>`}
   <path d="M51 96L53.800 96Q55 100 53.800 103Q53 106 52 106Q51 105.500 51.200 103L49.500 101Q49.300 99.800 50.700 99.600z" fill="${hand||sk}" stroke="${hand||'none'}" stroke-width="2.800" stroke-linejoin="round"/>${extra||''}</g></g>`;
   const phone=!wet&&!hot&&!windy,bottle=hot;
-  const inHand=wet?'<circle cx="52" cy="99" r="3.200" fill="'+(hand||skin)+'"/>':phone?'<g id="phn"><rect x="49.500" y="93.500" width="5" height="15" rx="1.200" fill="#141a28"/><g fill="'+(hand||skin)+'" stroke="rgba(60,30,15,.45)" stroke-width=".5"><rect x="48.200" y="97.500" width="9" height="9.500" rx="4.500"/></g></g>':bottle?'<g id="btl"><rect x="48.500" y="94" width="7" height="15" rx="2.500" fill="#8fd3f4"/><rect x="49.800" y="90.500" width="4.400" height="4" fill="#2b6ca3"/></g>':'';
+  const inHand=wet?'<circle cx="52" cy="99" r="3.200" fill="'+(hand||skin)+'"/>':phone?'<g id="phn"><rect x="49.500" y="93.500" width="5" height="15" rx="1.200" fill="#141a28"/><g fill="'+(hand||skin)+'"><rect x="48.200" y="97.500" width="9" height="9.500" rx="4.500"/></g></g>':bottle?'<g id="btl"><rect x="48.500" y="94" width="7" height="15" rx="2.500" fill="#8fd3f4"/><rect x="49.800" y="90.500" width="4.400" height="4" fill="#2b6ca3"/><rect x="47.200" y="98.500" width="9.600" height="8.500" rx="4.200" fill="'+(hand||skin)+'"/></g>':'';
   return `<svg viewBox="-5 -35 110 220">
   <ellipse cx="52" cy="181" rx="27" ry="3.200" fill="rgba(10,20,40,.35)"/>
   <g transform="translate(52 181) scale(${ht}) translate(-52 -181)"><g id="rig">${arm('F',top2,skin2)}${wide(lw,leg('F',leg2,bl?(fem?top2:'#cfcac0'):'#3c2216'))}${wide(lw,leg('N',leg1,shoe))}
@@ -512,8 +512,8 @@ function walkIn(){
       let pose=[sw,bend],tilt=0;
       if(q('btl')){ // raise, tip it back for a sip, then carry it at the side
         const up=ease(.24,.42),down=ease(.64,.8),sip=up*(1-down);
-        pose=mix(mix(pose,[88,119],up),[5,12],down);tilt=15*ease(.36,.48)*(1-ease(.6,.7));
-        rot('btl',138*sip-pose[0]-pose[1],52,101)}
+        pose=mix(mix([pose[0]*.4,30],[88,119],up),[5,30],down);tilt=15*ease(.36,.48)*(1-ease(.6,.7));
+        rot('btl',138*sip-30*(1-sip)-pose[0]-pose[1],52,101)}
       else if(q('phn')){ // reach into the pocket, bring the phone up in front of the chest, look down at it
         const sc=q('scf'),up=sc?ease(.8,.95):ease(.55,.82);
         if(sc){ // cold days: take the loose end, swing it up past the chin and let it fall over the shoulder
@@ -896,7 +896,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=65;
+const APPVER=66;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
