@@ -87,7 +87,8 @@ nav{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 #close{background:none;border:0;color:#fff;font:600 16px inherit;font-family:inherit;padding:10px 4px}
 .all{display:block;margin:6px 0 0 auto;padding:8px;background:none;border:0;color:#fff;font:500 13px inherit;font-family:inherit}
 #scene{position:absolute!important}
-html,body{overscroll-behavior-y:contain}
+html,body{overscroll-behavior-y:none}
+html{background:var(--top,#2c5f66)}
 #scene svg{margin-top:var(--pull,0px);transition:margin-top .25s}
 .dots4{display:grid;grid-template-columns:9px 9px;gap:6px;padding:4px}.dots4 i{display:block;width:9px;height:9px;border-radius:50%;background:#3fb783}
 .dots4 i:nth-child(2){background:#3b6fd4}.dots4 i:nth-child(3){background:#3b73b8}.dots4 i:nth-child(4){background:#428a8e}
@@ -149,7 +150,7 @@ html,body{overscroll-behavior-y:contain}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 62</footer>
+<footer id="foot">Version 63</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -873,8 +874,10 @@ addEventListener('touchmove',e=>{
   if(!from)return;
   const dx=e.touches[0].clientX-from[0],dy=e.touches[0].clientY-from[1];
   pulled=e.touches.length===1&&dy>Math.abs(dx)*1.5?dy:0;
-  ptr.style.display=pulled>25?'':'none';if(pulled>25){if(!ptr.querySelector('.dots4')){dots4();ptr.style.display=''}const d=ptr.querySelector('.dots4');d.style.transform=`rotate(${(pulled-25)*3}deg)`;d.style.opacity=Math.min(1,(pulled-25)/55);room(Math.min(30,(pulled-25)))}else room(0)
-},{passive:true});
+  ptr.style.display=pulled>25?'':'none';if(pulled>25){if(!ptr.querySelector('.dots4')){dots4();ptr.style.display=''}const d=ptr.querySelector('.dots4');d.style.transform=`rotate(${(pulled-25)*3}deg)`;d.style.opacity=Math.min(1,(pulled-25)/55);room(Math.min(30,(pulled-25)))}else room(0);
+  // hold the page still so the sky never drags down and leaves a gap above it
+  if(pulled>0&&e.cancelable)e.preventDefault();
+},{passive:false});
 addEventListener('touchcancel',()=>{from=null;if(!busy){ptr.style.display='none';room(0)}});
 addEventListener('touchend',async()=>{
   if(!from)return;from=null;
@@ -885,7 +888,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=62;
+const APPVER=63;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
