@@ -164,7 +164,7 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 66</footer>
+<footer id="foot">Version 67</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -363,7 +363,7 @@ function artFor(code,day,feel,wind){
   else if((k==='clear'||k==='part')&&!day)s=`<defs><linearGradient id="mg" x1=".7" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#ffd500"/><stop offset=".55" stop-color="#ffb400"/><stop offset="1" stop-color="#ff8a00"/></linearGradient><linearGradient id="mh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6a08"/><stop offset="1" stop-color="#ff8c0a"/></linearGradient></defs>
     <ellipse cx="116" cy="157" rx="34" ry="8" fill="rgba(10,15,45,.3)"/>
     <g transform="translate(4 20) scale(.24)"><clipPath id="cl"><path d="M390 30C405 190 345 320 247 380C250 476 150 478 138 428C110 432 80 440 50 438L-40 470L-40 -40L390 -40z"/></clipPath><mask id="bite" maskUnits="userSpaceOnUse" x="-60" y="-60" width="760" height="760"><rect x="-60" y="-60" width="760" height="760" fill="#fff"/><g fill="#000"><g clip-path="url(#cl)"><g opacity="0"><set attributeName="opacity" to="1" begin="1.3s" fill="freeze"/><circle cx="50" cy="210" r="105"/><circle cx="130" cy="150" r="55"/><circle cx="135" cy="255" r="55"/></g><g opacity="0"><set attributeName="opacity" to="1" begin="2.0s" fill="freeze"/><circle cx="170" cy="60" r="125"/><circle cx="270" cy="95" r="60"/><circle cx="235" cy="165" r="55"/></g><g opacity="0"><set attributeName="opacity" to="1" begin="2.7s" fill="freeze"/><circle cx="95" cy="335" r="100"/><circle cx="190" cy="275" r="70"/><circle cx="270" cy="235" r="80"/><circle cx="320" cy="140" r="75"/></g><g opacity="0"><set attributeName="opacity" to="1" begin="3.4s" fill="freeze"/><path d="M390 30C405 190 345 320 247 380C250 476 150 478 138 428C110 432 80 440 50 438L-40 470L-40 -40L390 -40z"/></g></g><g opacity="0"><set attributeName="opacity" to="1" begin="4.1s" fill="freeze"/><path d="M440 572C420 524 345 524 335 602L335 700L470 700z"/></g><g opacity="0"><set attributeName="opacity" to="1" begin="4.8s" fill="freeze"/><path d="M586 220C540 232 538 312 600 330L700 340L700 200z"/></g></g></mask><g mask="url(#bite)"><circle cx="317" cy="321" r="293" fill="url(#mg)"/><path d="M390 30C480 60 555 135 586 220C540 232 538 312 600 330C588 430 532 522 440 572C420 524 345 524 335 602C212 606 102 540 50 438C80 440 110 432 138 428C150 478 250 476 247 380C345 320 405 190 390 30z" fill="url(#mg)"/><circle cx="502" cy="238" r="23" fill="url(#mh)"/><circle cx="462" cy="423" r="40" fill="url(#mh)"/><circle cx="367" cy="462" r="22" fill="url(#mh)"/><g opacity="0"><set attributeName="opacity" to="1" begin="4.8s" fill="freeze"/><path d="M586 220C540 232 538 312 600 330L599 308C566 292 560 250 586 232z" fill="url(#mh)"/></g></g></g>
-    ${k==='part'?cl(10,108,.9,'#c9d3ee','#9aa8d0'):''}${spark(34,52,9)}${spark(58,102,5)}${spark(140,36,6)}${spark(16,104,4)}`;
+    ${k==='part'?'<g transform="translate(2 82) scale(.092)"><path d="M251 926H870A231.500 231.500 0 0 0 870 463C750 463 640 560 640 700z" fill="#f0f0f0"/><path d="M251 926C160 926 88 852 88 763C88 680 145 612 222 600C215 415 358 265 536 265C710 265 850 405 850 600C850 780 735 895 590 926z" fill="#ffffff"/></g>':''}${spark(34,52,9)}${spark(58,102,5)}${spark(140,36,6)}${spark(16,104,4)}`;
   else if(k==='storm')s=''; // thunderstorms get a person in rain gear under the normal sky
   else if(k==='fog')s=''; // fog gets a person under the small fog picture
   const wet=k==='rain'||k==='storm';
@@ -896,7 +896,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=66;
+const APPVER=67;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
