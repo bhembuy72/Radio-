@@ -95,7 +95,7 @@ nav{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 #scene [class^=a-]{transform-box:fill-box;transform-origin:center}
 .a-ray,.a-glare,.a-drop,.a-heat,.a-frost,.a-shoot{opacity:0}
 #scene.go [class^=a-]{animation:var(--t,3.6s) ease-in-out both;animation-delay:calc(var(--t,3.6s)*var(--d,0))}
-#scene.go .a-sun{animation-name:a-sun}@keyframes a-sun{30%{transform:scale(1.18)}60%{transform:scale(.97)}80%{transform:scale(1.08)}}
+#scene.go .a-sun{animation-name:a-sun}@keyframes a-sun{30%{transform:scale(1.02)}60%{transform:scale(.97)}80%{transform:scale(1.08)}}
 #scene.go .a-ray{animation-name:a-ray}@keyframes a-ray{0%{opacity:0;transform:rotate(0) scale(.7)}25%,70%{opacity:.9}100%{opacity:0;transform:rotate(60deg) scale(1.05)}}
 #scene.go .a-glare{animation-name:a-glare}@keyframes a-glare{0%,15%{opacity:0;transform:translate(-70px,70px)}30%,65%{opacity:1}85%,100%{opacity:0;transform:translate(70px,-70px)}}
 #scene.go .a-sway{animation-name:a-sway}@keyframes a-sway{20%{transform:translateX(-18px)}45%{transform:translateX(15px)}70%{transform:translateX(-9px)}87%{transform:translateX(4px)}}
@@ -141,7 +141,7 @@ nav{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 53</footer>
+<footer id="foot">Version 54</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -176,7 +176,7 @@ function icon(code,day){
   // at night a moon sits behind the clouds
   if(!day&&k!=='clear'&&k!=='part'){if(k==='cloud')s=cloud(0,6,.94);s='<path transform="translate(29 11) scale(.95)" d="M-2-11a11.500 11.500 0 1 0 13 16A19 19 0 0 1-2-11z" fill="#cfdcff"/><g transform="translate(0 7) scale(.83)">'+s+'</g>'}
   if(k==='rain'){const d='M6.800 12.800L3.800 16M17.400 12.600L5.600 24.400M25.400 14.500L19.900 20.200M30.900 19.800L23.400 27.300M36 14.100L35.300 15';
-    s=`<g transform="translate(20 20) scale(1.18) translate(-20 -20)"><path d="${d}" stroke="#c3c8d2" stroke-width="4.500" stroke-linecap="round" fill="none"/><path d="${d}" stroke="#fbfcfe" stroke-width="3.100" stroke-linecap="round" fill="none"/></g>`}
+    s=`<g transform="translate(20 20) scale(1.02) translate(-20 -20)"><path d="${d}" stroke="#c3c8d2" stroke-width="3.800" stroke-linecap="round" fill="none"/><path d="${d}" stroke="#fbfcfe" stroke-width="2.800" stroke-linecap="round" fill="none"/></g>`}
   return `<svg viewBox="0 0 40 40" overflow="visible">${s}</svg>`;
 }
 const at=(c,day,x,y,w)=>icon(c,day).replace('<svg ',`<svg x="${x-w/2}" y="${y}" width="${w}" height="${w}" `);
@@ -208,7 +208,7 @@ function person(feel,code,day,wind){
   :`<path d="M49.500 171L55 171L56 178Q56 179 54 179L41 179Q40 176 44 175Q48 174 49.500 171z" fill="${sc}"/><path d="M40.500 178.500h15.800v2.200h-15z" fill="#9aa0aa"/>`}</g></g>`;
   // arms with an elbow, cuffs and proper hands
   const arm=(id,c,sk,extra)=>`<g id="up${id}"><path d="M48.500 50C50 45.500 55.500 45.500 57 50.500C58 57 55.500 66 54.800 76Q52.500 78 50.200 76C49.500 68 47 58 48.500 50z" fill="${c}" stroke="${c}" stroke-width="3.200" stroke-linejoin="round"/><path d="M55 48C56.500 58 53 68 53 77L54.800 76C55.500 66 58 57 57 50.500z" fill="${dark}"/>${hot?``:''}
-  <g id="fo${id}"><path d="M50.200 74Q52.500 71.500 54.800 74C56 80 54.500 88 53.800 96L51 96C50.500 88 49.300 81 50.200 74z" fill="${bare?sk:c}" stroke="${bare?sk:c}" stroke-width="2.400" stroke-linejoin="round"/><path d="M54.300 75C54.800 82 53 89 52.800 96L53.800 96C54.500 88 56 80 54.800 74z" fill="${dark}"/>${bare?'':`<path d="M51 93h2.900v3h-2.900z" fill="${dark}"/>`}
+  <g id="fo${id}"><path d="M50.200 74Q52.500 71.500 54.800 74C56 80 54.500 88 53.800 96L51 96C50.500 88 49.300 81 50.200 74z" fill="${bare?sk:c}" stroke="${bare?sk:c}" stroke-width="2.800" stroke-linejoin="round"/><path d="M54.300 75C54.800 82 53 89 52.800 96L53.800 96C54.500 88 56 80 54.800 74z" fill="${dark}"/>${bare?'':`<path d="M51 93h2.900v3h-2.900z" fill="${dark}"/>`}
   <path d="M51 96L53.800 96Q55 100 53.800 103Q53 106 52 106Q51 105.500 51.200 103L49.500 101Q49.300 99.800 50.700 99.600z" fill="${hand||sk}" stroke="${hand||'none'}" stroke-width="2.800" stroke-linejoin="round"/>${extra||''}</g></g>`;
   const phone=!wet&&!hot&&!windy,bottle=hot;
   const inHand=wet?'<circle cx="52" cy="99" r="3.200" fill="'+(hand||skin)+'"/>':phone?'<g id="phn"><rect x="49.500" y="96" width="5" height="12" rx="1.200" fill="#141a28"/></g>':bottle?'<g id="btl"><rect x="48.500" y="94" width="7" height="15" rx="2.500" fill="#8fd3f4"/><rect x="49.800" y="90.500" width="4.400" height="4" fill="#2b6ca3"/></g>':'';
@@ -245,7 +245,7 @@ function person(feel,code,day,wind){
   ${wet?'<path d="M48 14q17-3 16 17l-3 14l-7-3q5-10 0-18z" fill="'+top+'"/>':''}
   ${P.glasses?'<g fill="none" stroke="#1d2230" stroke-width=".9"><circle cx="46.300" cy="28.600" r="2.900"/><path d="M49.200 28.400L54.500 30.500"/></g>':''}
   ${P.earring?'<circle cx="54" cy="36" r="1.700" fill="none" stroke="#ffcf4a" stroke-width="1"/>':''}
-  ${P.phones&&!wet?'<path d="M53 27Q52 12 60 14" stroke="#e9edf5" stroke-width="2.400" fill="none"/><ellipse cx="54" cy="31.500" rx="3.600" ry="4.600" fill="#e9edf5"/><ellipse cx="54" cy="31.500" rx="1.800" ry="2.600" fill="#8f97a8"/>':''}</g></g>
+  ${P.phones&&!wet?'<path d="M53 27Q52 12 60 14" stroke="#e9edf5" stroke-width="2.800" fill="none"/><ellipse cx="54" cy="31.500" rx="3.600" ry="4.600" fill="#e9edf5"/><ellipse cx="54" cy="31.500" rx="1.800" ry="2.600" fill="#8f97a8"/>':''}</g></g>
   ${freezing?'<path d="M45 43q8 5 15 0l1 7q-8 5-16 1z" fill="'+P.scarf+'"/><path d="M57 48l6 24l-6 1l-4-23z" fill="'+P.scarf+'"/>':''}
   ${snowy?'<path d="M59 50L41 96" stroke="#5a3d12" stroke-width="2"/><rect x="31" y="93" width="23" height="15" rx="3" fill="#e2ac2c"/><path d="M31 99h23" stroke="#a87c14" stroke-width="1.400"/>':''}
   ${wet||warm||P.pack?'<path d="M60 56q13 6 9 28q-3 6-10 3z" fill="#6d3f2c"/>':''}
@@ -339,7 +339,7 @@ function artFor(code,day,feel,wind){
     <path d="M58 101q22 12 45 0l3 10q-24 13-51 0z" fill="#e2503f"/><path d="M92 108l15 30l-12 4l-13-31z" fill="#c33c2e"/>
     <rect x="58" y="50" width="44" height="9" rx="3" fill="#243047"/><rect x="66" y="24" width="28" height="29" rx="3" fill="#243047"/><rect x="66" y="43" width="28" height="6" fill="#e2503f"/>
     <g fill="#243047"><circle cx="70" cy="76" r="3.400"/><circle cx="87" cy="76" r="3.400"/><circle cx="80" cy="124" r="3.600"/><circle cx="80" cy="140" r="3.600"/></g><path d="M77 84l-28 7l29 5z" fill="#ff9a2e"/>
-    <path d="M45 122L16 100M27 108l-3-13M116 122l29-24M133 108l13 2" stroke="#8a5a34" stroke-width="4.500" stroke-linecap="round" fill="none"/>`;
+    <path d="M45 122L16 100M27 108l-3-13M116 122l29-24M133 108l13 2" stroke="#8a5a34" stroke-width="3.800" stroke-linecap="round" fill="none"/>`;
   else if(!s&&!wet&&feel<=20)s=`<g class="tw" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8"><path d="M58 62q-14-16 0-30t0-28M84 58q-14-16 0-30t0-22M108 62q-14-16 0-30"/></g>
     <path d="M122 98h8a24 24 0 0 1 0 48h-10v-12h8a12 12 0 0 0 0-24h-6z" fill="#c93f3f"/><path d="M34 76h96v62q0 36-48 36t-48-36z" fill="#e2503f"/><path d="M104 76h26v62q0 30-34 35q8-16 8-40z" fill="#c93f3f"/>
     <ellipse cx="82" cy="76" rx="48" ry="11" fill="#f6e7d8"/><ellipse cx="82" cy="77" rx="40" ry="7.500" fill="#6e3f28"/><g fill="#fff"><rect x="62" y="70" width="15" height="11" rx="4"/><rect x="86" y="73" width="14" height="10" rx="4"/></g>`;
@@ -820,7 +820,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=53;
+const APPVER=54;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
