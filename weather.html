@@ -141,7 +141,7 @@ nav{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 58</footer>
+<footer id="foot">Version 59</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -207,41 +207,43 @@ function person(feel,code,day,wind){
   const top=wet?P.rain:snowy?P.snow:cold?P.cold:windy?P.windy:hot?P.hot:warm?P.warm:P.mild;
   const top2='#'+[1,3,5].map(k_=>Math.round(parseInt(top.slice(k_,k_+2),16)*(hot?.86:.78)).toString(16).padStart(2,'0')).join('');
   const bl=hot||dress,leg1=bl?P.s[0]:P.pants,leg2=bl?P.s[1]:'#'+[1,3,5].map(k_=>Math.round(parseInt(P.pants.slice(k_,k_+2),16)*.76).toString(16).padStart(2,'0')).join('');
-  const skin=P.s[0],skin2=P.s[1],hair=P.hair,shoe=bl?(fem?top:'#f4f1ea'):'#53301f',long=wet||cold||windy||feel<52,bare=hot||(!wet&&feel>=72),hand=freezing?P.hat:null;
-  const [tw,lw,ht]=window.BUILD!==undefined?[1.3,1.2,1]:P.size,waisted=fem;
+  const skin=P.s[0],skin2=P.s[1],hair=P.hair,shoe=bl?(fem?top:'#f4f1ea'):who!==2&&who!==7?'#b25532':'#53301f',long=wet||cold||windy||feel<52,bare=hot||(!wet&&feel>=72),hand=freezing?P.hat:null;
+  // most people are drawn tall, slim and simple; two keep fuller shapes
+  const slim=window.BUILD===undefined&&who!==2&&who!==7;
+  const [tw,lw,ht]=window.BUILD!==undefined?[1.3,1.2,1]:slim?[1.28,1.24,1.03]:P.size,waisted=fem;
   const wide=(x,s)=>`<g transform="translate(52 0) scale(${x} 1) translate(-52 0)">${s}</g>`;
   const dark='rgba(0,0,0,.22)',lite='rgba(255,255,255,.2)',boots=!bl;
   // legs with a real knee and calf, creases, and laced shoes
-  const leg=(s,c,sc)=>`<g id="th${s}"><path d="${bl?'M46 93Q52 89 58.500 93C60 103 57.500 117 55 128L55 138L50 138Q50 132 49 127C46.500 116 45 104 46 93z':'M46 93Q52 89 59 93C59.500 108 57 123 56 137Q52.500 140 48.800 137C48 122 45.500 107 46 93z'}" fill="${c}"/><path d="M56.500 95C56.500 110 55 125 54 137L56 137C57 123 59.500 108 59 93z" fill="${dark}"/>${hot&&!dress?'<path d="M44.500 92Q52 89 60.500 93L59 120L52.500 119.500L52 108L50.500 119.500L45.500 119z" fill="#2f6f86"/>':''}
-  <g id="sh${s}"><path d="${bl?'M50 134Q52.500 131.500 55 134C58 142 57.500 150 54.500 161Q53.500 168 54 174L50.800 174Q50.800 166 50.300 158C49.500 150 49 141 50 134z':'M48.800 135Q52.500 131.500 56 135L55.300 170L49.800 170Q49.600 152 48.800 135z'}" fill="${c}"/><path d="${bl?'M55 136C57.500 147 54 156 53 164L53 173L54 173Q53.500 167 54.500 161C58 150 58 142 55 134z':'M53.500 134L56 135L55.300 170L53.300 170z'}" fill="${dark}"/>
-  ${boots?`<path d="M50 163L54.500 163L55.200 177Q55 179 53.500 179L42.500 179Q41.500 176.500 45 175Q49.500 173.500 50.300 169z" fill="${sc}"/><path d="M42 178.500h13.500v2h-12.800z" fill="#1c120d"/>`
+  const leg=(s,c,sc)=>`<g id="th${s}"><path d="${slim&&!bl?'M46 92h12.500L56 137h-6z':bl?'M46 93Q52 89 58.500 93C60 103 57.500 117 55 128L55 138L50 138Q50 132 49 127C46.500 116 45 104 46 93z':'M46 93Q52 89 59 93C59.500 108 57 123 56 137Q52.500 140 48.800 137C48 122 45.500 107 46 93z'}" fill="${c}"/><path d="${slim?'':'M56.500 95C56.500 110 55 125 54 137L56 137C57 123 59.500 108 59 93z'}" fill="${dark}"/>${hot&&!dress?'<path d="M44.500 92Q52 89 60.500 93L59 120L52.500 119.500L52 108L50.500 119.500L45.500 119z" fill="#2f6f86"/>':''}
+  <g id="sh${s}"><path d="${slim&&!bl?'M50 134h6L55 173h-5z':bl?'M50 134Q52.500 131.500 55 134C58 142 57.500 150 54.500 161Q53.500 168 54 174L50.800 174Q50.800 166 50.300 158C49.500 150 49 141 50 134z':'M48.800 135Q52.500 131.500 56 135L55.300 170L49.800 170Q49.600 152 48.800 135z'}" fill="${c}"/><path d="${slim?'':bl?'M55 136C57.500 147 54 156 53 164L53 173L54 173Q53.500 167 54.500 161C58 150 58 142 55 134z':'M53.500 134L56 135L55.300 170L53.300 170z'}" fill="${dark}"/>
+  ${slim&&boots?`<path d="M49 170h7l.5 7q0 3-3 3H40q-1-5 5-6.500z" fill="${sc}"/><path d="M40 178.500h16v2.200H40.500z" fill="#8f3f24"/>`:boots?`<path d="M50 163L54.500 163L55.200 177Q55 179 53.500 179L42.500 179Q41.500 176.500 45 175Q49.500 173.500 50.300 169z" fill="${sc}"/><path d="M42 178.500h13.500v2h-12.800z" fill="#1c120d"/>`
   :`<path d="M49.500 171L55 171L56 178Q56 179 54 179L41 179Q40 176 44 175Q48 174 49.500 171z" fill="${sc}"/><path d="M40.500 178.500h15.800v2.200h-15z" fill="#9aa0aa"/>`}</g></g>`;
   // arms with an elbow, cuffs and proper hands
   const arm=(id,c,sk,extra)=>`<g id="up${id}"><path d="M48.500 50C50 45.500 55.500 45.500 57 50.500C58 57 55.500 66 54.800 76Q52.500 78 50.200 76C49.500 68 47 58 48.500 50z" fill="${c}" stroke="${c}" stroke-width="3.200" stroke-linejoin="round"/><path d="M55 48C56.500 58 53 68 53 77L54.800 76C55.500 66 58 57 57 50.500z" fill="${dark}"/>${hot?``:''}
   <g id="fo${id}"><path d="M50.200 74Q52.500 71.500 54.800 74C56 80 54.500 88 53.800 96L51 96C50.500 88 49.300 81 50.200 74z" fill="${bare?sk:c}" stroke="${bare?sk:c}" stroke-width="2.800" stroke-linejoin="round"/><path d="M54.300 75C54.800 82 53 89 52.800 96L53.800 96C54.500 88 56 80 54.800 74z" fill="${dark}"/>${bare?'':`<path d="M51 93h2.900v3h-2.900z" fill="${dark}"/>`}
   <path d="M51 96L53.800 96Q55 100 53.800 103Q53 106 52 106Q51 105.500 51.200 103L49.500 101Q49.300 99.800 50.700 99.600z" fill="${hand||sk}" stroke="${hand||'none'}" stroke-width="2.800" stroke-linejoin="round"/>${extra||''}</g></g>`;
   const phone=!wet&&!hot&&!windy,bottle=hot;
-  const inHand=wet?'<circle cx="52" cy="99" r="3.200" fill="'+(hand||skin)+'"/>':phone?'<g id="phn"><rect x="49.500" y="96" width="5" height="12" rx="1.200" fill="#141a28"/></g>':bottle?'<g id="btl"><rect x="48.500" y="94" width="7" height="15" rx="2.500" fill="#8fd3f4"/><rect x="49.800" y="90.500" width="4.400" height="4" fill="#2b6ca3"/></g>':'';
+  const inHand=wet?'<circle cx="52" cy="99" r="3.200" fill="'+(hand||skin)+'"/>':phone?'<g id="phn"><rect x="49.500" y="93.500" width="5" height="15" rx="1.200" fill="#141a28"/><g fill="'+(hand||skin)+'" stroke="rgba(60,30,15,.45)" stroke-width=".5"><rect x="48.200" y="97.500" width="9" height="9.500" rx="4.500"/></g></g>':bottle?'<g id="btl"><rect x="48.500" y="94" width="7" height="15" rx="2.500" fill="#8fd3f4"/><rect x="49.800" y="90.500" width="4.400" height="4" fill="#2b6ca3"/></g>':'';
   return `<svg viewBox="-5 -35 110 220">
   <ellipse cx="52" cy="181" rx="27" ry="3.200" fill="rgba(10,20,40,.35)"/>
   <g transform="translate(52 181) scale(${ht}) translate(-52 -181)"><g id="rig">${arm('F',top2,skin2)}${wide(lw,leg('F',leg2,bl?(fem?top2:'#cfcac0'):'#3c2216'))}${wide(lw,leg('N',leg1,shoe))}
   ${windy?'<path id="tail" d="M58 50Q78 70 96 120Q80 118 62 122z" fill="'+top2+'"/>':''}
   <path d="M49.500 36h5q-.3 7 1.500 11l-7.500 1q1.500-5 1-12z" fill="${skin2}"/>
   
-  <g transform="translate(52 0) scale(${tw} 1) translate(-52 0)"><path d="${waisted
+  <g transform="translate(52 0) scale(${tw} 1) translate(-52 0)"><path d="${slim?(waisted&&long?'M49 45Q56 43 60 47Q64 55 61.500 72L66 128Q53 133 41 128L45.500 74Q43 54 49 45z':'M49 45Q56 43 60 47Q64 55 62.500 70L61 97Q53 100 46 97L45 70Q43.500 53 49 45z'):waisted
     ?(long?'M49 45.500C45.500 48 43.500 54 43.800 60C44 66 47 70 47.800 76C47.500 90 43 112 40 132Q53 139 67 132C64 112 58.500 92 57.300 77C57.300 70 61.500 63 61 55C60.500 49 57 45.500 54 45z'
           :'M49 45.500C45.500 48 43.500 54 43.800 60C44 66 47.500 70 48 75C48 81 45 87 44.500 98Q52 102 61 98C62.500 89 58 82 57.300 76C57.300 70 61.500 63 61 55C60.500 49 57 45.500 54 45z')
     :(long?'M49 45C44.500 47 43 53 43.500 61C44 75 45 92 45 108Q53 111 61 108C61 95 60 80 60.500 70C61.500 64 63.500 59 62.500 53C61.500 47 57.500 44.500 54 44.500z'
           :'M49 45C44.500 47 43 53 43.500 61C44 72 45.500 85 45.500 99Q52.500 101 60 99C60.500 88 60 78 60.500 70C61.500 64 63.500 59 62.500 53C61.500 47 57.500 44.500 54 44.500z')}" fill="${top}"/>
-  <path d="${long?(waisted?'M56 46C61 50 61.500 58 60 63C58 70 56.500 72 57.300 77C58.500 92 64 112 67 132L59 134.500C57 112 52.500 92 53 77C53.500 68 58 58 56 46z':'M56 45C62 48 63.500 56 62 62C60 70 60.500 90 61 108L55 109C55 94 54 80 55 70C56 62 59 56 56 45z')
+  <path d="${slim?(waisted&&long?'M56 45Q64 52 61.500 72L66 128L58 130L55 74Q59 58 56 45z':'M56 45Q64 52 62.500 70L61 97L55.500 98Q56 70 56 45z'):long?(waisted?'M56 46C61 50 61.500 58 60 63C58 70 56.500 72 57.300 77C58.500 92 64 112 67 132L59 134.500C57 112 52.500 92 53 77C53.500 68 58 58 56 46z':'M56 45C62 48 63.500 56 62 62C60 70 60.500 90 61 108L55 109C55 94 54 80 55 70C56 62 59 56 56 45z')
     :(waisted?'M56 46C61 50 61.500 58 60 63C58 70 56.500 71 57.300 76C58 82 62.500 89 61 98L55.500 100C56 90 52.500 82 53 76C53.500 68 58 58 56 46z':'M56 45C62 48 63.500 56 62 62C60 70 60.500 84 60 99L54.500 100C54.500 90 54 80 55 70C56 62 59 56 56 45z')}" fill="${top2}"/>
   
   ${long?``:''}
-  <path d="M48 46L50.500 53L53 48L56 51.500L57 45.500L53 44z" fill="${top2}"/>
-  ${P.shape==='belly'?'<path d="M50 56C47.500 64 44.500 72 44.500 80C44.500 89 46.500 95 48 99L60 97L60 66z" fill="'+top+'"/>':''}${P.shape==='hips'?'<path d="M49 76C47 84 43.500 90 44 99Q53 103 63 99C65.500 90 62 82 57 75z" fill="'+top+'"/>':''}${!fem?'<path d="M55 43.500C45 43.500 40.500 50 41.500 59C42.500 65 45 69 47 74L61 70C66 58 66 43.500 55 43.500z" fill="'+top+'"/>':'<path d="M48 50C41 54 39.500 61 42.500 65Q45 68.500 50 67z" fill="'+top+'"/>'}
+  <path d="${slim?'':'M48 46L50.500 53L53 48L56 51.500L57 45.500L53 44z'}" fill="${top2}"/>
+  ${!slim&&P.shape==='belly'?'<path d="M50 56C47.500 64 44.500 72 44.500 80C44.500 89 46.500 95 48 99L60 97L60 66z" fill="'+top+'"/>':''}${!slim&&P.shape==='hips'?'<path d="M49 76C47 84 43.500 90 44 99Q53 103 63 99C65.500 90 62 82 57 75z" fill="'+top+'"/>':''}${slim?'':!fem?'<path d="M55 43.500C45 43.500 40.500 50 41.500 59C42.500 65 45 69 47 74L61 70C66 58 66 43.500 55 43.500z" fill="'+top+'"/>':'<path d="M48 50C41 54 39.500 61 42.500 65Q45 68.500 50 67z" fill="'+top+'"/>'}
   ${dress?'<path d="M47.500 73Q53 76 58 73C62 92 70 112 72 128Q53 137 35 128C39 110 45 90 47.500 73z" fill="'+top+'"/><path d="M58 73C62 92 70 112 72 128L63 131C62 110 58 90 54 75z" fill="'+top2+'"/><path d="M47.500 72.500h11v4h-11z" fill="'+top2+'"/>':''}
   ${fem&&!dress?'<path d="M48 73.500h9.500v3.500h-9.500z" fill="'+P.scarf+'"/>':''}</g>${wet?'<path d="M73-4L29 63" stroke="#c9ced8" stroke-width="1.800" fill="none"/><path d="M33 57L27 66q-4 6-9 2q-4-4 0-10" stroke="#3a281f" stroke-width="2.800" fill="none" stroke-linecap="round"/>':''}
-  <g transform="translate(52 40) scale(.82) translate(-52 -44)"><g id="head"><path d="M43.500 25C44 18 48 16 52 16C59 16 62 21 61.500 29C61 35 58.500 38 57 39.500L57 46L49.500 46L49.500 42.500C46.500 43 43.800 42 43.800 40Q44.500 39 43.800 38.200Q43 37.500 44 36.600Q42.800 35.500 43.500 34L40.500 32.800Q42.300 30 43.300 27.500z" fill="${skin}"/><path d="M49.500 42.500Q54 42 57 38L57 46L49.500 46z" fill="rgba(90,40,20,.18)"/>
+  <g transform="translate(52 ${slim?43:40}) scale(${slim?.78:.82}) translate(-52 -44)"><g id="head"><path d="M43.500 25C44 18 48 16 52 16C59 16 62 21 61.500 29C61 35 58.500 38 57 39.500L57 46L49.500 46L49.500 42.500C46.500 43 43.800 42 43.800 40Q44.500 39 43.800 38.200Q43 37.500 44 36.600Q42.800 35.500 43.500 34L40.500 32.800Q42.300 30 43.300 27.500z" fill="${skin}"/><path d="M49.500 42.500Q54 42 57 38L57 46L49.500 46z" fill="rgba(90,40,20,.18)"/>
 <ellipse cx="54" cy="31.500" rx="1.600" ry="2.500" fill="${skin2}"/>
   ${P.bald?'<path d="M59 25q5 4 3 11q-3 4-6 3q3-6 1-9z" fill="'+hair+'"/>':fem?'<path d="M42.500 27q-1-15 12-14q13 1 12 19l-2 13q-5 4-9 1q5-9 1-16q-2 2-4-4q-4 3-10 1z" fill="'+hair+'"/>':'<path d="M43.500 23q1-9 10-8q9 1 8 11q0 4-2 6q0-7-3-9q-5 1-13 0z" fill="'+hair+'"/>'}
   ${fem&&style===0?'<path d="M55 17q14 1 13 22l5 34q-11 9-20-1l2-30z" fill="'+hair+'"/>':''}
@@ -253,10 +255,10 @@ function person(feel,code,day,wind){
   ${warm&&day&&fem?'<path d="M43 20q1-10 11-9q10 1 10 10z" fill="#e9c98a"/><ellipse cx="53" cy="21" rx="21" ry="3.600" fill="#e9c98a"/><path d="M43.500 16.500h19.500v3.500h-20z" fill="'+top+'"/>':''}
   ${warm&&day&&!fem?'<path d="M42 21q1-9 11-8q9 1 10 9z" fill="#25355c"/><path d="M33 20h11v3H33z" fill="#25355c"/>':''}
   ${wet?'<path d="M48 14q17-3 16 17l-3 14l-7-3q5-10 0-18z" fill="'+top+'"/>':''}
-  ${P.glasses?'<g fill="none" stroke="#1d2230" stroke-width=".9"><circle cx="46.300" cy="28.600" r="2.900"/><path d="M49.200 28.400L54.500 30.500"/></g>':''}
+  ${false&&P.glasses?'<g fill="none" stroke="#1d2230" stroke-width=".9"><circle cx="46.300" cy="28.600" r="2.900"/><path d="M49.200 28.400L54.500 30.500"/></g>':''}
   ${P.earring?'<circle cx="54" cy="36" r="1.700" fill="none" stroke="#ffcf4a" stroke-width="1"/>':''}
-  ${P.phones&&!wet?'<path d="M53 27Q52 12 60 14" stroke="#e9edf5" stroke-width="2.800" fill="none"/><ellipse cx="54" cy="31.500" rx="3.600" ry="4.600" fill="#e9edf5"/><ellipse cx="54" cy="31.500" rx="1.800" ry="2.600" fill="#8f97a8"/>':''}</g></g>
-  ${freezing?'<path d="M45 43q8 5 15 0l1 7q-8 5-16 1z" fill="'+P.scarf+'"/><path d="M57 48l6 24l-6 1l-4-23z" fill="'+P.scarf+'"/>':''}
+  ${(P.phones||slim&&(who===1||who===3))&&!wet&&!cold?'<path d="M53 27Q52 12 60 14" stroke="#e9edf5" stroke-width="2.800" fill="none"/><ellipse cx="54" cy="31.500" rx="3.600" ry="4.600" fill="#e9edf5"/><ellipse cx="54" cy="31.500" rx="1.800" ry="2.600" fill="#8f97a8"/>':''}</g></g>
+  ${freezing?'<g id="scf" fill="none"><path d="M49 50Q43.500 62 44.500 76" stroke="'+P.scarf+'" stroke-width="7.500"/><path d="" stroke="rgba(0,0,0,.25)" stroke-width="1"/></g><path d="M43.500 42.500Q53 48 62 42Q65.500 47 63 52Q53 58 43 52Q41.500 47 43.500 42.500z" fill="'+P.scarf+'"/><path d="M44 48Q53 53 63 47.500" stroke="rgba(0,0,0,.22)" stroke-width="1.200" fill="none"/>':''}
   ${snowy?'<path d="M59 50L41 96" stroke="#5a3d12" stroke-width="2"/><rect x="31" y="93" width="23" height="15" rx="3" fill="#e2ac2c"/><path d="M31 99h23" stroke="#a87c14" stroke-width="1.400"/>':''}
   ${wet||warm||P.pack?'<path d="M60 56q13 6 9 28q-3 6-10 3z" fill="#6d3f2c"/>':''}
     ${wet?'<path d="M75-5l5-5" stroke="#c9ced8" stroke-width="2" stroke-linecap="round"/><path d="M0-7C22-23 55-20 75-5C93 10 101 34 101 60C92 54 84 49 74 43C66 33 55 28 45 23C33 13 15 7 0-7z" fill="'+P.umb[0]+'"/><path d="M75-5C93 10 101 34 101 60C92 54 84 49 74 43C82 27 82 10 75-5z" fill="'+P.umb[1]+'"/>':''}
@@ -433,6 +435,35 @@ function animateScene(T){
   sc.style.setProperty('--t',T/1000+'s');sc.classList.add('go');
   sceneTimer=setTimeout(()=>sc.classList.remove('go'),T*1.5);
 }
+// where the loose end of the scarf is: hanging, in the hand, flying, then settled over the shoulder
+function scarf_(el,u,pose,t){
+  const turn=(p,d,c)=>{const r=d*Math.PI/180,x=p[0]-c[0],y=p[1]-c[1];return [c[0]+x*Math.cos(r)-y*Math.sin(r),c[1]+x*Math.sin(r)+y*Math.cos(r)]};
+  const sm=n=>{n=Math.min(1,Math.max(0,n));return n*n*(3-2*n)},N=9,SEG=3.5,GRIP=6,H=1/120;
+  const hand=turn(turn([52,100],pose[1],[52,76]),pose[0],[52,50]);
+  // a loose chain of points: gravity, its own momentum and the hand are all that move it
+  let c=el.cloth;
+  if(!c){c=el.cloth={t,p:[],q:[]};for(let i=0;i<N;i++){const k=i/(N-1);c.p.push([49-4.5*k,50+27*k]);c.q.push(c.p[i].slice())}}
+  const held=u>.49&&u<.635,back=sm((u-.62)/.12);
+  let steps=Math.min(30,Math.max(1,Math.round((t-c.t)/1000/H)));c.t=t;
+  if(u>=.635&&!c.flung){c.flung=1;for(let i=1;i<N;i++){const k=i/(N-1);c.q[i]=[c.p[i][0]-(95*k)*H,c.p[i][1]-(-135*k)*H]}} // the flick of the wrist
+  while(steps--){
+    for(let i=1;i<N;i++){const p=c.p[i],q=c.q[i],vx=(p[0]-q[0])*.988,vy=(p[1]-q[1])*.988;
+      c.q[i]=p.slice();p[0]+=vx+(Math.sin(t/230+i*.6)*14)*H*H;p[1]+=vy+330*H*H}
+    c.p[0]=[49+10*back,50-3*back];
+    if(held){const g=sm((u-.49)/.05),p=c.p[GRIP];p[0]+=(hand[0]-p[0])*.35*g;p[1]+=(hand[1]-p[1])*.35*g}
+    for(let n=0;n<10;n++)for(let i=1;i<N;i++){const a=c.p[i-1],b=c.p[i],dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,f=(d-SEG)/d,w=i===1?1:.5;
+      b[0]-=dx*f*w;b[1]-=dy*f*w;if(i>1){a[0]+=dx*f*.5;a[1]+=dy*f*.5}}
+    for(let i=1;i<N;i++){const p=c.p[i];
+      if(u>.6&&p[0]>40&&p[0]<57&&p[1]<45)p[1]+=(45-p[1])*.5;          // goes round the neck, not across the face
+      if(u>.74&&p[1]>50){const wall=58+Math.min(8,(p[1]-50)*.3);if(p[0]<wall){p[0]+=(wall-p[0])*.12;c.q[i][0]+=(p[0]-c.q[i][0])*.3}}} // comes to rest down the back
+  }
+  const P=c.p,mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+  let d=`M${P[0]}`;for(let i=1;i<N-1;i++)d+=`Q${P[i]} ${mid(P[i],P[i+1])}`;d+=`L${P[N-1]}`;
+  const paths=el.querySelectorAll('path'),E=P[N-1],F=P[N-2],l=Math.hypot(E[0]-F[0],E[1]-F[1])||1,tx=(E[0]-F[0])/l,ty=(E[1]-F[1])/l;
+  paths[0].setAttribute('d',d);paths[0].setAttribute('stroke-linejoin','round');
+  paths[1].setAttribute('d',[1.5,4].map(k=>`M${E[0]-tx*k-ty*3.7} ${E[1]-ty*k+tx*3.7}L${E[0]-tx*k+ty*3.7} ${E[1]-ty*k-tx*3.7}`).join(''));
+  if(u>.49&&!el.dataset.top){el.dataset.top=1;el.parentNode.appendChild(el)}
+}
 function walkIn(){
   const w=$('who');if(!outfit)return;
   cancelAnimationFrame(walkRaf);let turn=0;try{window.TURN=(+localStorage.getItem('wxwho')||0)+1;localStorage.setItem('wxwho',window.TURN%60)}catch(e){}try{turn=+localStorage.getItem('wxturn')||0;localStorage.setItem('wxturn',(turn+1)%3)}catch(e){}
@@ -446,7 +477,7 @@ function walkIn(){
   const hold=wet?[28,105]:hot?[50,150]:windy?[95,120]:[-4,120];
   const q=id=>w.querySelector('#'+id),rot=(id,a,x,y)=>q(id).setAttribute('transform',`rotate(${a} ${x} ${y})`);
   // U is the share of the time spent walking: an even stride that eases to a stop, feet matched to the ground
-  const D=170,U=q('btl')?.82:q('phn')?.74:1,T=U<1?3600:2600,rad=Math.PI/180;let t0;
+  const D=170,cold_=!wet&&q('scf'),U=q('btl')?.82:cold_?.56:q('phn')?.74:1,T=cold_?4800:U<1?3600:2600,rad=Math.PI/180;let t0;
   animateScene(T);
   const frame=t=>{
     if(!t0)t0=t;
@@ -467,8 +498,15 @@ function walkIn(){
         pose=mix(mix(pose,[88,119],up),[5,12],down);tilt=15*ease(.36,.48)*(1-ease(.6,.7));
         rot('btl',138*sip-pose[0]-pose[1],52,101)}
       else if(q('phn')){ // reach into the pocket, bring the phone up in front of the chest, look down at it
-        const up=ease(.55,.82);pose=mix(mix(pose,[-6,42],ease(.32,.5)),[-4,120],up);tilt=-15*ease(.64,.86);
-        q('phn').setAttribute('opacity',u<.52?0:1);
+        const sc=q('scf'),up=sc?ease(.8,.95):ease(.55,.82);
+        if(sc){ // cold days: take the loose end, swing it up past the chin and let it fall over the shoulder
+          const th=ease(.53,.66);
+          pose=mix(mix(pose,[-35,108],ease(.4,.51)),[24,160],th);pose=mix(pose,[-6,42],ease(.67,.8));
+          pose=mix(pose,[-4,120],ease(.82,.96));
+          tilt=7*ease(.54,.63)*(1-ease(.68,.78))-15*ease(.87,1);
+          scarf_(sc,u,pose,t)}
+        else{pose=mix(mix(pose,[-6,42],ease(.32,.5)),[-4,120],up);tilt=-15*ease(.64,.86)}
+        q('phn').setAttribute('opacity',u<(sc?.79:.52)?0:1);
         rot('phn',(-pose[0]-pose[1]-38)*up,52,101)} // screen turned up toward the face
       else pose=mix(pose,hold,mm);
       rot('upN',pose[0],52,50);rot('foN',pose[1],52,76);rot('head',tilt,53,43)}
@@ -832,7 +870,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=58;
+const APPVER=59;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
