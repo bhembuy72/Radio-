@@ -89,6 +89,11 @@ nav{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 #scene{position:absolute!important}
 html,body{overscroll-behavior-y:none}
 html{background:var(--top,#2c5f66)}
+.or-roll{animation:or-roll 1.3s cubic-bezier(.3,.5,.35,1) both}@keyframes or-roll{from{transform:translate(130px,0) rotate(190deg)}to{transform:translate(0,0) rotate(0)}}
+.or-cap{transform-origin:0 -39px;animation:or-cap 2.9s ease-in-out 1.4s both}@keyframes or-cap{0%{opacity:0;transform:scale(.15,.05)}12%{opacity:1;transform:scale(.3,.14)}45%{transform:scale(.62,.4)}75%{transform:scale(.88,.72)}100%{opacity:1;transform:scale(1)}}
+.or-pile{transform-origin:80px 184px;animation:or-pile 3.1s ease-in-out 1.3s both}@keyframes or-pile{from{opacity:0;transform:scale(.6,.1)}25%{opacity:1}to{opacity:1;transform:scale(1)}}
+.or-fall{opacity:0;animation:or-fall .7s ease-in both}@keyframes or-fall{0%{opacity:0;transform:translateY(-60px)}20%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateY(4px)}}
+.drag .hero,.drag #scene svg{transition:none!important}
 #scene svg{margin-top:var(--pull,0px);transition:margin-top .25s}
 .dots4{display:grid;grid-template-columns:9px 9px;gap:6px;padding:4px}.dots4 i{display:block;width:9px;height:9px;border-radius:50%;background:#3fb783}
 .dots4 i:nth-child(2){background:#3b6fd4}.dots4 i:nth-child(3){background:#3b73b8}.dots4 i:nth-child(4){background:#428a8e}
@@ -150,7 +155,7 @@ html{background:var(--top,#2c5f66)}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 63</footer>
+<footer id="foot">Version 64</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -355,15 +360,9 @@ function artFor(code,day,feel,wind){
   else if(k==='storm')s=`${cl(34,26,1.25,'#9aa8c4','#74839f')}<path d="M92 96l-24 40h17l-9 30l36-44h-18l14-26z" fill="#ffd23f"/>${cl(4,70,.8,'#c3cde2','#97a6c4')}`;
   else if(k==='fog')s=`${cl(30,30,1.2,'#eef2f8','#c9d3e3')}<g stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".7"><path d="M24 122h112M44 142h104M20 162h80"/></g>`;
   const wet=k==='rain'||k==='storm';
-  // on snowy days the snowman and the clementines take turns
-  if(!s&&k==='snow'){let n=window.ORANGE;if(n===undefined){try{n=+localStorage.getItem('wxsnow')||0;localStorage.setItem('wxsnow',1-n)}catch(e){n=0}}if(n)s=`<defs><radialGradient id="og" cx=".35" cy=".4" r=".75"><stop offset="0" stop-color="#ffb02e"/><stop offset="1" stop-color="#f06a0c"/></radialGradient></defs><g transform="translate(84 118) scale(1.35) rotate(16)"><circle r="40" fill="url(#og)"/><path d="M-37-15C-31-48 31-48 37-15Q33-4 27-12Q22-20 16-10Q10 3 3-8Q-3-19-10-9Q-16-1-21-13Q-27-22-31-11Q-36-6-37-15z" fill="#fff"/><path d="M1-37q-2-10 4-17" stroke="#5a7d2a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M5-50q14-16 34-8q-13 17-34 8z" fill="#4f9d3a"/><circle cx="-18" cy="14" r="3" fill="#ffc66b"/><circle cx="-6" cy="24" r="2.5" fill="#ffc66b"/><circle cx="-22" cy="26" r="2" fill="#ffc66b"/></g><path d="M6 176q14-18 40-10q16-9 36 0q22-12 44-2q24-6 30 12q-4 8-30 8H28q-20 0-22-8z" fill="#fff"/><path d="M22 180q50 8 126-2q-6 6-22 6H40q-14 0-18-4z" fill="#d5e3f5"/><path class="tw" d="M20 51v14M13.9 54.5l12.2 7M13.9 61.5l12.2 -7" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path class="tw" d="M132 59v10M127.7 61.5l8.7 5M127.7 66.5l8.7 -5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path class="tw" d="M150 100v8M146.5 102.0l7.0 4M146.5 106.0l7.0 -4" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path class="tw" d="M96 26v8M92.5 28.0l7.0 4M92.5 32.0l7.0 -4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`}
-  if(!s&&k==='snow')s=`<ellipse cx="80" cy="172" rx="62" ry="9" fill="#fff" opacity=".65"/>
-    <circle cx="80" cy="134" r="38" fill="#fff"/><circle cx="80" cy="82" r="27" fill="#fff"/><path d="M106 134a38 38 0 0 1-52 35a44 44 0 0 0 52-35z" fill="#d5e3f5"/>
-    <path d="M58 101q22 12 45 0l3 10q-24 13-51 0z" fill="#e2503f"/><path d="M92 108l15 30l-12 4l-13-31z" fill="#c33c2e"/>
-    <rect x="58" y="50" width="44" height="9" rx="3" fill="#243047"/><rect x="66" y="24" width="28" height="29" rx="3" fill="#243047"/><rect x="66" y="43" width="28" height="6" fill="#e2503f"/>
-    <g fill="#243047"><circle cx="70" cy="76" r="3.400"/><circle cx="87" cy="76" r="3.400"/><circle cx="80" cy="124" r="3.600"/><circle cx="80" cy="140" r="3.600"/></g><path d="M77 84l-28 7l29 5z" fill="#ff9a2e"/>
-    <path d="M45 122L16 100M27 108l-3-13M116 122l29-24M133 108l13 2" stroke="#8a5a34" stroke-width="3.800" stroke-linecap="round" fill="none"/>`;
-  else if(!s&&!wet&&feel<=20)s=`<g class="tw" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8"><path d="M58 62q-14-16 0-30t0-28M84 58q-14-16 0-30t0-22M108 62q-14-16 0-30"/></g>
+  // snowy days get the orange
+  if(!s&&k==='snow')s=`<defs><radialGradient id="og" cx=".35" cy=".4" r=".75"><stop offset="0" stop-color="#ffb02e"/><stop offset="1" stop-color="#f06a0c"/></radialGradient></defs><g transform="translate(84 118) scale(1.35)"><g class="or-roll"><g transform="rotate(16)"><circle r="40" fill="url(#og)"/><path class="or-cap" d="M-37-15C-31-48 31-48 37-15Q33-4 27-12Q22-20 16-10Q10 3 3-8Q-3-19-10-9Q-16-1-21-13Q-27-22-31-11Q-36-6-37-15z" fill="#fff"/><path d="M1-37q-2-10 4-17" stroke="#5a7d2a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M5-50q14-16 34-8q-13 17-34 8z" fill="#4f9d3a"/><circle cx="-18" cy="14" r="3" fill="#ffc66b"/><circle cx="-6" cy="24" r="2.5" fill="#ffc66b"/><circle cx="-22" cy="26" r="2" fill="#ffc66b"/></g></g></g><g class="or-pile"><path d="M6 176q14-18 40-10q16-9 36 0q22-12 44-2q24-6 30 12q-4 8-30 8H28q-20 0-22-8z" fill="#fff"/><path d="M22 180q50 8 126-2q-6 6-22 6H40q-14 0-18-4z" fill="#d5e3f5"/></g><circle class="or-fall" cx="70" cy="66" r="3" fill="#fff" style="animation-delay:1.3s"/><circle class="or-fall" cx="98" cy="68" r="2.6" fill="#fff" style="animation-delay:1.6s"/><circle class="or-fall" cx="84" cy="62" r="3.2" fill="#fff" style="animation-delay:2.0s"/><circle class="or-fall" cx="58" cy="76" r="2.4" fill="#fff" style="animation-delay:2.3s"/><circle class="or-fall" cx="110" cy="76" r="2.8" fill="#fff" style="animation-delay:2.6s"/><circle class="or-fall" cx="78" cy="64" r="2.6" fill="#fff" style="animation-delay:2.9s"/><circle class="or-fall" cx="94" cy="64" r="3" fill="#fff" style="animation-delay:3.2s"/><circle class="or-fall" cx="66" cy="70" r="2.4" fill="#fff" style="animation-delay:3.5s"/><circle class="or-fall" cx="104" cy="70" r="2.6" fill="#fff" style="animation-delay:3.8s"/><path class="tw" d="M20 51v14M13.9 54.5l12.2 7M13.9 61.5l12.2 -7" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path class="tw" d="M132 59v10M127.7 61.5l8.7 5M127.7 66.5l8.7 -5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path class="tw" d="M150 100v8M146.5 102.0l7.0 4M146.5 106.0l7.0 -4" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path class="tw" d="M96 26v8M92.5 28.0l7.0 4M92.5 32.0l7.0 -4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
+  if(!s&&!wet&&feel<=20)s=`<g class="tw" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8"><path d="M58 62q-14-16 0-30t0-28M84 58q-14-16 0-30t0-22M108 62q-14-16 0-30"/></g>
     <path d="M122 98h8a24 24 0 0 1 0 48h-10v-12h8a12 12 0 0 0 0-24h-6z" fill="#c93f3f"/><path d="M34 76h96v62q0 36-48 36t-48-36z" fill="#e2503f"/><path d="M104 76h26v62q0 30-34 35q8-16 8-40z" fill="#c93f3f"/>
     <ellipse cx="82" cy="76" rx="48" ry="11" fill="#f6e7d8"/><ellipse cx="82" cy="77" rx="40" ry="7.500" fill="#6e3f28"/><g fill="#fff"><rect x="62" y="70" width="15" height="11" rx="4"/><rect x="86" y="73" width="14" height="10" rx="4"/></g>`;
   else if(!s&&!wet&&feel>=90)s=`<rect x="71" y="128" width="17" height="52" rx="8" fill="#e8c48a"/><path d="M42 58a38 38 0 0 1 76 0v72q0 8-9 8H51q-9 0-9-8z" fill="#ff6f91"/><path d="M42 96h76v34q0 8-9 8H51q-9 0-9-8z" fill="#ffb347"/><path d="M98 25q20 10 20 33v72q0 8-9 8H98z" fill="rgba(0,0,0,.1)"/>
@@ -874,21 +873,21 @@ addEventListener('touchmove',e=>{
   if(!from)return;
   const dx=e.touches[0].clientX-from[0],dy=e.touches[0].clientY-from[1];
   pulled=e.touches.length===1&&dy>Math.abs(dx)*1.5?dy:0;
-  ptr.style.display=pulled>25?'':'none';if(pulled>25){if(!ptr.querySelector('.dots4')){dots4();ptr.style.display=''}const d=ptr.querySelector('.dots4');d.style.transform=`rotate(${(pulled-25)*3}deg)`;d.style.opacity=Math.min(1,(pulled-25)/55);room(Math.min(30,(pulled-25)))}else room(0);
+  ptr.style.display=pulled>25?'':'none';if(pulled>25){if(!ptr.querySelector('.dots4')){dots4();ptr.style.display=''}const d=ptr.querySelector('.dots4');d.style.transform=`rotate(${(pulled-25)*3}deg)`;d.style.opacity=Math.min(1,(pulled-25)/55);document.documentElement.classList.add('drag');room(Math.min(80,(pulled-25)*.55))}else room(0);
   // hold the page still so the sky never drags down and leaves a gap above it
   if(pulled>0&&e.cancelable)e.preventDefault();
 },{passive:false});
-addEventListener('touchcancel',()=>{from=null;if(!busy){ptr.style.display='none';room(0)}});
+addEventListener('touchcancel',()=>{from=null;document.documentElement.classList.remove('drag');if(!busy){ptr.style.display='none';room(0)}});
 addEventListener('touchend',async()=>{
-  if(!from)return;from=null;
+  if(!from)return;from=null;document.documentElement.classList.remove('drag');
   if(pulled<=80){ptr.style.display='none';room(0);return}
-  busy=true;dots4(true);ptr.style.display='';room(30);
+  busy=true;dots4(true);ptr.style.display='';room(48);
   const before=last,done=()=>{busy=false;room(0);if(last>before){ptr.style.display='none';walkIn()}else{say('Couldn’t refresh');setTimeout(()=>{if(!busy)ptr.style.display='none'},1500)}};
   follow?locate(true):load();
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=63;
+const APPVER=64;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
