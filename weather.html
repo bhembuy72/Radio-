@@ -164,7 +164,7 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 67</footer>
+<footer id="foot">Version 68</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -679,14 +679,24 @@ function show(d,air,alerts){
     out+=`<text x="${x}" y="24" font-size="12" opacity=".85">${col.j?hr(h.time[n]):'Now'}</text>${at(h.weather_code[n],h.is_day[n],x,36,30)}<text x="${x}" y="92" font-size="17" font-weight="600">${f(t)}°</text>${drop(x-13,162,p,'d'+(i++))}<text x="${x+6}" y="172" font-size="11">${p}%</text>`;
   });
   $('hours').innerHTML=`<svg width="${W*cols.length}" height="182">${out}<defs><linearGradient id="tl" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="112" y2="140"><stop offset="0" stop-color="#ffd23f"/><stop offset=".45" stop-color="#ffe9a8"/><stop offset="1" stop-color="#e6eeff"/></linearGradient></defs><polyline points="${pts.join(' ')}" fill="none" stroke="url(#tl)" stroke-width="1.900"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.200"/>`).join('')}</svg>`;
+  const drift=(x,y,w)=>{const l=x-w/2-3,s=(w+6)/62;return `<path transform="translate(${l} ${y}) scale(${s} 1)" d="M0 3C0-3 5-7 11-6C14-13 26-14 31-8C36-12 47-11 50-6C56-8 62-3 62 3Q62 7 58 7Q54 7 53 5Q51 3 48 5Q46 12 42 12Q38 12 37 6Q33 3 28 5Q24 7 20 5Q18 3 15 5Q14 9 11 9Q8 9 8 6Q6 7 4 7Q0 7 0 3z" fill="#fff"/>`};
   // rain or snow amounts, only when some is coming
   const six=next.slice(0,12),due=n=>h.precipitation_probability[n]>=20||h.weather_code[n]>=51,
     flakes=six.map(n=>due(n)&&h.snowfall?h.snowfall[n]||0:0),snowDue=flakes.reduce((a,b)=>a+b,0)>=.1,
     amt=snowDue?flakes:six.map(n=>due(n)?h.precipitation[n]||0:0),sum=amt.reduce((a,b)=>a+b,0),maxA=Math.max(...amt,.1);
   $('rain').hidden=sum<.01;
-  if(sum>=.01)$('rain').innerHTML=`<div class="title">${snowDue?'Snow':'Rain'} (inches)</div><svg width="${six.length*60}" height="150">${six.map((n,j)=>{const x=j*60+30,hh=amt[j]?Math.max(4,amt[j]/maxA*84):0;return `<text x="${x}" y="16" font-size="12" opacity=".85">${hr(h.time[n])}</text><rect x="${x-24}" y="${122-hh}" width="48" height="${hh}" fill="rgba(160,225,235,.55)"/><rect x="${x-24}" y="${122-hh}" width="48" height="2" fill="#c8f4f8" opacity="${hh?1:0}"/><text x="${x}" y="142" font-size="12" font-weight="600">${amt[j].toFixed(2)}</text>`}).join('')}</svg>`;
+  if(sum>=.01)$('rain').innerHTML=`<div class="title">${snowDue?'Snow':'Rain'} (inches)</div><svg width="${six.length*60}" height="150">${six.map((n,j)=>{const x=j*60+30,hh=amt[j]?Math.max(4,amt[j]/maxA*84):0;return `<text x="${x}" y="16" font-size="12" opacity=".85">${hr(h.time[n])}</text><rect x="${x-24}" y="${122-hh}" width="48" height="${hh}" fill="rgba(160,225,235,.55)"/>${snowDue?(hh?drift(x,122-hh,48):''):`<rect x="${x-24}" y="${122-hh}" width="48" height="2" fill="#c8f4f8" opacity="${hh?1:0}"/>`}<text x="${x}" y="142" font-size="12" font-weight="600">${amt[j].toFixed(2)}</text>`}).join('')}</svg>`;
+  // when the Weather Service is calling for snow, show its numbers and the total
+  const nowT=h.time[next[0]],end=new Date(Date.parse(nowT+'Z')+72*36e5).toISOString().slice(0,13)+':00';
+  let blocks=(h.nwsSnow||[]).filter(b=>b.to>nowT&&b.from<end);
+  while(blocks.length&&blocks[blocks.length-1].inch<.05)blocks.pop();
+  while(blocks.length&&blocks[0].inch<.05)blocks.shift();
+  const nwsSum=blocks.reduce((a,b)=>a+b.inch,0),nwsSnowing=nwsSum>=.1;
+  if(nwsSnowing){const max=Math.max(...blocks.map(b=>b.inch)),day=s=>new Date(s.slice(0,10)+'T12:00Z').toLocaleDateString('en-US',{weekday:'short',timeZone:'UTC'});
+    $('rain').hidden=false;
+    $('rain').innerHTML=`<div class="title">Snow (inches) · ${nwsSum.toFixed(1)} total</div><div class="title" style="font-size:12px;opacity:.7;margin:2px 0 18px">National Weather Service</div><svg width="${blocks.length*72}" height="166">${blocks.map((b,j)=>{const x=j*72+36,hh=b.inch?Math.max(4,b.inch/max*80):0;return `<text x="${x}" y="14" font-size="12" opacity=".7">${day(b.from)}</text><text x="${x}" y="31" font-size="12" opacity=".9">${hr(b.from)}</text><rect x="${x-28}" y="${136-hh}" width="56" height="${hh}" fill="rgba(160,225,235,.55)"/>${hh?drift(x,136-hh,56):''}<text x="${x}" y="158" font-size="12" font-weight="600">${b.inch.toFixed(1)}</text>`}).join('')}</svg>`}
   // one tip card
-  const total=amt.reduce((a,b)=>a+b,0),wetNext=next.slice(1,13).find(n=>h.precipitation_probability[n]>=50),tips=[];
+  const total=nwsSnowing?nwsSum:amt.reduce((a,b)=>a+b,0),wetNext=next.slice(1,13).find(n=>h.precipitation_probability[n]>=50),tips=[];
   if(wetNext!==undefined){const sn=kind(h.weather_code[wetNext])==='snow';
     tips.push(`<div class="title">${sn?'❄︎ Bundle up!':'☂︎ Grab an umbrella!'}</div><div class="row"><span>${sn?'Snow':'Rain'} likely around ${hr(h.time[wetNext])}</span><span class="big">${total.toFixed(2)}<small> in</small></span></div>`)}
   if(c.is_day&&set_>now){
@@ -731,13 +741,17 @@ async function nws(p){
     try{const r=await fetch(u,{signal:c.signal,cache:'no-store'});if(!r.ok)throw 0;return (await r.json()).properties}finally{clearTimeout(t)}};
   try{
     const pt=await get(`https://api.weather.gov/points/${(+p.lat).toFixed(4)},${(+p.lon).toFixed(4)}`);
-    const [hours,days]=await Promise.all([get(pt.forecastHourly),get(pt.forecast)]);
-    return {hours:hours.periods,days:days.periods};
+    const [hours,days,grid]=await Promise.all([get(pt.forecastHourly),get(pt.forecast),get(pt.forecastGridData).catch(()=>null)]);
+    return {hours:hours.periods,days:days.periods,snow:grid&&grid.snowfallAmount&&grid.snowfallAmount.values};
   }catch(e){return null}
 }
 function useNws(d,w){
   if(!w||!w.hours||!w.hours.length)return false;
   const h=d.hourly,y=d.daily,num=v=>v==null?0:v;
+  // the Weather Service gives snow in millimetres over blocks of a few hours, in UTC
+  if(w.snow)h.nwsSnow=w.snow.map(v=>{const [at,len]=v.validTime.split('/'),m=len.match(/^P(?:(\d+)D)?(?:T(?:(\d+)H)?)?/)||[];
+    const ms=Date.parse(at)+(d.utc_offset_seconds||0)*1000,hrs=(+m[1]||0)*24+(+m[2]||0),iso=x=>new Date(x).toISOString().slice(0,13)+':00';
+    return {from:iso(ms),to:iso(ms+hrs*36e5),inch:num(v.value)/25.4}});
   w.hours.forEach(x=>{const i=h.time.indexOf(x.startTime.slice(0,13)+':00');if(i<0)return;
     h.apparent_temperature[i]+=x.temperature-h.temperature_2m[i];h.temperature_2m[i]=x.temperature;
     h.precipitation_probability[i]=num(x.probabilityOfPrecipitation&&x.probabilityOfPrecipitation.value);
@@ -896,7 +910,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=67;
+const APPVER=68;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
