@@ -1,0 +1,9 @@
+{
+ "id": "/Radio-/index.html",
+ "name": "Radio",
+ "short_name": "Radio",
+ "start_url": "/Radio-/index.html",
+ "scope": "/Radio-/index.html",
+ "display": "standalone",
+ "background_color": "#000000"
+}
