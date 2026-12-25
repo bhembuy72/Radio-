@@ -14,7 +14,7 @@ html{background:#2c5f66}body{color:#fff;font-family:-apple-system,BlinkMacSystem
 @keyframes fall{to{transform:translateY(112vh)}}
 main{position:relative;max-width:480px;margin:0 auto;padding-bottom:calc(env(safe-area-inset-bottom) + 76px)}
 #scene{position:absolute;left:0;top:0;width:100%;height:calc(env(safe-area-inset-top) + 390px);display:block}
-.hero{position:relative;height:calc(env(safe-area-inset-top) + 322px);padding:calc(env(safe-area-inset-top) + 18px) 28px 0;text-shadow:0 1px 6px rgba(0,0,0,.18)}
+.hero{position:relative;box-sizing:border-box;transition:height .25s,padding .25s;height:calc(env(safe-area-inset-top) + 322px + var(--pull,0px));padding:calc(env(safe-area-inset-top) + 18px + var(--pull,0px)) 28px 0;text-shadow:0 1px 6px rgba(0,0,0,.18)}
 h1{font-size:21px;font-weight:600;display:flex;align-items:center;gap:12px;white-space:nowrap;overflow:hidden}
 h1 svg{width:16px;height:20px;flex:none}
 #temp{font-size:76px;font-weight:300;letter-spacing:-2px;line-height:1;margin-top:40px}
@@ -86,7 +86,15 @@ nav{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 #long .top{display:flex;justify-content:space-between;align-items:center;padding:0 8px;font-size:17px}#long .d{padding:11px 16px}
 #close{background:none;border:0;color:#fff;font:600 16px inherit;font-family:inherit;padding:10px 4px}
 .all{display:block;margin:6px 0 0 auto;padding:8px;background:none;border:0;color:#fff;font:500 13px inherit;font-family:inherit}
-#scene{position:fixed!important}
+#scene{position:absolute!important}
+html,body{overscroll-behavior-y:contain}
+#scene svg{margin-top:var(--pull,0px);transition:margin-top .25s}
+.dots4{display:grid;grid-template-columns:9px 9px;gap:6px;padding:4px}.dots4 i{display:block;width:9px;height:9px;border-radius:50%;background:#3fb783}
+.dots4 i:nth-child(2){background:#3b6fd4}.dots4 i:nth-child(3){background:#3b73b8}.dots4 i:nth-child(4){background:#428a8e}
+.dots4.go{animation:dots4 1.2s cubic-bezier(.65,.05,.35,.95) infinite}@keyframes dots4{to{transform:rotate(360deg)}}
+.dots4.go i{animation:dot1 1.2s ease-in-out infinite}
+.dots4 i:nth-child(1){--x:4px;--y:4px}.dots4 i:nth-child(2){--x:-4px;--y:4px}.dots4 i:nth-child(3){--x:4px;--y:-4px}.dots4 i:nth-child(4){--x:-4px;--y:-4px}
+@keyframes dot1{50%{transform:translate(var(--x),var(--y)) scale(.78)}}
 #stick{-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
 .d .p svg{width:12px!important;height:14px!important;margin-right:2px}
 [hidden]{display:none!important}
@@ -141,7 +149,7 @@ nav{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 59</footer>
+<footer id="foot">Version 61</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -522,7 +530,9 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 function moon(){
   const age=(((Date.now()/864e5-10962.76)%29.5306)+29.5306)%29.5306;
   const names=['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent'];
-  return{name:names[Math.round(age/29.5306*8)%8],lit:Math.round((1-Math.cos(2*Math.PI*age/29.5306))*50)};
+  // new, quarter and full only within a day of the real moment; otherwise the stage in between
+  const part=age/29.5306*4,near=Math.round(part),i=Math.abs(part-near)*29.5306/4<=1?(near%4)*2:Math.floor(part)*2+1;
+  return{name:names[i],lit:Math.round((1-Math.cos(2*Math.PI*age/29.5306))*50)};
 }
 
 
@@ -852,25 +862,30 @@ document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 const ptr=document.createElement('div');
 ptr.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translateX(-50%);z-index:30;padding:8px 16px;border-radius:20px;background:rgba(10,20,45,.75);font-size:14px;white-space:nowrap;pointer-events:none;display:none';
 document.body.append(ptr);
+// four dots in a square instead of words: they turn as you pull, then spin while it loads
+const pill=ptr.style.cssText,dots4=spin=>{ptr.style.cssText=pill+';background:none;padding:0;top:max(4px,calc(env(safe-area-inset-top) - 4px))';ptr.innerHTML=`<div class="dots4${spin?' go':''}"><i></i><i></i><i></i><i></i></div>`};
+// make room above the town name so the dots never sit on top of it
+const room=y=>document.documentElement.style.setProperty('--pull',(y||0)+'px');
+const say=t=>{const d=ptr.style.display;ptr.style.cssText=pill;ptr.style.display=d;ptr.textContent=t};
 let from=null,pulled=0,busy=false;
 addEventListener('touchstart',e=>{pulled=0;from=!busy&&scrollY<=0&&e.touches.length===1&&$('sheet').hidden&&!e.target.closest('#radar,#sheet')?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
 addEventListener('touchmove',e=>{
   if(!from)return;
   const dx=e.touches[0].clientX-from[0],dy=e.touches[0].clientY-from[1];
   pulled=e.touches.length===1&&dy>Math.abs(dx)*1.5?dy:0;
-  ptr.style.display=pulled>25?'':'none';ptr.textContent=pulled>80?'Release to refresh':'Pull to refresh';
+  ptr.style.display=pulled>25?'':'none';if(pulled>25){if(!ptr.querySelector('.dots4')){dots4();ptr.style.display=''}const d=ptr.querySelector('.dots4');d.style.transform=`rotate(${(pulled-25)*3}deg)`;d.style.opacity=Math.min(1,(pulled-25)/55);room(Math.min(30,(pulled-25)))}else room(0)
 },{passive:true});
-addEventListener('touchcancel',()=>{from=null;if(!busy)ptr.style.display='none'});
+addEventListener('touchcancel',()=>{from=null;if(!busy){ptr.style.display='none';room(0)}});
 addEventListener('touchend',async()=>{
   if(!from)return;from=null;
-  if(pulled<=80){ptr.style.display='none';return}
-  busy=true;ptr.style.display='';ptr.textContent='Refreshing…';
-  const before=last,done=()=>{busy=false;ptr.textContent=last>before?'Updated':'Couldn’t refresh';if(last>before)walkIn();setTimeout(()=>{if(!busy)ptr.style.display='none'},1200)};
+  if(pulled<=80){ptr.style.display='none';room(0);return}
+  busy=true;dots4(true);ptr.style.display='';room(30);
+  const before=last,done=()=>{busy=false;room(0);if(last>before){ptr.style.display='none';walkIn()}else{say('Couldn’t refresh');setTimeout(()=>{if(!busy)ptr.style.display='none'},1500)}};
   follow?locate(true):load();
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=59;
+const APPVER=61;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
