@@ -88,7 +88,9 @@ nav button{background:none;border:0;width:44px;height:44px;color:#fff}nav svg{wi
 .frost,#sheet{position:fixed;inset:0;z-index:20;overflow-y:auto;background:rgba(20,35,70,.30);-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);padding:calc(env(safe-area-inset-top) + 16px) 14px calc(env(safe-area-inset-bottom) + 24px);animation:sheetin .28s ease-out}
 @keyframes sheetin{from{opacity:0;transform:translateY(24px)}}
 .frost .wrap,#sheet .wrap{max-width:460px;margin:0 auto}
-#sheet{overscroll-behavior:none;animation:sheetup .34s cubic-bezier(.25,1,.4,1)}@keyframes sheetfade{from{opacity:0}}@keyframes sheetup{from{transform:translateY(100%)}}
+#sheet{border-radius:36px 36px 0 0;overscroll-behavior:none;animation:sheetup .34s cubic-bezier(.25,1,.4,1)}@keyframes sheetfade{from{opacity:0}}@keyframes sheetup{from{transform:translateY(100%)}}
+#sheet{top:calc(env(safe-area-inset-top) + 24px);padding-top:30px}
+#sheet .wrap::before{content:'';display:block;width:76px;height:7px;margin:-19px auto 12px;border-radius:999px;background:rgba(255,255,255,.55)}
 #sheet .top{display:flex;gap:10px;align-items:center}
 #q{flex:1;min-width:0;font:17px inherit;font-family:inherit;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);border-radius:22px;padding:11px 18px;outline:0}
 #q::placeholder{color:rgba(255,255,255,.65)}
@@ -253,7 +255,7 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 <div id="sheet" hidden><div class="wrap"><div class="top"><div id="favh" hidden style="flex:1;font-weight:600;font-size:22px;color:#fff;padding:8px 6px">Favorites</div><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
 <div id="stick"></div>
-<nav><div id="pages"></div><button id="here" aria-label="Locations"><svg viewBox="0 0 24 24"><path d="M2 5h20M2 12h8M2 19h8M17 21c-3-3-4-5-4-6.500a4 4 0 0 1 8 0c0 1.500-1 3.500-4 6.500z"/></svg></button><button id="find" aria-label="Search city"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="7.500"/><path d="M16 16l5.500 5.500"/></svg></button></nav>
+<nav><div id="pages"></div><button id="here" aria-label="Favorites"><svg viewBox="0 0 24 24"><path d="M2 5h20M2 12h8M2 19h8"/><path d="M17 21C13.500 18.800 11.800 16.800 11.800 14.600C11.800 13 13 12 14.400 12C15.500 12 16.500 12.600 17 13.500C17.500 12.600 18.500 12 19.600 12C21 12 22.200 13 22.200 14.600C22.200 16.800 20.500 18.800 17 21z" style="fill:#fff;stroke:#fff"/></svg></button><button id="find" aria-label="Search city"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="7.500"/><path d="M16 16l5.500 5.500"/></svg></button></nav>
 <script>
 const $=id=>document.getElementById(id);
 const HOME={lat:40.856,lon:-73.2007,name:'Smithtown'};
@@ -1587,7 +1589,7 @@ const heart=on=>`<svg viewBox="0 0 16 16" width="17" height="17"><path d="${HP}"
 const row=(p,i,del)=>`<div class="pl"><button class="go" data-i="${i}"><span>${esc(p.name)}<small>${esc(p.area||'')}</small></span>${del?`<em class="deg">${degOf(p)}</em>`:''}</button>${del?`<button class="x hrt" data-f="${i}" aria-label="Favorite">${heart(isFav(p))}</button><span class="grip" aria-label="Drag to move">≡</span>${favView?'':`<button class="x" data-x="${i}" aria-label="Remove">×</button>`}`:''}</div>`;
 function dots(){
   const list=listed().slice(0,6),at_=(p)=>!follow&&p.name===place.name;
-  $('pages').innerHTML=`<span class="pill"><button class="fav" data-p="-2" aria-label="Favorites">${heart(true)}</button><button data-p="-1" class="${follow?'on':''}" aria-label="My location"><svg viewBox="0 0 12 16" style="opacity:${follow?1:.4}"><path d="M6 0a6 6 0 0 1 6 6c0 4-6 10-6 10S0 10 0 6a6 6 0 0 1 6-6zm0 4a2 2 0 1 0 0 4a2 2 0 0 0 0-4z"/></svg></button>`+list.map((p,i)=>`<button data-p="${i}" class="${at_(p)?'on':''}" aria-label="${esc(p.name)}"><i></i></button>`).join('')+'<b></b></span>';
+  $('pages').innerHTML=`<span class="pill"><button data-p="-1" class="${follow?'on':''}" aria-label="My location"><svg viewBox="0 0 12 16" style="opacity:${follow?1:.4}"><path d="M6 0a6 6 0 0 1 6 6c0 4-6 10-6 10S0 10 0 6a6 6 0 0 1 6-6zm0 4a2 2 0 1 0 0 4a2 2 0 0 0 0-4z"/></svg></button>`+list.map((p,i)=>`<button data-p="${i}" class="${at_(p)?'on':''}" aria-label="${esc(p.name)}"><i></i></button>`).join('')+'<b></b></span>';
   const on=$('pages').querySelector('button.on'),bead=$('pages').querySelector('b');
   if(!on){bead.hidden=true;return}
   const now=on.offsetLeft+on.offsetWidth/2-13,was=beadAt;beadAt=now;bead.style.left=now+'px';
@@ -1675,7 +1677,7 @@ const end=e=>{if(!g)return;const c=g;g=null;if(!c.drag)return;
     setTimeout(()=>{closeSheet();S.style.transform=S.style.transition=''},240)}
   else{S.style.transition='transform .42s cubic-bezier(.3,1.4,.5,1)';S.style.transform=''}};
 S.addEventListener('touchend',end);S.addEventListener('touchcancel',end)}
-$('here').onclick=()=>openSheet(false);
+$('here').onclick=()=>openSheet(false,true);
 $('find').onclick=()=>openSheet(true);
 $('done').onclick=closeSheet;
 $('found').onclick=e=>{
@@ -1740,7 +1742,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=110;
+const APPVER=111;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
