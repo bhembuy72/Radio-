@@ -79,6 +79,11 @@ nav button{background:none;border:0;width:44px;height:44px;color:#fff}nav svg{wi
 #bubble{position:absolute;left:50%;top:calc(50% - 16px);transform:translate(-50%,-100%);width:74px;height:74px;border-radius:50%;border:3px solid #fff;background:#2f73b8;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}#bubble:empty{display:none}#bubble b{font-size:26px}#bubble small{font-size:11px;font-weight:600;opacity:.85}
 #key b{display:block;margin-bottom:8px}#key .w{float:left;width:6px;height:86px;border-radius:3px;margin-right:9px;background:linear-gradient(#e8fbff,#6fb7ee)}#key span{display:block;height:21.500px;line-height:12px;opacity:.8}
 .fl{margin-top:auto}.fl .big2{margin:0;line-height:1.05}.fl .real{font-size:17px;font-weight:600;opacity:.7}.flbar{position:relative;height:22px;margin:12px 0 10px}.flbar::before,.flbar i{content:'';position:absolute;left:0;right:0;top:8px;height:6px;border-radius:3px;background:rgba(0,0,20,.22)}.flbar i{background:var(--c)}.flbar u{position:absolute;top:2px;width:4px;height:18px;border-radius:2px;background:#fff}.flbar b{position:absolute;top:0;transform:translateX(-50%);min-width:46px;padding:0 8px;height:22px;line-height:22px;border-radius:11px;background:var(--c);color:#fff;font-size:12px;text-align:center;white-space:nowrap}.fl p{margin:0;font-size:14px;font-weight:500;line-height:1.3}
+#fs #map{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#fs #map img{-webkit-user-drag:none;pointer-events:none}#bubble[hidden]{display:none}
+#mark{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;background:#ffd23f;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.5);pointer-events:none}
+#spotcard{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 92px);padding:14px 16px;border-radius:22px;background:rgba(20,28,45,.9);color:#fff}#spotcard b{font-size:17px;display:block;padding-right:34px}#spotcard .now{display:flex;align-items:center;gap:14px;margin:4px 0}#spotcard .now span{font-size:40px;font-weight:600}#spotcard .now div{font-size:15px;font-weight:600}#spotcard small{display:block;font-size:13px;font-weight:400;opacity:.8}#spotcard p{margin:0;font-size:14px;font-weight:600}#spotshut{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;padding:0}
+#fs.airy #windcv,#radar.airy #windcv,#fs.tempy #windcv,#radar.tempy #windcv{opacity:.62}#fs.airy #base,#radar.airy #base,#fs.tempy #base,#radar.tempy #base{filter:grayscale(1) contrast(1.2)}#radar.airy #map,#radar.tempy #map{height:360px}#fs.airy .pin,#fs.tempy .pin,#radar.airy .pin,#radar.tempy .pin{width:10px;height:10px;margin:-5px;background:#fff}#key .q{float:left;width:6px;height:86px;border-radius:3px;margin-right:9px;background:linear-gradient(#7d192d,#a028cd 20%,#eb2d4b 38%,#ff9614 58%,#ffde28 78%,#00c864)}#spotcard .aq{display:flex;align-items:center;gap:7px;margin-top:4px}#spotcard .aq i{width:10px;height:10px;border-radius:50%}
+.ring{position:absolute;width:78px;height:78px;border-radius:50%;background:#3a3d42;border:0;transform:translate(-50%,-100%);color:#fff;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.35);pointer-events:none}#bubble.ring{width:78px;height:78px;border:0;background:#3a3d42;display:block}.ring i{position:absolute;inset:3px;border-radius:50%;-webkit-mask:radial-gradient(closest-side,transparent 82%,#000 83%);mask:radial-gradient(closest-side,transparent 82%,#000 83%)}.ring em{position:absolute;width:7px;height:7px;margin:-5.5px;border:2px solid #fff;border-radius:50%}#bubble.ring b,.ring b{position:absolute;left:0;right:0;top:21px;font-size:25px;line-height:28px;font-weight:600}#bubble.ring small,.ring small{position:absolute;left:0;right:0;bottom:11px;font-size:12px;font-weight:700}.ring u{text-decoration:none;margin:0 2px}#key .h{float:left;width:6px;height:129px;border-radius:3px;margin-right:9px;background:linear-gradient(#6e1400,#e8482f 20%,#ffc040 38%,#7dcebe 50%,#69bcf0 62%,#3d5bd9 80%,#2a0a4f)}
 .credit{font-size:11px;opacity:.7;margin:8px 4px 0}
 .frost,#sheet{position:fixed;inset:0;z-index:20;overflow-y:auto;background:rgba(20,35,70,.30);-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);padding:calc(env(safe-area-inset-top) + 16px) 14px calc(env(safe-area-inset-bottom) + 24px);animation:sheetin .28s ease-out}
 @keyframes sheetin{from{opacity:0;transform:translateY(24px)}}
@@ -185,7 +190,7 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 78</footer>
+<footer id="foot">Version 79</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -631,13 +636,13 @@ function moonArt(){
   return `<svg viewBox="0 0 100 100" width="104" height="104"><circle cx="50" cy="50" r="46" fill="rgba(255,255,255,.2)"/><path d="${lit}" fill="#e6e9ef"/><g fill="rgba(90,100,125,.3)"><circle cx="38" cy="34" r="11"/><circle cx="58" cy="46" r="8"/><circle cx="44" cy="64" r="6"/><circle cx="67" cy="66" r="4"/><circle cx="62" cy="24" r="4"/></g></svg>`;
 }
 const ic=p=>`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg>`;
-function lower(d,air,s){
+function lower(d,air,s,alerts){
   const c=d.current,h=d.hourly,y=d.daily,f=Math.round,now=c.time,T=1;
   // activity pages
   const hours=[s,s+1,s+2];
   const icy=h.temperature_2m.slice(s,s+36).some(t=>t<=34);
   $('act').innerHTML=`<div class="pages">${ACTS.map(([name,art,words,lines],a)=>{if(a===0&&!icy)return '';const rs=hours.map(n=>rate(a,h,n));return `<div class="page"><div class="title">${name}</div><div class="act"><svg class="ic" viewBox="0 0 52 46">${art}</svg><div class="faces">${hours.map((n,i)=>`<div>${hr(h.time[n])}${face(rs[i])}${words[rs[i]]}</div>`).join('')}</div></div><div class="rt">${words[rs[0]]}<small>${lines[rs[0]]} right now${a===0?' (estimate)':''}</small></div></div>`}).join('')}</div><div class="dots">${ACTS.slice(icy?0:1).map((x,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`;
-  const pg=$('act').querySelector('.pages');pg.onscroll=()=>{const i=Math.round(pg.scrollLeft/pg.clientWidth);$('act').querySelectorAll('.dots i').forEach((e,j)=>e.className=i===j?'on':'')};
+  const pg=$('act').querySelector('.pages');if($('act').querySelector('.dots'))glassDots(pg,$('act').querySelector('.dots'));
   // air quality bar
   // pollen: the card exists only while there is some to report
   {const a=air&&air.current||{},sum=(...k)=>k.reduce((t,n)=>t+(a[n+'_pollen']||0),0),
@@ -687,13 +692,20 @@ function lower(d,air,s){
         found=i===i0?what+' in the area now':`${what} expected around ${H%12||12} ${H<12?'AM':'PM'}${h.time[i].slice(0,10)!==now.slice(0,10)?' tomorrow':''}`}}
     window.soonText=found||'No rain, snow or storms expected in the next 24 hours';
     window.wetSoon=c.weather_code>=51||h.weather_code.slice(s,s+4).some(x=>x>=51)}
+  window.alertLayer=null;
+  for(const level of [/warning$/i,/advisory$|^air quality alert$/i]){
+  if(window.alertLayer)break;
+  for(const [layer,words] of [['rain',/thunderstorm|tornado|hurricane|tropical|flood|blizzard|snow|ice storm|winter|squall|freezing rain/i],['wind',/wind(?! chill)|gale/i],['temp',/heat|cold|wind chill|freez|frost/i],['air',/air quality|air stagnation|smoke/i]]){
+    const hit=(alerts||[]).find(a=>level.test(a.properties.event||'')&&words.test(a.properties.event||''));
+    if(hit){window.alertLayer=layer;window.soonText=hit.properties.event;break}}}
+  window.todayRange=[f(y.temperature_2m_min[T]),f(y.temperature_2m_max[T])];
   radar();
 }
 let radarLoop=0,radarRun=0;
 // tap the radar to fill the screen. The map moves to the top of the page while it is open, then goes back
 // null means the radar picks for itself; choosing a layer with the button overrides it until the map is closed
 let mapLayer=null,windAnim=0;
-const layerNow=()=>mapLayer||(window.wetSoon?'rain':'wind');
+const layerNow=()=>mapLayer||window.alertLayer||(window.wetSoon?'rain':get('wxlayer','wind'));
 const clearLayer=()=>{cancelAnimationFrame(windAnim);clearInterval(radarLoop);radarRun++;for(const id of ['key','bar','ticks','windcv','bubble'])$(id)&&$(id).remove();$('wet').innerHTML='';$('when').textContent=''};
 // hour marks along the time slider: [position in the list, words]
 function ticks(marks,max){let t=$('ticks');if(!t){$('bar').insertAdjacentHTML('beforeend','<div id="ticks"></div>');t=$('ticks')}t.innerHTML=marks.map(([i,w])=>`<span style="left:${i/max*100}%">${w}</span>`).join('')}
@@ -717,9 +729,10 @@ async function windLayer(cx,cy,Z,x0,y0,nx,ny){
       m=z=>(c[j*GX+i][z]*(1-f)+c[j*GX+i+1][z]*f)*(1-q)+(c[(j+1)*GX+i][z]*(1-f)+c[(j+1)*GX+i+1][z]*f)*q;return [m(0),m(1)]};
   const born=p=>(p.x=Math.random()*W,p.y=Math.random()*H,p.age=Math.random()*70|0,p),drops=Array.from({length:Math.min(900,W*H/420|0)},()=>born({}));
   const names=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
-  const show_=()=>{const [u,v]=at(W/2,H/2),from=(Math.atan2(-u,-v)*180/Math.PI+360)%360,
+  const show_=()=>{const [u,v]=at(W/2+pinOff.dx,H/2+pinOff.dy),from=(Math.atan2(-u,-v)*180/Math.PI+360)%360,
       // "Now" uses the same measured reading as the rest of the app
       mph=Math.round(k===0&&outfit&&outfit[3]!=null?outfit[3]:Math.hypot(u,v));
+    $('bubble').hidden=Math.abs(pinOff.dx)>W/2||Math.abs(pinOff.dy)>H/2;$('bubble').style.left=`calc(50% + ${pinOff.dx}px)`;$('bubble').style.top=`calc(50% + ${pinOff.dy-16}px)`;
     $('bubble').innerHTML=`<small>${names[Math.round(from/22.5)%16]}</small><b>${mph}</b><small>MPH</small>`;
     const d=new Date(times[k]*1000);$('when').textContent=k?d.toLocaleTimeString([],{hour:'numeric'}):'Now';
     const bar=$('scrub');bar.value=k;bar.style.setProperty('--at',k/max*100+'%')};
@@ -739,32 +752,131 @@ async function windLayer(cx,cy,Z,x0,y0,nx,ny){
   show_();windAnim=requestAnimationFrame(step);
   $('credit').textContent='Wind: Open-Meteo forecast · Map © OpenStreetMap';
 }
+// on the full screen the map can be dragged, and any spot tapped to see what's happening there
+let view=null,spot=null,pinOff={dx:0,dy:0},asking=0;
+const tileXY=(lat,lon,Z)=>{const n=2**Z,a=lat*Math.PI/180;return [(lon+180)/360*n,(1-Math.log(Math.tan(a)+1/Math.cos(a))/Math.PI)/2*n]};
+// where a place on the earth lands on the map, in pixels from its middle
+function offMiddle(p,Z){const mid=view||place,[ax,ay]=tileXY(mid.lat,mid.lon,Z),[bx,by]=tileXY(p.lat,p.lon,Z);return {dx:(bx-ax)*256,dy:(by-ay)*256}}
+const spotAt=(px,py,Z)=>{const mid=view||place,n=2**Z,[cx,cy]=tileXY(mid.lat,mid.lon,Z),x=cx+px/256,y=cy+py/256;return {lat:Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI,lon:x/n*360-180}};
+function marks(Z){
+  const pin=$('map').querySelector('.pin');pinOff=offMiddle(place,Z);pin.style.left=`calc(50% + ${pinOff.dx}px)`;pin.style.top=`calc(50% + ${pinOff.dy}px)`;
+  let m=$('mark');if(!spot){m&&m.remove();return}
+  if(!m){$('map').insertAdjacentHTML('beforeend','<div id="mark"></div>');m=$('mark')}
+  const o=offMiddle(spot,Z);m.style.left=`calc(50% + ${o.dx}px)`;m.style.top=`calc(50% + ${o.dy}px)`;
+  spotRing(o);
+}
+function spotRing(o){
+  const l=layerNow();let r=$('spotring');
+  if(!spot||!spot.got||(l!=='temp'&&l!=='air')||(l==='air'&&spot.got.aq==null)){r&&r.remove();return}
+  if(!r){$('map').insertAdjacentHTML('beforeend','<div id="spotring" class="ring"></div>');r=$('spotring')}
+  r.style.left=`calc(50% + ${o.dx}px)`;r.style.top=`calc(50% + ${o.dy-10}px)`;const g=spot.got;
+  r.innerHTML=l==='air'?ring('air',Math.round(g.aq)):ring('temp',g.temp,g.lo,g.hi);
+}
+function closeSpot(){spot=null;asking++;$('spotring')&&$('spotring').remove();$('spotcard')&&$('spotcard').remove();$('mark')&&$('mark').remove()}
+async function askSpot(p){
+  spot=p;const mine=++asking;marks(7);
+  let c=$('spotcard');if(!c){$('fs').insertAdjacentHTML('beforeend','<div id="spotcard"></div>');c=$('spotcard')}
+  const shut_='<button id="spotshut" aria-label="Close">✕</button>';
+  c.innerHTML=shut_+'<small>Looking…</small>';$('spotshut').onclick=closeSpot;
+  try{
+    const [d,name,aq]=await Promise.all([fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(3)}&longitude=${p.lon.toFixed(3)}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,is_day&hourly=weather_code&daily=temperature_2m_max,temperature_2m_min&forecast_hours=12&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto`).then(r=>r.json()),townName(p.lat,p.lon),fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${p.lat.toFixed(3)}&longitude=${p.lon.toFixed(3)}&current=us_aqi`).then(r=>r.json()).then(j=>j.current.us_aqi).catch(()=>null)]);
+    if(mine!==asking)return;
+    const u=d.current,f=Math.round,h=d.hourly,i=h.weather_code.findIndex(x=>x>=51),
+      what=x=>x>=95?'Thunderstorms':kind(x)==='snow'?'Snow':'Rain',
+      next=u.weather_code>=51?what(u.weather_code)+' falling there now':i>=0?`${what(h.weather_code[i])} expected around ${new Date(h.time[i]).toLocaleTimeString([],{hour:'numeric'})}`:'Nothing falling in the next 12 hours',
+      from=['N','NE','E','SE','S','SW','W','NW'][f(u.wind_direction_10m/45)%8];
+    p.got={aq,temp:f(u.temperature_2m),lo:d.daily?f(d.daily.temperature_2m_min[0]):undefined,hi:d.daily?f(d.daily.temperature_2m_max[0]):undefined};marks(7);
+    c.innerHTML=shut_+`<b>${esc(name==='My location'?'This spot':name)}</b><div class="now"><span>${f(u.temperature_2m)}°</span><div>${word(u.weather_code,u.is_day)}<small>Feels like ${f(u.apparent_temperature)}° · Wind ${from} ${f(u.wind_speed_10m)} mph</small></div></div><p>${next}</p>${aq==null?'':`<p class="aq"><i style="background:rgb(${aqiColor(aq)})"></i>Air quality ${f(aq)}, ${aqiWord(aq).toLowerCase()}</p>`}`;
+  }catch(e){if(mine!==asking)return;c.innerHTML=shut_+'<small>Couldn’t get that spot. Tap it again.</small>'}
+  $('spotshut').onclick=closeSpot;
+}
+{let start=null,moved=false;
+const movers=()=>[$('base'),$('wet'),$('map').querySelector('.pin'),$('mark'),$('bubble'),$('windcv'),$('spotring')].filter(Boolean);
+addEventListener('pointerdown',e=>{if(!$('fs')||!e.isPrimary||!e.target.closest('#fs #map')||e.target.closest('#bar,#key'))return;start=[e.clientX,e.clientY];moved=false});
+addEventListener('pointermove',e=>{if(!start||!e.isPrimary)return;const dx=e.clientX-start[0],dy=e.clientY-start[1];if(!moved&&Math.hypot(dx,dy)<8)return;moved=true;for(const m of movers())m.style.translate=`${dx}px ${dy}px`});
+addEventListener('pointerup',e=>{if(!start||!e.isPrimary)return;const [sx,sy]=start;start=null;if(!$('fs'))return;
+  if(moved){const d=spotAt(sx-e.clientX,sy-e.clientY,7);view={lat:Math.max(-80,Math.min(80,d.lat)),lon:d.lon};for(const m of movers())m.style.translate='';radar()}
+  else{const r=$('map').getBoundingClientRect();askSpot(spotAt(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2,7))}});
+addEventListener('pointercancel',()=>{if(start&&$('map'))for(const m of movers())m.style.translate='';start=null})}
+// US air quality: the usual green-to-maroon scale
+const AQI=[[0,[0,200,100]],[51,[255,222,40]],[101,[255,150,20]],[151,[235,45,75]],[201,[160,40,205]],[301,[125,25,45]],[500,[125,25,45]]];
+const TEMPS=[[-40,[42,10,80]],[0,[61,91,217]],[20,[62,130,232]],[32,[105,188,240]],[47,[125,206,190]],[62,[232,210,75]],[75,[255,157,48]],[90,[232,72,47]],[130,[110,20,0]]];
+const scaleColor=(S,v)=>{let i=1;while(i<S.length-1&&v>S[i][0])i++;const [a,c]=S[i-1],[b,d]=S[i],f=Math.max(0,Math.min(1,(v-a)/(b-a)));return c.map((q,k)=>Math.round(q+(d[k]-q)*f))};
+const aqiColor=v=>scaleColor(AQI,v),tempColor=v=>scaleColor(TEMPS,v);
+// the round marker with a ring showing where the number sits on the scale
+function ring(kind_,v,lo,hi){
+  const air=kind_==='air',col=air?aqiColor:tempColor,[a,b]=air?[0,300]:[-10,110],p=x=>Math.max(0,Math.min(1,(x-a)/(b-a))),
+    stops=[0,.25,.5,.75,1].map(q=>`rgb(${col(a+(b-a)*q)}) ${q*270}deg`).join(),ang=(225+p(v)*270)*Math.PI/180;
+  return `<i style="background:conic-gradient(from 225deg,${stops},transparent 271deg)"></i><em style="left:${50+43*Math.sin(ang)}%;top:${50-43*Math.cos(ang)}%;background:rgb(${col(v)})"></em><b>${v}${air?'':'°'}</b>`+
+    (lo===undefined?`<small>${air?'AQI':''}</small>`:`<small><u style="color:rgb(${col(lo).map(q=>q*.5+127|0)})">${lo}</u> <u style="color:rgb(${col(hi).map(q=>q*.5+127|0)})">${hi}</u></small>`);
+}
+const aqiWord=v=>v<=50?'Good':v<=100?'Moderate':v<=150?'Unhealthy for some':v<=200?'Unhealthy':v<=300?'Very unhealthy':'Hazardous';
+async function airLayer(kind_,cx,cy,Z,x0,y0,nx,ny){
+  const air=kind_==='air',colorOf=air?aqiColor:tempColor,field=air?'us_aqi':'temperature_2m';
+  const run=++radarRun,n=2**Z,GX=7,GY=9,lon=px=>px/n*360-180,lat=py=>Math.atan(Math.sinh(Math.PI*(1-2*py/n)))*180/Math.PI,pts=[];
+  for(let j=0;j<GY;j++)for(let i=0;i<GX;i++)pts.push([lat(y0+ny*j/(GY-1)),lon(x0+nx*i/(GX-1))]);
+  $('map').insertAdjacentHTML('beforeend','<canvas id="windcv"></canvas><div id="bubble"></div><div id="key">'+(air?'<b>Air quality (US)</b><i class="q"></i><span>300+</span><span>200</span><span>100</span><span>0</span>':'<b>Temperature</b><i class="h"></i><span>130</span><span>90</span><span>60</span><span>30</span><span>0</span><span>-40</span>')+'</div><div id="bar"><button id="play" aria-label="Play or pause"></button><input id="scrub" type="range" min="0" step="1" aria-label="Time"></div>');
+  let data=null;
+  try{const j=await(await fetch((air?'https://air-quality-api.open-meteo.com/v1/air-quality?hourly=us_aqi':'https://api.open-meteo.com/v1/forecast?hourly=temperature_2m&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&forecast_days=2&timezone=auto')+`&latitude=${pts.map(p=>p[0].toFixed(2))}&longitude=${pts.map(p=>p[1].toFixed(2))}&forecast_hours=13&timeformat=unixtime`)).json();
+    data=[].concat(j);if(data.length!==GX*GY||!data[0].hourly)data=null}catch(e){}
+  if(run!==radarRun)return;
+  if(!data){$('when').textContent=(air?'Air quality':'Temperature')+' is not available right now';return}
+  const times=data[0].hourly.time,max=times.length-1,cv=$('windcv'),box=$('map'),W=box.clientWidth,H=box.clientHeight,
+    // painted small and stretched, which blends it smoothly
+    w=Math.ceil(W/6),h=Math.ceil(H/6);cv.width=w;cv.height=h;
+  const g=cv.getContext('2d');
+  const at=(sx,sy,k)=>{const u=Math.max(0,Math.min(GX-1.001,(cx+(sx-W/2)/256-x0)/nx*(GX-1))),v=Math.max(0,Math.min(GY-1.001,(cy+(sy-H/2)/256-y0)/ny*(GY-1))),i=u|0,j=v|0,f=u-i,q=v-j,z=(a,b)=>data[b*GX+a].hourly[field][k]??0;
+    return (z(i,j)*(1-f)+z(i+1,j)*f)*(1-q)+(z(i,j+1)*(1-f)+z(i+1,j+1)*f)*q};
+  let k=0,on=true;
+  const paint=()=>{const im=g.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const c=colorOf(at((x+.5)*W/w,(y+.5)*H/h,k)),p=(y*w+x)*4;im.data.set(c,p);im.data[p+3]=255}g.putImageData(im,0,0);
+    // "Now" for your own spot matches the number at the top of the app
+    const here=Math.round(at(W/2+pinOff.dx,H/2+pinOff.dy,k)),v=!air&&k===0&&outfit?Math.round(parseFloat($('temp').textContent)):here,b=$('bubble'),
+      day=!air&&window.todayRange;
+    b.className='ring';b.hidden=Math.abs(pinOff.dx)>W/2||Math.abs(pinOff.dy)>H/2;b.style.left=`calc(50% + ${pinOff.dx}px)`;b.style.top=`calc(50% + ${pinOff.dy-16}px)`;
+    b.innerHTML=ring(kind_,v,day?day[0]:undefined,day?day[1]:undefined);
+    $('when').textContent=k?new Date(times[k]*1000).toLocaleTimeString([],{hour:'numeric'}):'Now';
+    const s=$('scrub');s.value=k;s.style.setProperty('--at',k/max*100+'%')};
+  const bar=$('scrub');bar.max=max;
+  const btn=()=>$('play').className=on?'on':'';
+  $('play').onclick=()=>{on=!on;btn()};btn();
+  bar.oninput=()=>{on=false;btn();k=+bar.value;paint()};
+  ticks(times.map((s,i)=>[i,i?new Date(s*1000).toLocaleTimeString([],{hour:'numeric'}).replace(' ',''):'Now']).filter(a=>a[0]%3===0),max);
+  paint();radarLoop=setInterval(()=>{if(on){k=(k+1)%(max+1);paint()}},1100);
+  $('credit').textContent=(air?'Air quality: Open-Meteo, CAMS model':'Temperature: Open-Meteo forecast')+' · Map © OpenStreetMap';
+}
 function radarFull(open){
   const map=$('map');if(!map||open===!!$('fs'))return;
   if(open){const f=document.createElement('div');f.id='fs';f.className=$('radar').className.includes('apple')?'apple':'';
-    f.innerHTML='<button id="shut" aria-label="Close full screen">✕</button><div id="tools"><button id="lay" aria-label="Choose map layer"><svg viewBox="0 0 24 24"><path d="M12 3l10 5l-10 5l-10-5z" fill="#fff"/><path d="M3 12.5l9 4.500l9-4.500M3 16.500l9 4.500l9-4.500" fill="none" stroke="#fff" stroke-width="1.800"/></svg></button><button id="spots" aria-label="Choose a place"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3.500 6h1M3.500 12h1M3.500 18h1" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/></svg></button></div><div id="menu" hidden><button data-l="rain">Rain and snow</button><button data-l="wind">Wind</button></div>';
+    f.innerHTML='<button id="shut" aria-label="Close full screen">✕</button><div id="tools"><button id="lay" aria-label="Choose map layer"><svg viewBox="0 0 24 24"><path d="M12 3l10 5l-10 5l-10-5z" fill="#fff"/><path d="M3 12.5l9 4.500l9-4.500M3 16.500l9 4.500l9-4.500" fill="none" stroke="#fff" stroke-width="1.800"/></svg></button><button id="home_" aria-label="Back to my place"><svg viewBox="0 0 24 24"><path d="M20 4L4 11l7 2l2 7z" fill="#fff"/></svg></button><button id="spots" aria-label="Choose a place"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3.500 6h1M3.500 12h1M3.500 18h1" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/></svg></button></div><div id="menu" hidden><button data-l="rain">Rain and snow</button><button data-l="wind">Wind</button><button data-l="temp">Temperature</button><button data-l="air">Air quality</button></div>';
     f.prepend(map);document.body.append(f);$('shut').onclick=()=>radarFull(false);
     $('lay').onclick=()=>{$('menu').hidden=!$('menu').hidden;for(const b of $('menu').children)b.className=b.dataset.l===layerNow()?'on':''};
-    $('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('menu').hidden=true;if(b.dataset.l===layerNow())return;mapLayer=b.dataset.l;clearLayer();radar()};
+    $('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('menu').hidden=true;set('wxlayer',b.dataset.l);if(b.dataset.l===layerNow()){mapLayer=b.dataset.l;return}mapLayer=b.dataset.l;clearLayer();radar()};
+    $('home_').onclick=()=>{view=null;closeSpot();radar()};
     $('spots').onclick=()=>openSheet()}
-  else{const f=$('fs');mapLayer=null;clearLayer();$('radar').insertBefore(map,$('radar').querySelector('.credit'));f.remove()}
+  else{const f=$('fs');mapLayer=null;view=null;closeSpot();clearLayer();$('radar').insertBefore(map,$('radar').querySelector('.credit'));f.remove()}
   document.documentElement.style.overflow=open?'hidden':'';document.documentElement.classList.toggle('fson',open);if(open)clearLayer();radar();
 }
 addEventListener('click',e=>{if(e.target.closest('#radar #map')&&!e.target.closest('#bar,#key'))radarFull(true)});
 async function radar(){
   // in the continental US: NOAA's own NEXRAD radar, one street-level step closer, looping the last 50 minutes
-  const us=place.lat>24&&place.lat<50&&place.lon>-126&&place.lon<-66;
-  const wind=layerNow()==='wind',Z=$('fs')||!us||wind?7:8,n=2**Z,x=(place.lon+180)/360*n,la=place.lat*Math.PI/180,yy=(1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n;
+  const mid=$('fs')&&view||place,us=mid.lat>24&&mid.lat<50&&mid.lon>-126&&mid.lon<-66;
+  const layer=layerNow(),wind=layer==='wind',flat=layer!=='rain',Z=$('fs')||!us||flat?7:8,n=2**Z,x=(mid.lon+180)/360*n,la=mid.lat*Math.PI/180,yy=(1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n;
   const box=$('radar');
   if(!box.firstChild)box.innerHTML='<div class="title">Radar and maps</div><div id="map"><div class="layer" id="base"></div><div class="layer" id="wet" style="opacity:.72"></div><div class="pin"></div><div id="when"></div></div><div class="credit" id="credit"></div>';
   const full=!!$('fs'),rx=full?Math.max(1,Math.ceil(innerWidth/512)):1,ry=full?Math.max(1,Math.ceil(innerHeight/512)):1,nx=2*rx+1,ny=2*ry+1;
   const tiles=url=>{let o='';for(let i=-rx;i<=rx;i++)for(let j=-ry;j<=ry;j++){const tx=Math.floor(x)+i,ty=Math.floor(yy)+j;o+=`<img alt="" src="${url(tx,ty)}" style="left:${(tx-x)*256}px;top:${(ty-yy)*256}px">`}return o};
   $('base').innerHTML=tiles((a,b)=>`https://tile.openstreetmap.org/${Z}/${a}/${b}.png`);
   clearInterval(radarLoop);cancelAnimationFrame(windAnim);$('wet').innerHTML='';$('when').textContent='';
+  marks(Z);
   $('radar').classList.toggle('windy',wind);if($('fs'))$('fs').classList.toggle('windy',wind);
-  if(wind||$('map').dataset.wind)for(const id of ['key','bar','windcv','bubble'])$(id)&&$(id).remove();
-  $('map').dataset.wind=wind?'1':'';
+  for(const el of [$('radar'),$('fs')])if(el){el.classList.toggle('airy',layer==='air');el.classList.toggle('tempy',layer==='temp')}
+  if(flat||$('map').dataset.wind)for(const id of ['key','bar','windcv','bubble','spotring'])$(id)&&$(id).remove();
+  if(spot&&$('fs'))marks(Z);
+  $('map').dataset.wind=flat?'1':'';
   if($('soon'))$('soon').textContent=window.soonText||'';
+  if(flat&&!$('soon'))$('map').insertAdjacentHTML('beforebegin','<div id="soon"></div>');
+  if(flat)$('soon').textContent=window.soonText||'';
+  if(layer==='air'||layer==='temp'){airLayer(layer,x,yy,Z,Math.floor(x)-rx,Math.floor(yy)-ry,nx,ny);return}
   if(wind){if(!$('soon'))$('map').insertAdjacentHTML('beforebegin','<div id="soon"></div>');$('soon').textContent=window.soonText||'';windLayer(x,yy,Z,Math.floor(x)-rx,Math.floor(yy)-ry,nx,ny);return}
   if(us){
     // like Apple's map: the last 50 minutes from radar, then 12 hours of NOAA's HRRR forecast, colored by what is falling
@@ -859,6 +971,23 @@ function feelsBox(c){
     why=way<0?(c.wind_speed_10m>=4?'Wind is making it feel colder.':'It feels colder than it is.'):way>0?(c.relative_humidity_2m>=55?'Humidity is making it feel warmer.':c.is_day?'Sunshine is making it feel warmer.':'It feels warmer than it is.'):'It feels about like it is.';
   return `<div class="fl"><div class="big2">${feel}°</div><div class="real">Actual: ${real}°</div><div class="flbar" style="--c:${col}">${way?`<i style="left:${way<0?at:0}%;right:${way<0?0:100-at}%"></i><u style="${way<0?'right':'left'}:0"></u>`:''}<b style="left:${at}%">${way<0?'↓'+(-d)+'°':way>0?'↑'+d+'°':'Same'}</b></div><p>${why}</p></div>`;
 }
+function glassDots(tp,td){
+  const count=td.querySelectorAll('i').length;if(count<2)return;
+  // a flat circle rides over the dots, stretching like jelly between cards
+  td.classList.add('lg');const lens=td.appendChild(document.createElement('b'));
+  const ride=()=>{const x=Math.max(0,Math.min(count-1,tp.scrollLeft/(tp.clientWidth||1))),s=Math.abs(Math.sin(Math.PI*x))*16;
+    lens.style.cssText=`left:${5+x*25-s/2}px;width:${22+s}px;height:${22-s*.25}px;top:${1+s*.125}px`;
+    td.querySelectorAll('i').forEach((e,j)=>e.className=Math.round(x)===j?'on':'')};
+  tp.onscroll=ride;ride();
+  // tap a dot, or grab the bead and dotMove it
+  let dotAt=null,dotSnap;
+  const dotMove=e=>{const r=td.getBoundingClientRect();dotAt=Math.max(0,Math.min(count-1,(e.clientX-r.left-16.5)/25));tp.scrollLeft=dotAt*tp.clientWidth;ride()},
+    dotDrop=()=>{if(dotAt===null)return;tp.scrollTo({left:Math.round(dotAt)*tp.clientWidth,behavior:'smooth'});dotAt=null;dotSnap=setTimeout(()=>tp.style.scrollSnapType='',450)};
+  td.onpointerdown=e=>{e.preventDefault();clearTimeout(dotSnap);tp.style.scrollSnapType='none';try{td.setPointerCapture(e.pointerId)}catch(x){}dotMove(e)};
+  td.onpointermove=e=>{if(dotAt!==null)dotMove(e)};
+  td.onpointerup=td.onpointercancel=dotDrop;
+  td.ontouchstart=td.ontouchmove=e=>e.stopPropagation();
+}
 function show(d,air,alerts){
   const c=d.current,h=d.hourly,y=d.daily,f=Math.round,now=c.time,T=1; // day 0 is yesterday
   const events=[...y.sunrise.map(t=>({t,n:'Sunrise'})),...y.sunset.map(t=>({t,n:'Sunset'}))].filter(e=>e.t>now).sort((a,b)=>a.t<b.t?-1:1);
@@ -914,20 +1043,7 @@ function show(d,air,alerts){
   tips.push(`<div class="title">${thermo(diff)} Today’s temperature</div><div class="row"><span>${diff===0?'Expect the same as yesterday':`${diff>0?'Warmer':'Colder'} than yesterday`}</span><span class="big">${Math.abs(diff)}°</span></div>`);
   $('tip').innerHTML=`<div class="pages">${tips.map(t=>`<div class="page">${t}</div>`).join('')}</div><div class="dots">${tips.map((t,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`;
   const tp=$('tip').querySelector('.pages'),td=$('tip').querySelector('.dots');
-  // a liquid glass bead rides over the dots, stretching like jelly between cards
-  td.classList.add('lg');const lens=td.appendChild(document.createElement('b'));
-  const ride=()=>{const x=Math.max(0,Math.min(tips.length-1,tp.scrollLeft/(tp.clientWidth||1))),s=Math.abs(Math.sin(Math.PI*x))*16;
-    lens.style.cssText=`left:${5+x*25-s/2}px;width:${22+s}px;height:${22-s*.25}px;top:${1+s*.125}px`;
-    td.querySelectorAll('i').forEach((e,j)=>e.className=Math.round(x)===j?'on':'')};
-  tp.onscroll=ride;ride();
-  // tap a dot, or grab the bead and dotMove it
-  let dotAt=null,dotSnap;
-  const dotMove=e=>{const r=td.getBoundingClientRect();dotAt=Math.max(0,Math.min(tips.length-1,(e.clientX-r.left-16.5)/25));tp.scrollLeft=dotAt*tp.clientWidth;ride()},
-    dotDrop=()=>{if(dotAt===null)return;tp.scrollTo({left:Math.round(dotAt)*tp.clientWidth,behavior:'smooth'});dotAt=null;dotSnap=setTimeout(()=>tp.style.scrollSnapType='',450)};
-  td.onpointerdown=e=>{e.preventDefault();clearTimeout(dotSnap);tp.style.scrollSnapType='none';try{td.setPointerCapture(e.pointerId)}catch(x){}dotMove(e)};
-  td.onpointermove=e=>{if(dotAt!==null)dotMove(e)};
-  td.onpointerup=td.onpointercancel=dotDrop;
-  td.ontouchstart=td.ontouchmove=e=>e.stopPropagation();
+  glassDots(tp,td);
   // one sky for the daytime (7am-7pm) and one for the night that follows
   const half=(j,isDay)=>{const start=h.time.indexOf(y.time[j]+'T00:00');if(start<0)return y.weather_code[j];
     const list=h.weather_code.slice(start+(isDay?7:19),start+(isDay?19:31)).filter(c=>c!=null);if(!list.length)return y.weather_code[j];
@@ -982,7 +1098,7 @@ function show(d,air,alerts){
   bar.onclick=e=>{const b=e.target.closest('button');if(b&&!e.detail){choose(TABS.indexOf(b.dataset.t));jelly.go(3+TABS.indexOf(tab)*48)}}; // keyboard
   bar.ontouchstart=bar.ontouchmove=bar.ontouchend=e=>e.stopPropagation(); // not a pull to refresh
   paint(tab);jelly.set(3+TABS.indexOf(tab)*48);
-  lower(d,air,s);
+  lower(d,air,s,alerts);
   $('data').hidden=false;
 }
 // In the US, the National Weather Service forecast replaces the free global model for sky, temperature and rain chance
@@ -1188,7 +1304,7 @@ function closeSheet(){dots();$('q').blur();$('sheet').hidden=true;clearTimeout(t
 function pick(p){
   follow=false;set('wxfollow',false);place={lat:p.lat,lon:p.lon,name:p.name};set('wxplace',place);
   if(!places().some(o=>o.name===p.name&&o.area===p.area))set('wxlist',[p,...places()].slice(0,8));
-  closeSheet();scrollTo(0,0);load();
+  view=null;closeSpot();closeSheet();scrollTo(0,0);load();
 }
 $('here').onclick=()=>openSheet(false);
 $('find').onclick=()=>openSheet(true);
@@ -1249,7 +1365,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=78;
+const APPVER=79;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
