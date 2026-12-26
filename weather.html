@@ -59,7 +59,7 @@ nav button{background:none;border:0;width:44px;height:44px;color:#fff}nav svg{wi
 .act{display:flex;justify-content:space-between;align-items:flex-end;margin:8px 8px 0}.act svg.ic{width:52px;height:46px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .faces{display:flex;gap:14px;text-align:center;font-size:12px}.faces svg{display:block;width:26px;height:26px;margin:6px auto 4px}
 .rt{margin:8px 8px 0;font-size:18px;font-weight:600}.rt small{display:block;font-size:14px;font-weight:500;margin-top:2px}
-.dots{display:flex;gap:9px;justify-content:center;margin-top:12px}.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35)}.dots i.on{background:#fff}.mooned .ncloud{display:none}.cotton .bigcloud{display:none}.dots.lg{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}.dots.lg::before{content:'';position:absolute;inset:-12px -24px}.dots.lg{position:relative;width:max-content;margin:10px auto 0;gap:0;padding:0 4px;height:24px;align-items:center;border-radius:12px;background:rgba(255,255,255,.12)}.dots.lg i{margin:0 9px}.dots.lg b{position:absolute;border-radius:12px;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.38),rgba(255,255,255,.04) 45%,rgba(160,215,255,.2));box-shadow:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -1.5px 1px rgba(255,255,255,.55),inset 6px 0 8px -6px rgba(255,190,230,.8),inset -6px 0 8px -6px rgba(150,220,255,.9),0 2px 8px rgba(0,0,0,.18);transition:left .12s,width .18s cubic-bezier(.3,1.8,.5,1),height .18s,top .18s}
+.dots{display:flex;gap:9px;justify-content:center;margin-top:12px}.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35)}.dots i.on{background:#fff}.mooned .ncloud{display:none}.cotton .bigcloud{display:none}.dots.lg{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}.dots.lg::before{content:'';position:absolute;inset:-12px -24px}.dots.lg{position:relative;width:max-content;margin:10px auto 0;gap:0;padding:0 4px;height:24px;align-items:center;border-radius:12px;background:rgba(255,255,255,.12)}.dots.lg i{margin:0 9px}.dots.lg b{position:absolute;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.28);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);box-shadow:none;transition:left .12s,width .18s cubic-bezier(.3,1.8,.5,1),height .18s,top .18s}
 #map{position:relative;height:260px;border-radius:16px;overflow:hidden;margin-top:10px;background:#dfe6e9}
 #map .layer{position:absolute;left:50%;top:50%}
 #when{position:absolute;left:10px;top:10px;padding:4px 10px;border-radius:12px;background:rgba(15,25,50,.7);font-size:13px;font-weight:600;color:#fff}
@@ -75,9 +75,10 @@ nav button{background:none;border:0;width:44px;height:44px;color:#fff}nav svg{wi
 #fs #when{top:calc(env(safe-area-inset-top) + 18px);right:66px}
 #menu{position:absolute;right:62px;top:calc(env(safe-area-inset-top) + 64px);border-radius:16px;background:rgba(20,28,45,.94);padding:6px}#menu[hidden]{display:none}#menu button{display:block;width:100%;text-align:left;border:0;background:none;color:#fff;font:600 15px inherit;font-family:inherit;padding:11px 16px;border-radius:11px}#menu button.on{background:rgba(255,255,255,.18)}
 .fson #sheet{z-index:40}
-#windcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#fs.windy,#fs.windy #map{background:#3d7db4}#fs.windy #base{opacity:.85;mix-blend-mode:screen;filter:grayscale(1) invert(1) contrast(1.5) brightness(.9)}#fs.windy .pin{width:10px;height:10px;margin:-5px;background:#fff}
+#windcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#fs.windy,#fs.windy #map,#radar.windy #map{background:#3d7db4}#radar.windy #map{height:360px}#fs.windy #base,#radar.windy #base{opacity:.85;mix-blend-mode:screen;filter:grayscale(1) invert(1) contrast(1.5) brightness(.9)}#fs.windy .pin,#radar.windy .pin{width:10px;height:10px;margin:-5px;background:#fff}
 #bubble{position:absolute;left:50%;top:calc(50% - 16px);transform:translate(-50%,-100%);width:74px;height:74px;border-radius:50%;border:3px solid #fff;background:#2f73b8;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}#bubble:empty{display:none}#bubble b{font-size:26px}#bubble small{font-size:11px;font-weight:600;opacity:.85}
 #key b{display:block;margin-bottom:8px}#key .w{float:left;width:6px;height:86px;border-radius:3px;margin-right:9px;background:linear-gradient(#e8fbff,#6fb7ee)}#key span{display:block;height:21.500px;line-height:12px;opacity:.8}
+.fl{margin-top:auto}.fl .big2{margin:0;line-height:1.05}.fl .real{font-size:17px;font-weight:600;opacity:.7}.flbar{position:relative;height:22px;margin:12px 0 10px}.flbar::before,.flbar i{content:'';position:absolute;left:0;right:0;top:8px;height:6px;border-radius:3px;background:rgba(0,0,20,.22)}.flbar i{background:var(--c)}.flbar u{position:absolute;top:2px;width:4px;height:18px;border-radius:2px;background:#fff}.flbar b{position:absolute;top:0;transform:translateX(-50%);min-width:46px;padding:0 8px;height:22px;line-height:22px;border-radius:11px;background:var(--c);color:#fff;font-size:12px;text-align:center;white-space:nowrap}.fl p{margin:0;font-size:14px;font-weight:500;line-height:1.3}
 .credit{font-size:11px;opacity:.7;margin:8px 4px 0}
 .frost,#sheet{position:fixed;inset:0;z-index:20;overflow-y:auto;background:rgba(20,35,70,.30);-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);padding:calc(env(safe-area-inset-top) + 16px) 14px calc(env(safe-area-inset-bottom) + 24px);animation:sheetin .28s ease-out}
 @keyframes sheetin{from{opacity:0;transform:translateY(24px)}}
@@ -102,7 +103,7 @@ nav{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 #stick.on{opacity:1}#stick span{float:right;font-size:15px;font-weight:500;line-height:26px}
 #pages{position:absolute;left:70px;right:70px;top:8px;height:44px;display:flex;gap:2px;align-items:center;justify-content:center}
 #pages button{width:20px;height:30px;padding:0;background:none;border:0}#pages i{display:block;width:8px;height:8px;margin:auto;border-radius:50%;background:rgba(255,255,255,.4)}#pages .on i{background:#fff}
-#pages svg{width:11px;height:14px;fill:#fff;stroke:none}#pages{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#pages .pill{position:relative;display:flex;gap:2px;align-items:center;height:30px;padding:0 6px;border-radius:15px;background:rgba(255,255,255,.12)}#pages b{position:absolute;top:3px;width:28px;height:24px;border-radius:12px;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.38),rgba(255,255,255,.04) 45%,rgba(160,215,255,.2));box-shadow:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -1.5px 1px rgba(255,255,255,.55),inset 6px 0 8px -6px rgba(255,190,230,.8),inset -6px 0 8px -6px rgba(150,220,255,.9),0 2px 8px rgba(0,0,0,.18);transition:width .2s cubic-bezier(.3,1.8,.5,1),height .2s cubic-bezier(.3,1.8,.5,1),top .2s cubic-bezier(.3,1.8,.5,1),margin .2s}#pages .hold b{width:38px;height:34px;top:-2px;margin-left:-5px}#pages b[hidden]{display:none}
+#pages svg{width:11px;height:14px;fill:#fff;stroke:none}#pages{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#pages .pill{position:relative;display:flex;gap:2px;align-items:center;height:30px;padding:0 6px;border-radius:15px;background:rgba(255,255,255,.12)}#pages b{position:absolute;top:2px;width:26px;height:26px;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.2);box-shadow:none;transition:width .2s cubic-bezier(.3,1.8,.5,1),height .2s cubic-bezier(.3,1.8,.5,1),top .2s cubic-bezier(.3,1.8,.5,1),margin .2s}#pages .hold b{width:34px;height:34px;top:-2px;margin-left:-4px}#pages b[hidden]{display:none}
 #long .top{display:flex;justify-content:space-between;align-items:center;padding:0 8px;font-size:17px}#long .d{padding:11px 16px}
 #close{background:none;border:0;color:#fff;font:600 16px inherit;font-family:inherit;padding:10px 4px}
 .all{display:block;margin:6px 0 0 auto;padding:8px;background:none;border:0;color:#fff;font:500 13px inherit;font-family:inherit}
@@ -184,7 +185,7 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 77</footer>
+<footer id="foot">Version 78</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -668,8 +669,8 @@ function lower(d,air,s){
   $('grid').innerHTML=
     card(ic('M12 8a4 4 0 1 0 .01 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M5 19l1.500-1.500'),'UV index',rest<3?'Low rest of day':`Up to ${uvName(rest).toLowerCase()} today`,`<div class="big2">${uvName(uv)}</div><div class="bar" style="background:linear-gradient(90deg,#8bc800,#f5c400,#ff8a00,#f0402a,#9b3fd0)"><b style="left:${Math.max(6,Math.min(94,uv/11*100))}%;background:${uv<3?'#8bc800':uv<6?'#f5c400':uv<8?'#ff8a00':'#f0402a'}">${uv}</b></div>`)+
     card(ic('M12 3s7 7.5 7 12a7 7 0 0 1-14 0c0-4.500 7-12 7-12zM9 17l6-6'),'Humidity',dh>6?'Higher than yesterday':dh<-6?'Lower than yesterday':'Similar to yesterday',`<div class="big2">${hum}%</div><div class="bar"><i style="width:${hum}%;background:#8fe3f5"></i></div>`)+
+    card(ic('M8 14V5a2.500 2.500 0 0 1 5 0v9a4.500 4.500 0 1 1-5 0M17 5h4M17 9h3M17 13h4'),'Feels like','',feelsBox(c))+
     card(ic('M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h6'),'Wind',breeze,compass_)+
-    card(ic('M9 14V5a2.500 2.500 0 0 1 5 0v9a4.500 4.500 0 1 1-5 0'),'Dew point',feelDew,`<div class="big2">${f(dp)}°</div>`)+
     card(ic('M12 3v18M8 7l4 4l4-4M8 17l4-4l4 4'),'Pressure',trend,gauge)+
     card(ic('M2 12q10-13 20 0q-10 13-20 0zM12 9a3 3 0 1 0 .01 0'),'Visibility',vis,`<div class="big2">${mi>10?'Unlimited':mi.toFixed(1)+' mi'}</div>`);
   // sun path
@@ -684,12 +685,15 @@ function lower(d,air,s){
     for(let i=i0;i<i0+24&&i<h.time.length&&!found;i++){const code=h.weather_code[i],k=kind(code);
       if(k==='rain'||k==='snow'||k==='storm'){const H=+h.time[i].slice(11,13),what=k==='storm'?'Thunderstorms':k==='snow'?'Snow':[56,57,66,67].includes(code)?'Freezing rain':'Rain';
         found=i===i0?what+' in the area now':`${what} expected around ${H%12||12} ${H<12?'AM':'PM'}${h.time[i].slice(0,10)!==now.slice(0,10)?' tomorrow':''}`}}
-    window.soonText=found||'No rain, snow or storms expected in the next 24 hours'}
+    window.soonText=found||'No rain, snow or storms expected in the next 24 hours';
+    window.wetSoon=c.weather_code>=51||h.weather_code.slice(s,s+4).some(x=>x>=51)}
   radar();
 }
 let radarLoop=0,radarRun=0;
 // tap the radar to fill the screen. The map moves to the top of the page while it is open, then goes back
-let mapLayer='rain',windAnim=0;
+// null means the radar picks for itself; choosing a layer with the button overrides it until the map is closed
+let mapLayer=null,windAnim=0;
+const layerNow=()=>mapLayer||(window.wetSoon?'rain':'wind');
 const clearLayer=()=>{cancelAnimationFrame(windAnim);clearInterval(radarLoop);radarRun++;for(const id of ['key','bar','ticks','windcv','bubble'])$(id)&&$(id).remove();$('wet').innerHTML='';$('when').textContent=''};
 // hour marks along the time slider: [position in the list, words]
 function ticks(marks,max){let t=$('ticks');if(!t){$('bar').insertAdjacentHTML('beforeend','<div id="ticks"></div>');t=$('ticks')}t.innerHTML=marks.map(([i,w])=>`<span style="left:${i/max*100}%">${w}</span>`).join('')}
@@ -720,7 +724,7 @@ async function windLayer(cx,cy,Z,x0,y0,nx,ny){
     const d=new Date(times[k]*1000);$('when').textContent=k?d.toLocaleTimeString([],{hour:'numeric'}):'Now';
     const bar=$('scrub');bar.value=k;bar.style.setProperty('--at',k/max*100+'%')};
   const step=now=>{if(!cv.isConnected||run!==radarRun)return;windAnim=requestAnimationFrame(step);
-    if(now-last<33)return;last=now;
+    if(now-last<33)return;last=now;const seen=cv.getBoundingClientRect();if(seen.bottom<0||seen.top>innerHeight)return;
     if(on&&now-stepped>1100){if(stepped){k=(k+1)%(max+1);show_()}stepped=now}
     g.globalCompositeOperation='destination-in';g.fillStyle='rgba(0,0,0,.88)';g.fillRect(0,0,W,H);
     g.globalCompositeOperation='source-over';g.lineCap='round';g.lineWidth=1.5;
@@ -740,24 +744,28 @@ function radarFull(open){
   if(open){const f=document.createElement('div');f.id='fs';f.className=$('radar').className.includes('apple')?'apple':'';
     f.innerHTML='<button id="shut" aria-label="Close full screen">✕</button><div id="tools"><button id="lay" aria-label="Choose map layer"><svg viewBox="0 0 24 24"><path d="M12 3l10 5l-10 5l-10-5z" fill="#fff"/><path d="M3 12.5l9 4.500l9-4.500M3 16.500l9 4.500l9-4.500" fill="none" stroke="#fff" stroke-width="1.800"/></svg></button><button id="spots" aria-label="Choose a place"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3.500 6h1M3.500 12h1M3.500 18h1" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/></svg></button></div><div id="menu" hidden><button data-l="rain">Rain and snow</button><button data-l="wind">Wind</button></div>';
     f.prepend(map);document.body.append(f);$('shut').onclick=()=>radarFull(false);
-    $('lay').onclick=()=>{$('menu').hidden=!$('menu').hidden;for(const b of $('menu').children)b.className=b.dataset.l===mapLayer?'on':''};
-    $('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('menu').hidden=true;if(b.dataset.l===mapLayer)return;mapLayer=b.dataset.l;clearLayer();$('fs').classList.toggle('windy',mapLayer==='wind');radar()};
+    $('lay').onclick=()=>{$('menu').hidden=!$('menu').hidden;for(const b of $('menu').children)b.className=b.dataset.l===layerNow()?'on':''};
+    $('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('menu').hidden=true;if(b.dataset.l===layerNow())return;mapLayer=b.dataset.l;clearLayer();radar()};
     $('spots').onclick=()=>openSheet()}
-  else{const f=$('fs');mapLayer='rain';clearLayer();$('radar').insertBefore(map,$('radar').querySelector('.credit'));f.remove()}
+  else{const f=$('fs');mapLayer=null;clearLayer();$('radar').insertBefore(map,$('radar').querySelector('.credit'));f.remove()}
   document.documentElement.style.overflow=open?'hidden':'';document.documentElement.classList.toggle('fson',open);if(open)clearLayer();radar();
 }
 addEventListener('click',e=>{if(e.target.closest('#radar #map')&&!e.target.closest('#bar,#key'))radarFull(true)});
 async function radar(){
   // in the continental US: NOAA's own NEXRAD radar, one street-level step closer, looping the last 50 minutes
   const us=place.lat>24&&place.lat<50&&place.lon>-126&&place.lon<-66;
-  const Z=$('fs')||!us?7:8,n=2**Z,x=(place.lon+180)/360*n,la=place.lat*Math.PI/180,yy=(1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n;
+  const wind=layerNow()==='wind',Z=$('fs')||!us||wind?7:8,n=2**Z,x=(place.lon+180)/360*n,la=place.lat*Math.PI/180,yy=(1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n;
   const box=$('radar');
   if(!box.firstChild)box.innerHTML='<div class="title">Radar and maps</div><div id="map"><div class="layer" id="base"></div><div class="layer" id="wet" style="opacity:.72"></div><div class="pin"></div><div id="when"></div></div><div class="credit" id="credit"></div>';
   const full=!!$('fs'),rx=full?Math.max(1,Math.ceil(innerWidth/512)):1,ry=full?Math.max(1,Math.ceil(innerHeight/512)):1,nx=2*rx+1,ny=2*ry+1;
   const tiles=url=>{let o='';for(let i=-rx;i<=rx;i++)for(let j=-ry;j<=ry;j++){const tx=Math.floor(x)+i,ty=Math.floor(yy)+j;o+=`<img alt="" src="${url(tx,ty)}" style="left:${(tx-x)*256}px;top:${(ty-yy)*256}px">`}return o};
   $('base').innerHTML=tiles((a,b)=>`https://tile.openstreetmap.org/${Z}/${a}/${b}.png`);
   clearInterval(radarLoop);cancelAnimationFrame(windAnim);$('wet').innerHTML='';$('when').textContent='';
-  if(full&&mapLayer==='wind'){for(const id of ['key','bar','windcv','bubble'])$(id)&&$(id).remove();windLayer(x,yy,Z,Math.floor(x)-rx,Math.floor(yy)-ry,nx,ny);return}
+  $('radar').classList.toggle('windy',wind);if($('fs'))$('fs').classList.toggle('windy',wind);
+  if(wind||$('map').dataset.wind)for(const id of ['key','bar','windcv','bubble'])$(id)&&$(id).remove();
+  $('map').dataset.wind=wind?'1':'';
+  if($('soon'))$('soon').textContent=window.soonText||'';
+  if(wind){if(!$('soon'))$('map').insertAdjacentHTML('beforebegin','<div id="soon"></div>');$('soon').textContent=window.soonText||'';windLayer(x,yy,Z,Math.floor(x)-rx,Math.floor(yy)-ry,nx,ny);return}
   if(us){
     // like Apple's map: the last 50 minutes from radar, then 12 hours of NOAA's HRRR forecast, colored by what is falling
     const stamp=Math.floor(Date.now()/3e5),x0=Math.floor(x)-rx,y0=Math.floor(yy)-ry,run=++radarRun,IEM='https://mesonet.agron.iastate.edu';
@@ -844,6 +852,13 @@ async function radar(){
   $('credit').textContent=when+' · Map © OpenStreetMap contributors · Radar: RainViewer';
 }
 
+// what it feels like against the real temperature: a pill that slides further from the mark the bigger the gap
+function feelsBox(c){
+  const real=Math.round(c.temperature_2m),feel=Math.round(c.apparent_temperature),d=feel-real,
+    way=d<=-2?-1:d>=2?1:0,col=way<0?'#64b5f6':way>0?'#ff9d4a':'#9fb4d8',gap=Math.min(70,22+Math.abs(d)*4),at=way<0?100-gap:way>0?gap:50,
+    why=way<0?(c.wind_speed_10m>=4?'Wind is making it feel colder.':'It feels colder than it is.'):way>0?(c.relative_humidity_2m>=55?'Humidity is making it feel warmer.':c.is_day?'Sunshine is making it feel warmer.':'It feels warmer than it is.'):'It feels about like it is.';
+  return `<div class="fl"><div class="big2">${feel}°</div><div class="real">Actual: ${real}°</div><div class="flbar" style="--c:${col}">${way?`<i style="left:${way<0?at:0}%;right:${way<0?0:100-at}%"></i><u style="${way<0?'right':'left'}:0"></u>`:''}<b style="left:${at}%">${way<0?'↓'+(-d)+'°':way>0?'↑'+d+'°':'Same'}</b></div><p>${why}</p></div>`;
+}
 function show(d,air,alerts){
   const c=d.current,h=d.hourly,y=d.daily,f=Math.round,now=c.time,T=1; // day 0 is yesterday
   const events=[...y.sunrise.map(t=>({t,n:'Sunrise'})),...y.sunset.map(t=>({t,n:'Sunset'}))].filter(e=>e.t>now).sort((a,b)=>a.t<b.t?-1:1);
@@ -902,7 +917,7 @@ function show(d,air,alerts){
   // a liquid glass bead rides over the dots, stretching like jelly between cards
   td.classList.add('lg');const lens=td.appendChild(document.createElement('b'));
   const ride=()=>{const x=Math.max(0,Math.min(tips.length-1,tp.scrollLeft/(tp.clientWidth||1))),s=Math.abs(Math.sin(Math.PI*x))*16;
-    lens.style.cssText=`left:${2+x*25-s/2}px;width:${28+s}px;height:${20-s*.25}px;top:${2+s*.125}px`;
+    lens.style.cssText=`left:${5+x*25-s/2}px;width:${22+s}px;height:${22-s*.25}px;top:${1+s*.125}px`;
     td.querySelectorAll('i').forEach((e,j)=>e.className=Math.round(x)===j?'on':'')};
   tp.onscroll=ride;ride();
   // tap a dot, or grab the bead and dotMove it
@@ -1133,7 +1148,7 @@ function dots(){
   $('pages').innerHTML=`<span class="pill"><button data-p="-1" class="${follow?'on':''}" aria-label="My location"><svg viewBox="0 0 12 16" style="opacity:${follow?1:.4}"><path d="M6 0a6 6 0 0 1 6 6c0 4-6 10-6 10S0 10 0 6a6 6 0 0 1 6-6zm0 4a2 2 0 1 0 0 4a2 2 0 0 0 0-4z"/></svg></button>`+list.map((p,i)=>`<button data-p="${i}" class="${at_(p)?'on':''}" aria-label="${esc(p.name)}"><i></i></button>`).join('')+'<b></b></span>';
   const on=$('pages').querySelector('button.on'),bead=$('pages').querySelector('b');
   if(!on){bead.hidden=true;return}
-  const now=on.offsetLeft+on.offsetWidth/2-14,was=beadAt;beadAt=now;bead.style.left=now+'px';
+  const now=on.offsetLeft+on.offsetWidth/2-13,was=beadAt;beadAt=now;bead.style.left=now+'px';
   if(was!==null&&was!==now&&bead.animate)bead.animate([{left:was+'px',scale:'1 1'},{left:was+(now-was)*.6+'px',scale:'1.55 .78',offset:.35},{left:now+(now-was)*.08+'px',scale:'.84 1.14',offset:.7},{left:now+'px',scale:'1 1'}],{duration:460,easing:'ease-out'});
 }
 let beadAt=null;
@@ -1142,10 +1157,10 @@ let beadAt=null;
 P.onpointerdown=e=>{if(e.target.closest('.pill')){from=e.clientX;moved=false}};
 P.onpointermove=e=>{if(from===null)return;const pill=P.querySelector('.pill'),bead=pill.querySelector('b');
   if(!moved){if(Math.abs(e.clientX-from)<7)return;moved=true;pill.classList.add('hold');try{P.setPointerCapture(e.pointerId)}catch(x){}}
-  bead.hidden=false;bead.style.left=Math.max(0,Math.min(pill.clientWidth-28,e.clientX-pill.getBoundingClientRect().left-14))+'px'};
+  bead.hidden=false;bead.style.left=Math.max(0,Math.min(pill.clientWidth-26,e.clientX-pill.getBoundingClientRect().left-13))+'px'};
 P.onpointerup=P.onpointercancel=e=>{if(from===null)return;from=null;if(!moved)return;
-  const pill=P.querySelector('.pill'),bead=pill.querySelector('b'),mid=parseFloat(bead.style.left)+14,all=[...pill.querySelectorAll('button')];
-  pill.classList.remove('hold');beadAt=mid-14;
+  const pill=P.querySelector('.pill'),bead=pill.querySelector('b'),mid=parseFloat(bead.style.left)+13,all=[...pill.querySelectorAll('button')];
+  pill.classList.remove('hold');beadAt=mid-13;
   const near=all.reduce((a,b)=>Math.abs(b.offsetLeft+10-mid)<Math.abs(a.offsetLeft+10-mid)?b:a);
   if(e.type==='pointerup'&&!near.classList.contains('on'))near.click();else dots()};
 P.ontouchstart=P.ontouchmove=e=>e.stopPropagation()}
@@ -1234,7 +1249,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=77;
+const APPVER=78;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
