@@ -127,6 +127,9 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 .or-roll{animation:or-roll 1.3s cubic-bezier(.3,.5,.35,1) both}@keyframes or-roll{from{transform:translate(130px,0) rotate(190deg)}to{transform:translate(0,0) rotate(0)}}
 .or-cap{transform-origin:0 -39px;animation:or-cap 2.9s ease-in-out 1.4s both}@keyframes or-cap{0%{opacity:0;transform:scale(.15,.05)}12%{opacity:1;transform:scale(.3,.14)}45%{transform:scale(.62,.4)}75%{transform:scale(.88,.72)}100%{opacity:1;transform:scale(1)}}
 .or-pile{transform-origin:80px 184px;animation:or-pile 3.1s ease-in-out 1.3s both}@keyframes or-pile{from{opacity:0;transform:scale(.6,.1)}25%{opacity:1}to{opacity:1;transform:scale(1)}}
+/* the orange sits on the snow on the ground and rolls in along it, no floating */
+#who.object:has(#og){bottom:10px}#who.object svg:has(#og){animation:none}#who #art .or-pile{animation:none}
+#who #art .or-roll{animation:or-land 1.6s cubic-bezier(.3,.5,.35,1) both}@keyframes or-land{0%{transform:translate(150px,7px) rotate(220deg)}70%{transform:translate(26px,7px) rotate(38deg)}100%{transform:translate(0,0) rotate(0)}}
 .or-fall{opacity:0;animation:or-fall .7s ease-in both}@keyframes or-fall{0%{opacity:0;transform:translateY(-60px)}20%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateY(4px)}}
 .drag .hero,.drag #scene svg{transition:none!important}
 #scene svg{margin-top:var(--pull,0px);transition:margin-top .25s;overflow:visible}
@@ -244,7 +247,7 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 101</footer>
+<footer id="foot">Version 102</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -1522,10 +1525,12 @@ async function degNow(p){
 function fillDegs(){shown.forEach(async p=>{const k=degKey(p),old=degs.get(k);if(old&&Date.now()-old.at<6e5)return;
   let v;try{v=await degNow(p);if(!Number.isFinite(v))return;degs.set(k,{t:v,at:Date.now()})}catch(e){return}
   for(const b of $('found').querySelectorAll('#mine .go')){const o=shown[+b.dataset.i];if(o&&degKey(o)===k)b.querySelector('.deg').textContent=v+'°'}})}
-const row=(p,i,del)=>`<div class="pl"><button class="go" data-i="${i}"><span>${esc(p.name)}<small>${esc(p.area||'')}</small></span>${del?`<em class="deg">${degOf(p)}</em>`:''}</button>${del?`<span class="grip" aria-label="Drag to move">≡</span><button class="x" data-x="${i}" aria-label="Remove">×</button>`:''}</div>`;
+const HP='M8 14.500C3 11 .5 8 .5 4.800C.5 2.500 2.300 1 4.400 1C6 1 7.300 2 8 3.300C8.700 2 10 1 11.600 1C13.700 1 15.500 2.500 15.500 4.800C15.500 8 13 11 8 14.500z',favs=()=>get('wxfav',[]),isFav=p=>favs().includes(p.name+'|'+p.area);
+const heart=on=>`<svg viewBox="0 0 16 16" width="17" height="17"><path d="${HP}" fill="${on?'#ff6b81':'none'}" stroke="${on?'#ff6b81':'#fff'}" stroke-width="1.500"/></svg>`;
+const row=(p,i,del)=>`<div class="pl"><button class="go" data-i="${i}"><span>${esc(p.name)}<small>${esc(p.area||'')}</small></span>${del?`<em class="deg">${degOf(p)}</em>`:''}</button>${del?`<button class="x hrt" data-f="${i}" aria-label="Favorite">${heart(isFav(p))}</button><span class="grip" aria-label="Drag to move">≡</span><button class="x" data-x="${i}" aria-label="Remove">×</button>`:''}</div>`;
 function dots(){
   const list=places().slice(0,6),at_=(p)=>!follow&&p.name===place.name;
-  $('pages').innerHTML=`<span class="pill"><button data-p="-1" class="${follow?'on':''}" aria-label="My location"><svg viewBox="0 0 12 16" style="opacity:${follow?1:.4}"><path d="M6 0a6 6 0 0 1 6 6c0 4-6 10-6 10S0 10 0 6a6 6 0 0 1 6-6zm0 4a2 2 0 1 0 0 4a2 2 0 0 0 0-4z"/></svg></button>`+list.map((p,i)=>`<button data-p="${i}" class="${at_(p)?'on':''}" aria-label="${esc(p.name)}"><i></i></button>`).join('')+'<b></b></span>';
+  $('pages').innerHTML=`<span class="pill"><button class="fav" data-p="-2" aria-label="Favorites">${heart(true)}</button><button data-p="-1" class="${follow?'on':''}" aria-label="My location"><svg viewBox="0 0 12 16" style="opacity:${follow?1:.4}"><path d="M6 0a6 6 0 0 1 6 6c0 4-6 10-6 10S0 10 0 6a6 6 0 0 1 6-6zm0 4a2 2 0 1 0 0 4a2 2 0 0 0 0-4z"/></svg></button>`+list.map((p,i)=>`<button data-p="${i}" class="${at_(p)?'on':''}" aria-label="${esc(p.name)}"><i></i></button>`).join('')+'<b></b></span>';
   const on=$('pages').querySelector('button.on'),bead=$('pages').querySelector('b');
   if(!on){bead.hidden=true;return}
   const now=on.offsetLeft+on.offsetWidth/2-13,was=beadAt;beadAt=now;bead.style.left=now+'px';
@@ -1539,12 +1544,17 @@ P.onpointermove=e=>{if(from===null)return;const pill=P.querySelector('.pill'),be
   if(!moved){if(Math.abs(e.clientX-from)<7)return;moved=true;pill.classList.add('hold');try{P.setPointerCapture(e.pointerId)}catch(x){}}
   bead.hidden=false;bead.style.left=Math.max(0,Math.min(pill.clientWidth-26,e.clientX-pill.getBoundingClientRect().left-13))+'px'};
 P.onpointerup=P.onpointercancel=e=>{if(from===null)return;from=null;if(!moved)return;
-  const pill=P.querySelector('.pill'),bead=pill.querySelector('b'),mid=parseFloat(bead.style.left)+13,all=[...pill.querySelectorAll('button')];
+  const pill=P.querySelector('.pill'),bead=pill.querySelector('b'),mid=parseFloat(bead.style.left)+13,all=[...pill.querySelectorAll('button:not(.fav)')];
   pill.classList.remove('hold');beadAt=mid-13;
   const near=all.reduce((a,b)=>Math.abs(b.offsetLeft+10-mid)<Math.abs(a.offsetLeft+10-mid)?b:a);
   if(e.type==='pointerup'&&!near.classList.contains('on'))near.click();else dots()};
 P.ontouchstart=P.ontouchmove=e=>e.stopPropagation()}
-$('pages').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.p;scrollTo(0,0);
+$('pages').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.p;
+  if(i===-2){const o=$('favs');if(o)return o.remove();const f=places().map((p,i)=>[p,i]).filter(a=>isFav(a[0]));
+    document.body.insertAdjacentHTML('beforeend',`<div id="favs" style="position:fixed;left:24px;right:24px;bottom:96px;z-index:30;border-radius:26px;padding:6px 0;background:rgba(40,60,95,.94);color:#fff">${f.map(([p,i])=>`<div data-i="${i}" style="display:flex;justify-content:space-between;padding:14px 22px;font-weight:600"><span>${esc(p.name)}</span><span>${degOf(p)}</span></div>`).join('')||'<div style="padding:14px 22px">Tap a heart next to a saved place</div>'}</div>`);
+    f.forEach(([p,i])=>degNow(p).then(v=>{const el=document.querySelector(`#favs [data-i="${i}"] span+span`);if(el&&Number.isFinite(v))el.textContent=v+'°'}).catch(()=>{}));
+    $('favs').onclick=e=>{const r=e.target.closest('[data-i]');if(r){$('favs').remove();pick(places()[+r.dataset.i])}};return}
+  scrollTo(0,0);
   if(i<0){follow=true;set('wxfollow',true);dots();locate()}else{const p=places()[i];follow=false;set('wxfollow',false);place={lat:p.lat,lon:p.lon,name:p.name};set('wxplace',place);dots();load()}};
 addEventListener('scroll',()=>{$('stick').innerHTML=`${esc($('place').textContent)}<span>${$('temp').textContent} ${esc($('cond').textContent)}</span>`;$('stick').classList.toggle('on',scrollY>150)},{passive:true});
 function home(){
@@ -1577,6 +1587,7 @@ F.addEventListener('touchmove',e=>{if(held)e.preventDefault()},{passive:false});
 F.addEventListener('contextmenu',e=>e.preventDefault());
 // letting go of a carried place must not open it
 F.addEventListener('click',e=>{if(held){e.stopImmediatePropagation();e.preventDefault()}},true)}
+addEventListener('pointerdown',e=>{const o=$('favs');if(o&&!e.target.closest('#favs,.fav'))o.remove()});
 function openSheet(typing){$('sheet').hidden=false;$('q').value='';home();if(typing)$('q').focus()}
 function closeSheet(){dots();$('q').blur();$('sheet').hidden=true;clearTimeout(timer);hunt++}
 function pick(p){
@@ -1590,7 +1601,12 @@ $('done').onclick=closeSheet;
 $('found').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.here){follow=true;set('wxfollow',true);closeSheet();scrollTo(0,0);locate()}
-  else if(b.dataset.x!==undefined){set('wxlist',places().filter((p,i)=>i!==+b.dataset.x));home();dots()}
+  else if(b.dataset.s!==undefined){const p=shown[+b.dataset.s],k=p.name+'|'+p.area,on=!isFav(p);
+    set('wxfav',on?[...favs(),k]:favs().filter(x=>x!==k));
+    if(on&&!places().some(o=>o.name===p.name&&o.area===p.area)){const l=[...places(),p];if(l.length>8){let n=l.length-2;while(n>0&&isFav(l[n]))n--;l.splice(n,1)}set('wxlist',l)}
+    b.innerHTML=heart(on);dots()}
+  else if(b.dataset.f!==undefined){const p=shown[+b.dataset.f],k=p.name+'|'+p.area;set('wxfav',isFav(p)?favs().filter(x=>x!==k):[...favs(),k]);home()}
+  else if(b.dataset.x!==undefined){const g=places()[+b.dataset.x];set('wxfav',favs().filter(x=>x!==g.name+'|'+g.area));set('wxlist',places().filter((p,i)=>i!==+b.dataset.x));home();dots()}
   else pick(shown[+b.dataset.i]);
 };
 $('q').oninput=()=>{
@@ -1601,7 +1617,7 @@ $('q').oninput=()=>{
       const d=await(await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&name='+encodeURIComponent(q.split(',')[0]))).json();
       if(n!==hunt)return;
       shown=(d.results||[]).map(x=>({lat:x.latitude,lon:x.longitude,name:x.name,area:[x.admin1,x.country_code].filter(Boolean).join(', ')}));
-      $('found').innerHTML=`<div class="glass">${shown.length?shown.map((p,i)=>row(p,i)).join(''):'<div class="none">No city found</div>'}</div>`;
+      $('found').innerHTML=`<div class="glass">${shown.length?shown.map((p,i)=>row(p,i).replace(/<\/div>$/,`<button class="x hrt" data-s="${i}" aria-label="Favorite">${heart(isFav(p))}</button></div>`)).join(''):'<div class="none">No city found</div>'}</div>`;
     }catch(e){if(n===hunt)$('found').innerHTML='<div class="glass"><div class="none">Search isn’t working right now</div></div>'}
   },300);
 };
@@ -1643,7 +1659,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=101;
+const APPVER=102;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
