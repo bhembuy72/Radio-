@@ -191,7 +191,7 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 90</footer>
+<footer id="foot">Version 91</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -572,12 +572,16 @@ function walkIn(){
     for(let j=1;j<=steps;j++){if((j%2?1:0)!==i)continue;
       const from=(j-1)*L,len=j<steps?L:far-from,to=j<steps-1?j*L+L/2:j===steps-1?far+endA:far+endB,r=(X-from)/len;
       if(r<=0)break;
-      if(r<=.15)return {x:at,up:0,tip:-8*ss(r/.15)};
+      if(r<=.15)return {x:at,up:0,tip:-24*ss(r/.15)};
       const w=clamp((r-.15)/.85);
-      if(w<1)return {x:at+(to-at)*ss(w),up:2.2*Math.sin(Math.PI*w),tip:-8+(j<steps?15:8)*ss(w)};at=to}
+      if(w<1)return {x:at+(to-at)*ss(w),up:9*Math.sin(Math.PI*w),tip:-24+(j<steps?40:24)*ss(w)};at=to}
     // just landed: the toe comes down as the weight moves onto it
     const j=Math.min(steps,Math.floor(X/L)+1),landed=j>1&&j<=steps&&((j-1)%2?1:0)===i;
-    return {x:at,up:0,tip:landed?7*(1-ss(clamp((X-(j-1)*L)/(.15*L)))):0}};
+    return {x:at,up:0,tip:landed?16*(1-ss(clamp((X-(j-1)*L)/(.2*L)))):0}};
+  const shoes=['N','F'].map(leg=>{const g=q('sh'+leg).querySelector('.ft'),first=g.querySelector('path'),tall=first.getBBox().y<168;
+    if(tall){const art=g.innerHTML,cut=(id,y,h)=>`<clipPath id="${id}${leg}"><rect x="0" y="${y}" width="100" height="${h}"/></clipPath>`;
+      g.innerHTML=cut('cu',0,171)+cut('cl',169,40)+`<circle cx="52.300" cy="170" r="3.800" fill="${first.getAttribute('fill')}"/><g class="up"><g clip-path="url(#cu${leg})">${art}</g></g><g class="lo"><g clip-path="url(#cl${leg})">${art}</g></g>`}
+    return {g,tall}});
   animateScene(T);
   const frame=t=>{
     // a late frame only pauses the walk for a moment; it never makes the person jump ahead
@@ -589,14 +593,19 @@ function walkIn(){
     const j=Math.min(steps,Math.floor(X/L)+1),r=clamp((X-(j-1)*L)/(j<steps?L:far-(j-1)*L)),
       high=(j<steps?77+2.4*Math.sin(Math.PI*r)**2:77+2.85*ss(r))-(windy?1.4:0),
       feet=[foot(0,X),foot(1,X)];
-    ['N','F'].forEach((leg,i)=>{const ahead=feet[i].x-X,down=high-feet[i].up-(windy?ahead*.087:0), // the windy lean is allowed for, so both feet meet the ground
+    ['N','F'].forEach((leg,i)=>{const tip=feet[i].tip,c=Math.cos(tip*rad),n=Math.sin(tip*rad),
+      // turning the foot at the ankle would push the toe or heel into the ground, so the ankle rises by that much
+      sink=Math.max(0,-9*n+8*c,4*n+8*c)-8;
+      const ahead=feet[i].x-X,down=high-feet[i].up-sink-(windy?ahead*.087:0), // the windy lean is allowed for, so both feet meet the ground
       reach=Math.min(79.99,Math.hypot(ahead,down)),
       bend=2*Math.acos(reach/80)/rad,th=Math.atan2(ahead,down)/rad+bend/2;
       rot('th'+leg,th,52,96);rot('sh'+leg,-bend,52,136);
-      // the shoe stays level with the ground, whatever the shin is doing, and rolls from heel to toe
-      const tip=feet[i].tip;const shoe_=q('sh'+leg).querySelector('.ft'),tall=shoe_.querySelector('path').getBBox().y<168;
-      shoe_.setAttribute('transform',`rotate(${(bend-th)*(tall?.25:1)} 52 ${tall?164:172})`+(tall?'':` rotate(${tip} ${tip>0?56:43} 181)`));
-      const sd=q('sd'+leg);sd.setAttribute('cx',49-ahead);sd.setAttribute('opacity',1-feet[i].up/8)});
+      // the shoe stays level with the ground, whatever the shin is doing, and flexes at the ankle from heel to toe
+      const {g,tall}=shoes[i];
+      if(tall){g.querySelector('.up').setAttribute('transform',`rotate(${(bend-th)*.25} 52 164)`);
+        g.querySelector('.lo').setAttribute('transform',`rotate(${bend-th+tip} 52 172)`)}
+      else g.setAttribute('transform',`rotate(${bend-th+tip} 52 172)`);
+      const sd=q('sd'+leg);sd.setAttribute('cx',49-ahead);sd.setAttribute('opacity',1-feet[i].up/16)});
     q('rig').setAttribute('transform',`translate(0 ${80-high}) rotate(${windy?-5:0} 52 181)`);
     // the arms swing opposite to the legs
     const ph=Math.asin(Math.max(-1,Math.min(1,(feet[0].x-feet[1].x)/L)));
@@ -1452,7 +1461,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=90;
+const APPVER=91;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
