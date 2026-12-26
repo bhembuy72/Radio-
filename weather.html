@@ -200,6 +200,16 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 #uvs .sh{padding-top:0}#uvs .sh::before{display:none}
 #uvs .sh .hd{top:0;height:auto;flex-wrap:wrap;padding:10px 16px 8px 20px;cursor:grab;touch-action:none}
 #uvs .sh .hd::before{content:'';flex:0 0 100%;height:5px;margin-bottom:6px;background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,.45)) center/44px 5px no-repeat;border-radius:3px}
+#uvs .sh{display:flex;flex-direction:column;overflow:hidden;transition:none;padding:0;will-change:transform}
+#uvs .sh .hd{position:static;flex:none;margin:0;background:none}
+#uvs .sc{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:none;padding:0 16px calc(env(safe-area-inset-bottom) + 30px)}
+#uvs .sh{box-shadow:0 80px 0 0 rgba(27,38,66,.86)}
+#uvs .sh .hd{position:relative;padding-top:30px}
+#uvs .sh .hd::before{position:absolute;left:50%;top:11px;width:76px;height:7px;margin:0 0 0 -38px;border-radius:999px;background:rgba(255,255,255,.55)}
+#uvs .sh.glide{transition:transform .42s cubic-bezier(.3,1.4,.5,1)}
+#uvs .sh.glide.away{transition:transform .26s cubic-bezier(.4,0,.8,.6)}
+#uvs .cmp b{width:auto;min-width:44px}
+#humcard{cursor:pointer}
 </style></head><body>
 <div id="fx"></div>
 <main>
@@ -224,7 +234,7 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 95</footer>
+<footer id="foot">Version 97</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -672,38 +682,44 @@ function walkIn(){
   w.classList.remove('idle');frame(performance.now());walkRaf=requestAnimationFrame(frame);
 }
 // tap the UV index card for the whole day's curve
-function openUV(){
+function openUV(kind='uv'){
   const D=window.uvData;if(!D||$('uvs'))return;
+  const HU=kind==='hum';
   const {h,days,now}=D,today=now.slice(0,10),nowH=+now.slice(11,13)+ +now.slice(14,16)/60;
-  const of=d=>{const a=h.time.indexOf(d+'T00:00');return a<0?[]:h.uv_index.slice(a,a+24)};
+  const of=d=>{const a=h.time.indexOf(d+'T00:00');return a<0?[]:(HU?h.relative_humidity_2m:h.uv_index).slice(a,a+24)};
+  const dewOf=d=>{const a=h.time.indexOf(d+'T00:00');return a<0||!h.dew_point_2m?[]:h.dew_point_2m.slice(a,a+24)};
+  const drop='<svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 2s8 8.5 8 13.5a8 8 0 0 1-16 0C4 10.500 12 2 12 2z"/></svg>';
+  const avg=a=>{const q=a.filter(x=>x!=null);return q.length?Math.round(q.reduce((t,x)=>t+x,0)/q.length):0};
   const list=days.filter(d=>of(d).some(v=>v!=null));
   const name=v=>v<3?'Low':v<6?'Moderate':v<8?'High':v<11?'Very high':'Extreme',R=v=>Math.round(v||0);
   const noon=d=>new Date(d+'T12:00'),hourName=n=>`${n%12||12} ${n%24<12?'AM':'PM'}`;
   const sun='<svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M5 19l1.5-1.5"/></svg>';
   const m=document.createElement('div');m.id='uvs';
-  m.innerHTML=`<div class="sh" role="dialog" aria-label="UV index"><div class="hd">${sun}UV Index</div><div class="days">${list.map(d=>`<button data-d="${d}" class="${d<today?'past':''}"><span>${d===today?'Today':'Sun Mon Tue Wed Thu Fri Sat'.split(' ')[noon(d).getDay()]}<b>${+d.slice(8)}</b></span></button>`).join('')}</div><div class="body"></div></div>`;
+  m.innerHTML=`<div class="sh" role="dialog" aria-label="${HU?'Humidity':'UV index'}"><div class="hd">${HU?drop+'Humidity':sun+'UV Index'}</div><div class="sc"><div class="days">${list.map(d=>`<button data-d="${d}" class="${d<today?'past':''}"><span>${d===today?'Today':'Sun Mon Tue Wed Thu Fri Sat'.split(' ')[noon(d).getDay()]}<b>${+d.slice(8)}</b></span></button>`).join('')}</div><div class="body"></div></div></div>`;
   const body=m.querySelector('.body');
   let day=list.includes(today)?today:list[0];
   const draw=()=>{
     const v=of(day).map(x=>x||0),peak=Math.max(...v),isToday=day===today;
-    const top=Math.max(11,Math.ceil(peak)),W=330,H=200,T=26,X=t=>t/24*W,Y=u=>T+H-u/top*H;
+    const top=HU?100:Math.max(11,Math.ceil(peak)),W=330,H=200,T=26,X=t=>t/24*W,Y=u=>T+H-u/top*H;
     const at=t=>{const a=Math.floor(t),b=Math.min(23,a+1);return v[Math.min(23,a)]+(v[b]-v[Math.min(23,a)])*(t-a)};
     const path=v.map((u,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(u).toFixed(1)}`).join('')+`L${W} ${Y(v[23]).toFixed(1)}`;
     const cut=isToday?X(nowH):day<today?W:0;
-    const stops=[[0,'#2f9e44'],[2,'#9bb02f'],[3,'#e8c21c'],[6,'#f08a1d'],[8,'#e4432f'],[11,'#9b59d0']].map(([u,c])=>`<stop offset="${u/top}" stop-color="${c}"/>`).join('');
+    const stops=(HU?[[0,'#2f9e44'],[40,'#1f9bb5'],[70,'#2f80d0'],[100,'#9b59d0']]:[[0,'#2f9e44'],[2,'#9bb02f'],[3,'#e8c21c'],[6,'#f08a1d'],[8,'#e4432f'],[11,'#9b59d0']]).map(([u,c])=>`<stop offset="${u/top}" stop-color="${c}"/>`).join('');
     const line=(clip,dash)=>`<path d="${path}" fill="none" stroke="url(#uvg)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"${dash?' stroke-dasharray="7 9"':''} clip-path="url(#${clip})"/>`;
-    let grid='';for(let u=0;u<=top;u++)grid+=`<path d="M0 ${Y(u)}H${W}" stroke="rgba(255,255,255,.09)"/><text x="${W+8}" y="${Y(u)+4}">${u}</text>`;
-    const bands=[['Low',0],['Moderate',3],['High',6],['Very High',8],['Extreme',11]].filter(b=>b[1]<top||b[1]===0).map(([n,u])=>`<text x="6" y="${Y(u)-6}" font-weight="700">${n}</text>`).join('')+(top>=11?`<text x="6" y="${Y(11)+13}" font-weight="700">Extreme</text>`:'');
-    const nums=Array.from({length:12},(_,i)=>`<text x="${X(i*2+1)}" y="13" text-anchor="middle" font-size="12">${R(v[i*2])}</text>`).join('');
+    let grid='';for(let u=0;u<=top;u+=HU?20:1)grid+=`<path d="M0 ${Y(u)}H${W}" stroke="rgba(255,255,255,.09)"/><text x="${W+(HU?3:8)}" y="${Y(u)+4}" font-size="${HU?8.5:10}">${u}${HU?'%':''}</text>`;
+    const bands=HU?'':[['Low',0],['Moderate',3],['High',6],['Very High',8],['Extreme',11]].filter(b=>b[1]<top||b[1]===0).map(([n,u])=>`<text x="6" y="${Y(u)-6}" font-weight="700">${n}</text>`).join('')+(top>=11?`<text x="6" y="${Y(11)+13}" font-weight="700">Extreme</text>`:'');
+    const nums=HU?[3,9,15,21].map(t=>`<text x="${X(t)}" y="13" text-anchor="middle" font-size="12">${R(v[t])}%</text>`).join(''):Array.from({length:12},(_,i)=>`<text x="${X(i*2+1)}" y="13" text-anchor="middle" font-size="12">${R(v[i*2])}</text>`).join('');
     const times=[['12AM',0],['6AM',6],['12PM',12],['6PM',18]].map(([n,t])=>`<path d="M${X(t)} ${T}V${T+H+20}" stroke="rgba(255,255,255,.16)" stroke-dasharray="3 3"/><text x="${X(t)+4}" y="${T+H+18}" font-weight="700">${n}</text>`).join('');
     const from=v.findIndex(u=>R(u)>=3);let to=from;while(to<23&&R(v[to+1])>=3)to++;
     const say=from<0?'Low levels all day.':`Moderate or higher from ${hourName(from)} to ${hourName(to+1)}. Peak of ${R(peak)}, ${name(R(peak)).toLowerCase()}.`;
-    body.innerHTML=`<div class="card2"><div class="date">${noon(day).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</div><div class="big"></div><div class="sub">UV index, World Health Organization scale</div>
+    body.innerHTML=`<div class="card2"><div class="date">${noon(day).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</div><div class="big"></div><div class="sub"></div>
       <svg class="ch" viewBox="0 0 352 ${T+H+26}" fill="rgba(255,255,255,.6)" font-size="10"><defs><linearGradient id="uvg" gradientUnits="userSpaceOnUse" x1="0" y1="${Y(0)}" x2="0" y2="${Y(top)}">${stops}</linearGradient><clipPath id="uvpast"><rect x="0" y="0" width="${cut}" height="300"/></clipPath><clipPath id="uvnext"><rect x="${cut}" y="0" width="${W+6-cut}" height="300"/></clipPath></defs>${grid}${times}${nums}<path d="${path}L${W} ${Y(0)}H0z" fill="url(#uvg)" opacity=".3"/>${line('uvpast',true)}${line('uvnext')}${bands}<g class="pin"><path d="M0 ${T}V${T+H}" stroke="rgba(255,255,255,.45)"/><circle r="5" fill="#fff" stroke="#1b2642" stroke-width="2"/></g></svg>
-      <div class="when"></div><p class="say">${say}</p></div>`;
+      <div class="when"></div>${HU?'':`<p class="say">${say}</p>`}</div>`;
+    if(HU){const dw=dewOf(day).filter(x=>x!=null).map(Math.round);body.insertAdjacentHTML('beforeend',`<div class="box"><h3>Daily summary</h3>${isToday?'Today, the':'The'} average humidity is ${avg(of(day))}%.${dw.length?` The dew point is ${Math.min(...dw)}° to ${Math.max(...dw)}°.`:''}</div>`)}
     const show=(t,label,val)=>{const pin=body.querySelector('.pin');pin.setAttribute('transform',`translate(${X(t)} 0)`);pin.querySelector('circle').setAttribute('cy',Y(at(t)));
-      body.querySelector('.big').innerHTML=`${val}<span>${name(val)}</span>`;body.querySelector('.when').textContent=label};
-    const rest=()=>{if(isToday)show(nowH,`Now, ${clock(now)}`,R(v[Math.floor(nowH)]));else{const i=v.indexOf(peak);show(i,peak?`Peak, around ${hourName(i)}`:'No UV expected',R(peak))}};
+      body.querySelector('.big').innerHTML=HU?`${val}<span>%</span>`:`${val}<span>${name(val)}</span>`;
+      const dw=dewOf(day)[Math.min(23,Math.floor(t))];body.querySelector('.sub').textContent=HU?(dw==null?'':`Dew point: ${Math.round(dw)}°`):'UV index, World Health Organization scale';body.querySelector('.when').textContent=label};
+    const rest=()=>{if(HU&&!isToday){show(12,'Around midday',R(v[12]));return}if(isToday)show(nowH,`Now, ${clock(now)}`,R(v[Math.floor(nowH)]));else{const i=v.indexOf(peak);show(i,peak?`Peak, around ${hourName(i)}`:'No UV expected',R(peak))}};
     rest();
     // slide a finger along the graph to read any hour
     const ch=body.querySelector('.ch'),scrub=e=>{const q=ch.getBoundingClientRect(),i=Math.max(0,Math.min(23,Math.round((e.clientX-q.left)/q.width*352/W*24)));show(i,hourName(i),R(v[i]))};
@@ -712,22 +728,38 @@ function openUV(){
     ch.onpointermove=e=>{if(holding)scrub(e)};ch.onpointerup=ch.onpointercancel=let_go;
     ch.addEventListener('touchmove',e=>{if(holding){e.preventDefault();e.stopPropagation()}},{passive:false});
     const t=of(today),y=of(days[days.indexOf(today)-1]||'');
-    if(isToday&&y.length){const a=R(Math.max(...t.map(x=>x||0))),b=R(Math.max(...y.map(x=>x||0))),most=Math.max(a,b,1),bar=(n,val,bg,fg)=>`<div class="cmp"><div><i style="width:${Math.max(0,val/most*100)}%;background:${bg};color:${fg}">${n}</i></div><b>${val}</b></div>`;
-      body.insertAdjacentHTML('beforeend',`<div class="box"><h3>Daily comparison</h3>The peak UV index today is ${a>b?'higher than':a<b?'lower than':'similar to'} yesterday.${bar('Today',a,'#fff','#1c1c1e')}${bar('Yesterday',b,'rgba(255,255,255,.22)','#fff')}</div>`)}
-    body.insertAdjacentHTML('beforeend','<div class="box"><h3>About the UV index</h3>The UV index measures how strong the sun’s ultraviolet rays are. The higher the number, the faster skin can burn. At 3 or above, sunscreen, shade and sunglasses are a good idea.</div>');
+    if(isToday&&y.length){const a=HU?avg(t):R(Math.max(...t.map(x=>x||0))),b=HU?avg(y):R(Math.max(...y.map(x=>x||0))),most=HU?100:Math.max(a,b,1),bar=(n,val,bg,fg)=>`<div class="cmp"><div><i style="width:${Math.max(0,val/most*100)}%;background:${bg};color:${fg}">${n}</i></div><b>${val}${HU?'%':''}</b></div>`;
+      body.insertAdjacentHTML('beforeend',`<div class="box"><h3>Daily comparison</h3>The ${HU?'average humidity':'peak UV index'} today is ${a>b?'higher than':a<b?'lower than':'similar to'} yesterday.${bar('Today',a,'#fff','#1c1c1e')}${bar('Yesterday',b,'rgba(255,255,255,.22)','#fff')}</div>`)}
+    body.insertAdjacentHTML('beforeend',HU?'<div class="box"><h3>About relative humidity</h3>Relative humidity is how much moisture the air holds compared with the most it could hold at that temperature. The dew point is how cool the air would need to get for dew to form. The higher the dew point, the muggier it feels.</div>':'<div class="box"><h3>About the UV index</h3>The UV index measures how strong the sun’s ultraviolet rays are. The higher the number, the faster skin can burn. At 3 or above, sunscreen, shade and sunglasses are a good idea.</div>');
     m.querySelectorAll('.days button').forEach(b=>b.classList.toggle('on',b.dataset.d===day));
   };
   const close=()=>{m.remove();document.documentElement.style.overflow=''};
   m.onclick=e=>{const b=e.target.closest('button');if(e.target===m)close();else if(b&&b.dataset.d){day=b.dataset.d;draw()}};
   for(const t of ['touchstart','touchmove','touchend'])m.addEventListener(t,e=>e.stopPropagation()); // not a pull to refresh
   document.documentElement.style.overflow='hidden';document.body.append(m);draw();
-  const sh=m.querySelector('.sh');let from=null,by=0;
-  sh.addEventListener('touchstart',e=>{from=e.target.closest('.hd')||sh.scrollTop<=0&&!e.target.closest('.ch,.days,button')?e.touches[0].clientY:null;by=0},{passive:true});
-  sh.addEventListener('touchmove',e=>{if(from===null)return;by=Math.max(0,e.touches[0].clientY-from);if(by){e.preventDefault();sh.style.transform=`translateY(${by}px)`}},{passive:false});
-  sh.addEventListener('touchend',()=>{if(from===null)return;from=null;if(by>110)close();else sh.style.transform=''});
+  // the card follows the finger down and back up, and only decides when the finger lifts
+  const sh=m.querySelector('.sh'),sc=m.querySelector('.sc');let g=null;
+  const slide=by=>{sh.style.transform=by?`translateY(${by}px)`:'';m.style.background=`rgba(0,0,0,${.5*Math.max(0,1-by/sh.offsetHeight)})`};
+  sh.addEventListener('touchstart',e=>{const t=e.touches[0],head=!!e.target.closest('.hd');
+    g=e.touches.length>1||!head&&e.target.closest('.ch')?null:{y:t.clientY,x:t.clientX,head,drag:false,by:0,last:t.clientY,at:e.timeStamp,v:0};
+    sh.classList.remove('glide');sh.style.animation='none'},{passive:true});
+  sh.addEventListener('touchmove',e=>{if(!g)return;const t=e.touches[0],dy=t.clientY-g.y,dx=t.clientX-g.x;
+    if(!g.drag){
+      // decided on the very first movement: pulling down from the top drags the card, anything else scrolls
+      if(!g.head&&(sc.scrollTop>0||dy<=0||Math.abs(dx)>Math.abs(dy))){g=null;return}
+      g.drag=true}
+    if(e.cancelable)e.preventDefault();
+    if(e.timeStamp>g.at)g.v=(t.clientY-g.last)/(e.timeStamp-g.at);g.last=t.clientY;g.at=e.timeStamp;
+    g.by=dy;slide(dy>0?dy:-50*(1-Math.exp(dy/140)))}, // pulled up it only stretches, like elastic
+  {passive:false});
+  const end=e=>{if(!g)return;const c=g;g=null;if(!c.drag)return;
+    sh.classList.add('glide');
+    const flick=e.timeStamp-c.at<80?c.v:0; // a finger that paused before lifting is not a flick
+    if(c.by>0&&(flick>.5||c.by>sh.offsetHeight*.35&&flick>-.1)){sh.classList.add('away');slide(sh.offsetHeight+40);setTimeout(close,260)}else slide(0)};
+  sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end);
   const on=m.querySelector('.days .on');if(on)m.querySelector('.days').scrollLeft=on.offsetLeft-on.offsetWidth-8;
 }
-document.addEventListener('click',e=>{if(e.target.closest('#uvcard'))openUV()});
+document.addEventListener('click',e=>{if(e.target.closest('#uvcard'))openUV();else if(e.target.closest('#humcard'))openUV('hum')});
 const clock=t=>{const [h,m]=t.slice(11,16).split(':').map(Number);return (h%12||12)+':'+String(m).padStart(2,'0')+' '+(h<12?'AM':'PM')};
 const hr=t=>{const h=+t.slice(11,13);return (h%12||12)+' '+(h<12?'AM':'PM')};
 const compass=d=>['N','NE','E','SE','S','SW','W','NW'][Math.round(d/45)%8];
@@ -790,7 +822,7 @@ function lower(d,air,s,alerts){
   if(q!=null){const [w,col]=q<=50?['Good','#9be15d']:q<=100?['Moderate','#ffd23f']:q<=150?['Unhealthy for some','#ff9020']:q<=200?['Unhealthy','#f0503c']:['Very unhealthy','#a05ad0'];
     $('aqi').innerHTML=`<div class="title">AQI</div><div class="rt" style="margin-top:4px">${w} (${f(q)})</div><div class="bar" style="margin:10px 8px 2px"><i style="width:${Math.min(100,Math.max(4,q/3))}%;background:${col}"></i></div>`}
   // six small cards
-  const card=(icon_,k,desc,body)=>`<div class="card"${k==='UV index'?' id="uvcard" role="button" tabindex="0"':''}><div class="k">${icon_}${k}</div><div class="d2">${desc}</div>${body}</div>`;
+  const card=(icon_,k,desc,body)=>`<div class="card"${k==='UV index'?' id="uvcard" role="button" tabindex="0"':k==='Humidity'?' id="humcard" role="button" tabindex="0"':''}><div class="k">${icon_}${k}</div><div class="d2">${desc}</div>${body}</div>`;
   const uvName=v=>v<3?'Low':v<6?'Moderate':v<8?'High':v<11?'Very high':'Extreme';
   window.uvData={h,days:y.time,now};
   const uv=f(h.uv_index[s]||0),rest=Math.max(...h.uv_index.slice(s,s+24-+now.slice(11,13)).map(v=>v||0),0);
@@ -1378,7 +1410,7 @@ async function load(){
   showPlace(p.name);
   const q=`latitude=${p.lat}&longitude=${p.lon}&timezone=auto`;
   try{
-    const r=await fetch(`https://api.open-meteo.com/v1/forecast?${q}&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&forecast_days=16&past_days=1&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,dew_point_2m,visibility&hourly=snowfall,apparent_temperature,wind_speed_10m,relative_humidity_2m,uv_index,pressure_msl,wind_direction_10m,wind_gusts_10m,precipitation,temperature_2m,precipitation_probability,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max`,{cache:'no-store'});
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?${q}&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&forecast_days=16&past_days=1&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,pressure_msl,dew_point_2m,visibility&hourly=dew_point_2m,snowfall,apparent_temperature,wind_speed_10m,relative_humidity_2m,uv_index,pressure_msl,wind_direction_10m,wind_gusts_10m,precipitation,temperature_2m,precipitation_probability,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max`,{cache:'no-store'});
     if(!r.ok)throw 0;
     const d=await r.json();
     let official=false;try{official=useNws(d,await nws(p))}catch(e){}
@@ -1552,7 +1584,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=95;
+const APPVER=97;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
