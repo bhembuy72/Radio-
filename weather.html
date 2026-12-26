@@ -184,7 +184,7 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 76</footer>
+<footer id="foot">Version 77</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -905,13 +905,13 @@ function show(d,air,alerts){
     lens.style.cssText=`left:${2+x*25-s/2}px;width:${28+s}px;height:${20-s*.25}px;top:${2+s*.125}px`;
     td.querySelectorAll('i').forEach((e,j)=>e.className=Math.round(x)===j?'on':'')};
   tp.onscroll=ride;ride();
-  // tap a dot, or grab the bead and slide it
-  let at=null,back;
-  const slide=e=>{const r=td.getBoundingClientRect();at=Math.max(0,Math.min(tips.length-1,(e.clientX-r.left-16.5)/25));tp.scrollLeft=at*tp.clientWidth;ride()},
-    drop=()=>{if(at===null)return;tp.scrollTo({left:Math.round(at)*tp.clientWidth,behavior:'smooth'});at=null;back=setTimeout(()=>tp.style.scrollSnapType='',450)};
-  td.onpointerdown=e=>{e.preventDefault();clearTimeout(back);tp.style.scrollSnapType='none';try{td.setPointerCapture(e.pointerId)}catch(x){}slide(e)};
-  td.onpointermove=e=>{if(at!==null)slide(e)};
-  td.onpointerup=td.onpointercancel=drop;
+  // tap a dot, or grab the bead and dotMove it
+  let dotAt=null,dotSnap;
+  const dotMove=e=>{const r=td.getBoundingClientRect();dotAt=Math.max(0,Math.min(tips.length-1,(e.clientX-r.left-16.5)/25));tp.scrollLeft=dotAt*tp.clientWidth;ride()},
+    dotDrop=()=>{if(dotAt===null)return;tp.scrollTo({left:Math.round(dotAt)*tp.clientWidth,behavior:'smooth'});dotAt=null;dotSnap=setTimeout(()=>tp.style.scrollSnapType='',450)};
+  td.onpointerdown=e=>{e.preventDefault();clearTimeout(dotSnap);tp.style.scrollSnapType='none';try{td.setPointerCapture(e.pointerId)}catch(x){}dotMove(e)};
+  td.onpointermove=e=>{if(dotAt!==null)dotMove(e)};
+  td.onpointerup=td.onpointercancel=dotDrop;
   td.ontouchstart=td.ontouchmove=e=>e.stopPropagation();
   // one sky for the daytime (7am-7pm) and one for the night that follows
   const half=(j,isDay)=>{const start=h.time.indexOf(y.time[j]+'T00:00');if(start<0)return y.weather_code[j];
@@ -1234,7 +1234,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=76;
+const APPVER=77;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
