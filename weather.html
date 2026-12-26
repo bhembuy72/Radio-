@@ -244,7 +244,7 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 100</footer>
+<footer id="foot">Version 101</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -1244,7 +1244,9 @@ function show(d,air,alerts){
   const events=[...y.sunrise.map(t=>({t,n:'Sunrise'})),...y.sunset.map(t=>({t,n:'Sunset'}))].filter(e=>e.t>now).sort((a,b)=>a.t<b.t?-1:1);
   const set_=y.sunset[T],mins=(a,b)=>(new Date(b)-new Date(a))/60000,near=set_&&Math.abs(mins(now,set_))<60;
   $('temp').textContent=f(c.temperature_2m)+'°';
-  $('cond').textContent=word(c.weather_code,c.is_day);
+  const test=/[?&]snow\b/.test(location.search); // test link: force the snow scene
+  if(test){c.weather_code=73;c.apparent_temperature=27;c.temperature_2m=28;c.wind_speed_10m=5}
+  $('cond').textContent=word(c.weather_code,c.is_day)+(test?' (test)':'');
   $('info').innerHTML=`↑ ${f(y.temperature_2m_max[T])}° / ↓ ${f(y.temperature_2m_min[T])}°<br>Feels like ${f(c.apparent_temperature)}°<br><span id="upd" style="opacity:.55;font-weight:400;font-size:13px">${stamp()}</span>`;
   outfit=[c.apparent_temperature,c.weather_code,c.is_day,c.wind_speed_10m];
   scene(c.weather_code,c.is_day,{rise:mins(y.sunrise[T],now),set:mins(set_,now)});
@@ -1641,7 +1643,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=100;
+const APPVER=101;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
