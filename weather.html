@@ -210,6 +210,16 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 #uvs .sh.glide.away{transition:transform .26s cubic-bezier(.4,0,.8,.6)}
 #uvs .cmp b{width:auto;min-width:44px}
 #humcard{cursor:pointer}
+#aqi{cursor:pointer}
+#uvs .aqmap{position:relative;height:270px;border-radius:28px;overflow:hidden;background:#dfe6da;margin-top:4px}
+#uvs .aqmap img{position:absolute;width:256px;height:256px}
+#uvs .aqmap canvas{position:absolute;inset:0;width:100%;height:100%}
+#uvs .aqmap .pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-23px);display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:700;text-shadow:0 1px 4px #000,0 0 2px #000;white-space:nowrap}
+#uvs .aqmap .pin b{width:46px;height:46px;border-radius:50%;background:#14202f;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:18px;text-shadow:none}
+#uvs .aqmap small{position:absolute;right:12px;bottom:6px;font-size:9px;color:#000;opacity:.7}
+#uvs .lvl{font-size:26px;font-weight:700}#uvs .box .sub{margin-bottom:8px}
+#uvs .scale{position:relative;height:7px;border-radius:7px;margin:16px 0 2px;background:linear-gradient(90deg,#00c864,#ffde28 10%,#ff9614 20%,#eb2d4b 30%,#a028cd 40%,#7d192d 60%)}
+#uvs .scale i{position:absolute;top:-3px;width:13px;height:13px;margin-left:-6px;border-radius:50%;background:#fff;border:2px solid #14202f;box-sizing:border-box}
 </style></head><body>
 <div id="fx"></div>
 <main>
@@ -234,7 +244,7 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 97</footer>
+<footer id="foot">Version 98</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -681,6 +691,65 @@ function walkIn(){
   };
   w.classList.remove('idle');frame(performance.now());walkRaf=requestAnimationFrame(frame);
 }
+function dragSheet(m,close){
+  // the card follows the finger down and back up, and only decides when the finger lifts
+  const sh=m.querySelector('.sh'),sc=m.querySelector('.sc');let g=null;
+  const slide=by=>{sh.style.transform=by?`translateY(${by}px)`:'';m.style.background=`rgba(0,0,0,${.5*Math.max(0,1-by/sh.offsetHeight)})`};
+  sh.addEventListener('touchstart',e=>{const t=e.touches[0],head=!!e.target.closest('.hd');
+    g=e.touches.length>1||!head&&e.target.closest('.ch')?null:{y:t.clientY,x:t.clientX,head,drag:false,by:0,last:t.clientY,at:e.timeStamp,v:0};
+    sh.classList.remove('glide');sh.style.animation='none'},{passive:true});
+  sh.addEventListener('touchmove',e=>{if(!g)return;const t=e.touches[0],dy=t.clientY-g.y,dx=t.clientX-g.x;
+    if(!g.drag){
+      // decided on the very first movement: pulling down from the top drags the card, anything else scrolls
+      if(!g.head&&(sc.scrollTop>0||dy<=0||Math.abs(dx)>Math.abs(dy))){g=null;return}
+      g.drag=true}
+    if(e.cancelable)e.preventDefault();
+    if(e.timeStamp>g.at)g.v=(t.clientY-g.last)/(e.timeStamp-g.at);g.last=t.clientY;g.at=e.timeStamp;
+    g.by=dy;slide(dy>0?dy:-50*(1-Math.exp(dy/140)))}, // pulled up it only stretches, like elastic
+  {passive:false});
+  const end=e=>{if(!g)return;const c=g;g=null;if(!c.drag)return;
+    sh.classList.add('glide');
+    const flick=e.timeStamp-c.at<80?c.v:0; // a finger that paused before lifting is not a flick
+    if(c.by>0&&(flick>.5||c.by>sh.offsetHeight*.35&&flick>-.1)){sh.classList.add('away');slide(sh.offsetHeight+40);setTimeout(close,260)}else slide(0)};
+  sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end);
+}
+// tap the air quality card for the map and what the number means
+async function openAQ(){
+  if($('uvs')||!place)return;
+  const p=place,lv=q=>q<=50?['Good','Air quality is satisfactory and poses little or no health risk.']:q<=100?['Moderate','Air quality is acceptable. People who are unusually sensitive to air pollution may want to limit long, hard activity outdoors.']:q<=150?['Unhealthy for sensitive groups','Children, older adults and people with heart or lung conditions should cut back on long, hard activity outdoors.']:q<=200?['Unhealthy','Some people may feel effects. Sensitive groups should avoid long, hard activity outdoors, and everyone else should cut back.']:q<=300?['Very unhealthy','Health alert: everyone should avoid long, hard activity outdoors.']:['Hazardous','Emergency conditions: everyone should stay indoors if possible.'];
+  const WHAT={pm2_5:['PM2.5','particles under 2.5 microns','Fine particles small enough to reach deep into the lungs and the bloodstream. They come mostly from burning fuel and from smoke.'],pm10:['PM10','particles under 10 microns','Dust, pollen and soot that can irritate the airways.'],ozone:['Ozone','O3','Forms when sunlight reacts with traffic and factory fumes. It can irritate the throat and lungs.'],nitrogen_dioxide:['Nitrogen dioxide','NO2','Comes mainly from traffic and power plants, and can inflame the airways.'],sulphur_dioxide:['Sulfur dioxide','SO2','Comes from burning coal and oil, and can make breathing harder.'],carbon_monoxide:['Carbon monoxide','CO','A gas from incomplete burning that reduces how much oxygen the blood carries.']};
+  const m=document.createElement('div');m.id='uvs';
+  m.innerHTML=`<div class="sh" role="dialog" aria-label="Air quality"><div class="hd">Air Quality</div><div class="sc"><div class="aqmap"></div><div class="aqbody"><div class="box">Loading air quality…</div></div></div></div>`;
+  const close=()=>{m.remove();document.documentElement.style.overflow=''};
+  m.onclick=e=>{if(e.target===m)close()};
+  for(const t of ['touchstart','touchmove','touchend'])m.addEventListener(t,e=>e.stopPropagation());
+  document.documentElement.style.overflow='hidden';document.body.append(m);dragSheet(m,close);
+  // street map around the place
+  const map=m.querySelector('.aqmap'),Z=10,n=2**Z,px=lon=>(lon+180)/360*n*256,py=lat=>{const r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n*256};
+  const W=map.clientWidth,H=map.clientHeight,left=px(p.lon)-W/2,topY=py(p.lat)-H/2;
+  let tiles='';for(let a=Math.floor(left/256);a*256<left+W;a++)for(let b=Math.floor(topY/256);b*256<topY+H;b++)tiles+=`<img alt="" src="https://tile.openstreetmap.org/${Z}/${(a%n+n)%n}/${b}.png" style="left:${a*256-left}px;top:${b*256-topY}px">`;
+  map.innerHTML=tiles+'<canvas width="200" height="150"></canvas><div class="pin"><b></b>My location</div><small>© OpenStreetMap · CAMS model</small>';
+  if(p.name&&!follow)map.querySelector('.pin').lastChild.textContent=p.name;
+  const api='https://air-quality-api.open-meteo.com/v1/air-quality?',at=(x,y)=>[Math.atan(Math.sinh(Math.PI*(1-2*(topY+y)/(n*256))))*180/Math.PI,(left+x)/(n*256)*360-180];
+  // real readings across the map, blended into each other
+  const GX=5,GY=4,pts=[];for(let j=0;j<GY;j++)for(let i=0;i<GX;i++)pts.push(at(W*i/(GX-1),H*j/(GY-1)));
+  fetch(`${api}latitude=${pts.map(q=>q[0].toFixed(2))}&longitude=${pts.map(q=>q[1].toFixed(2))}&current=us_aqi`).then(r=>r.json()).then(d=>{
+    const v=[].concat(d).map(x=>x.current.us_aqi);if(v.length!==pts.length)return;
+    const cv=map.querySelector('canvas'),g=cv.getContext('2d'),img=g.createImageData(200,150);
+    for(let y=0;y<150;y++)for(let x=0;x<200;x++){const fx=x/199*(GX-1),fy=y/149*(GY-1),i=Math.min(GX-2,Math.floor(fx)),j=Math.min(GY-2,Math.floor(fy)),a=fx-i,b=fy-j,k=j*GX+i;
+      const q=(v[k]*(1-a)+v[k+1]*a)*(1-b)+(v[k+GX]*(1-a)+v[k+GX+1]*a)*b,c=aqiColor(q),o=(y*200+x)*4;img.data.set([c[0],c[1],c[2],140],o)}
+    g.putImageData(img,0,0)}).catch(()=>{});
+  const body=m.querySelector('.aqbody');
+  try{
+    const keys=Object.keys(WHAT),d=await(await fetch(`${api}latitude=${p.lat}&longitude=${p.lon}&timezone=auto&past_days=1&forecast_days=1&hourly=us_aqi&current=us_aqi,${keys.map(k=>'us_aqi_'+k)}`)).json();
+    const c=d.current,q=Math.round(c.us_aqi),[word,health]=lv(q),col=`rgb(${aqiColor(q)})`;
+    const i=d.hourly.time.indexOf(c.time.slice(0,13)+':00'),was=i>=24?d.hourly.us_aqi[i-24]:null;
+    const vs=was==null?'':`, which is ${q-was>10?'higher than':was-q>10?'lower than':'similar to'} yesterday at about this time`;
+    const top=keys.filter(k=>c['us_aqi_'+k]!=null).sort((a,b)=>c['us_aqi_'+b]-c['us_aqi_'+a])[0];
+    map.querySelector('.pin b').textContent=q;map.querySelector('.pin b').style.borderColor=col;
+    body.innerHTML=`<div class="box"><div class="lvl" style="color:${col}">${word}</div><div class="sub">United States AQI</div>Air quality index is ${q}${vs}.<div class="scale"><i style="left:${Math.min(100,q/5)}%"></i></div></div><div class="box"><h3>Health information</h3>${health}</div>${top?`<div class="box"><h3>Primary pollutant</h3><div class="sub">${WHAT[top][0]} (${WHAT[top][1]})</div>${WHAT[top][2]}</div>`:''}`;
+  }catch(e){body.innerHTML='<div class="box">Air quality is busy right now. Try again in a few minutes.</div>'}
+}
 // tap the UV index card for the whole day's curve
 function openUV(kind='uv'){
   const D=window.uvData;if(!D||$('uvs'))return;
@@ -737,29 +806,10 @@ function openUV(kind='uv'){
   m.onclick=e=>{const b=e.target.closest('button');if(e.target===m)close();else if(b&&b.dataset.d){day=b.dataset.d;draw()}};
   for(const t of ['touchstart','touchmove','touchend'])m.addEventListener(t,e=>e.stopPropagation()); // not a pull to refresh
   document.documentElement.style.overflow='hidden';document.body.append(m);draw();
-  // the card follows the finger down and back up, and only decides when the finger lifts
-  const sh=m.querySelector('.sh'),sc=m.querySelector('.sc');let g=null;
-  const slide=by=>{sh.style.transform=by?`translateY(${by}px)`:'';m.style.background=`rgba(0,0,0,${.5*Math.max(0,1-by/sh.offsetHeight)})`};
-  sh.addEventListener('touchstart',e=>{const t=e.touches[0],head=!!e.target.closest('.hd');
-    g=e.touches.length>1||!head&&e.target.closest('.ch')?null:{y:t.clientY,x:t.clientX,head,drag:false,by:0,last:t.clientY,at:e.timeStamp,v:0};
-    sh.classList.remove('glide');sh.style.animation='none'},{passive:true});
-  sh.addEventListener('touchmove',e=>{if(!g)return;const t=e.touches[0],dy=t.clientY-g.y,dx=t.clientX-g.x;
-    if(!g.drag){
-      // decided on the very first movement: pulling down from the top drags the card, anything else scrolls
-      if(!g.head&&(sc.scrollTop>0||dy<=0||Math.abs(dx)>Math.abs(dy))){g=null;return}
-      g.drag=true}
-    if(e.cancelable)e.preventDefault();
-    if(e.timeStamp>g.at)g.v=(t.clientY-g.last)/(e.timeStamp-g.at);g.last=t.clientY;g.at=e.timeStamp;
-    g.by=dy;slide(dy>0?dy:-50*(1-Math.exp(dy/140)))}, // pulled up it only stretches, like elastic
-  {passive:false});
-  const end=e=>{if(!g)return;const c=g;g=null;if(!c.drag)return;
-    sh.classList.add('glide');
-    const flick=e.timeStamp-c.at<80?c.v:0; // a finger that paused before lifting is not a flick
-    if(c.by>0&&(flick>.5||c.by>sh.offsetHeight*.35&&flick>-.1)){sh.classList.add('away');slide(sh.offsetHeight+40);setTimeout(close,260)}else slide(0)};
-  sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end);
+  dragSheet(m,close);
   const on=m.querySelector('.days .on');if(on)m.querySelector('.days').scrollLeft=on.offsetLeft-on.offsetWidth-8;
 }
-document.addEventListener('click',e=>{if(e.target.closest('#uvcard'))openUV();else if(e.target.closest('#humcard'))openUV('hum')});
+document.addEventListener('click',e=>{if(e.target.closest('#uvcard'))openUV();else if(e.target.closest('#humcard'))openUV('hum');else if(e.target.closest('#aqi'))openAQ()});
 const clock=t=>{const [h,m]=t.slice(11,16).split(':').map(Number);return (h%12||12)+':'+String(m).padStart(2,'0')+' '+(h<12?'AM':'PM')};
 const hr=t=>{const h=+t.slice(11,13);return (h%12||12)+' '+(h<12?'AM':'PM')};
 const compass=d=>['N','NE','E','SE','S','SW','W','NW'][Math.round(d/45)%8];
@@ -1584,7 +1634,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=97;
+const APPVER=98;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
