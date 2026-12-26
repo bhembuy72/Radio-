@@ -673,7 +673,7 @@ const sunParts=()=>document.querySelectorAll('#scene .a-sun,#scene .a-shiver,#sc
 function sunBack(){sunParts().forEach(n=>{n.style.visibility='';n.getAnimations().forEach(a=>{if(a.id==='lemon')a.cancel()})})}
 function walkIn(){
   const w=$('who');if(!outfit)return;sunBack();
-  cancelAnimationFrame(walkRaf);w.style.opacity='';const pick=choice([kind(outfit[1]),outfit[2]?'day':'night',outfit[3]>=18?'windy':'calm',[21,45,66,68,85].filter(t=>outfit[0]>=t).length].join());window.TURN=pick.turn;
+  cancelAnimationFrame(walkRaf);w.style.opacity='';const pick=choice([kind(outfit[1]),outfit[2]?'day':'night',outfit[3]>=18?'windy':'calm',[21,45,66,68,85].filter(t=>outfit[0]>=t).length,follow?'here':place.lat+' '+place.lon].join());window.TURN=pick.turn;
   const art=(window.SHOWART!==undefined?window.SHOWART:pick.art)?artFor(outfit[1],outfit[2],outfit[0],outfit[3]):'';
   w.classList.toggle('object',!!art);
   // the cotton stands in for the big cloud, so only the little one stays
@@ -1841,7 +1841,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=121;
+const APPVER=122;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
