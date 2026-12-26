@@ -191,7 +191,7 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 93</footer>
+<footer id="foot">Version 94</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -529,7 +529,7 @@ function walkIn(){
   // the cotton stands in for the big cloud, so only the little one stays
   $('scene').classList.toggle('cotton',!!art&&kind(outfit[1])==='cloud');
   // the moon and cloud picture brings its own cloud
-  $('scene').classList.toggle('mooned',!!art&&art.includes('id="mg"'));
+  $('scene').classList.toggle('mooned',!!art&&(art.includes('id="mg"')||art.includes('id="gl"')) /* the tent has its own moon */);
   if(art){w.style.transform='';w.innerHTML=art;w.querySelector('svg').setCurrentTime(0);bush();animateScene(2600);return}
   w.innerHTML=person(...outfit);bush();
   const [feel,code,,wind]=outfit,k=kind(code),wet=k==='rain'||k==='storm',snowy=k==='snow';
@@ -1461,7 +1461,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=93;
+const APPVER=94;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
