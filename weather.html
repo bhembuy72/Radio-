@@ -166,6 +166,7 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 /* start the picture below the iPhone's top bar, like the town name */
 #scene svg{transform:translate(-26px,max(22px,calc(env(safe-area-inset-top) - 18px)))}
 #scene svg.storm{transform:translate(-6px,max(22px,calc(env(safe-area-inset-top) - 24px)))}
+#scene.light.go .a-drop{animation-duration:calc(var(--t,3.6s)/3);animation-iteration-count:3}
 </style></head><body>
 <div id="fx"></div>
 <main>
@@ -190,7 +191,7 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 89</footer>
+<footer id="foot">Version 90</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -355,25 +356,26 @@ function scene(code,day,sun){
   // partly cloudy nights have clouds too, drifting among the stars
   if(code===2&&!day)s+='<g class="ncloud">'+puff(261,69,.82,.93)+puff(318,110,.62,.6)+'</g>';
   if(code===3||(wet&&k!=='storm')||snow){
-    if(wet){const heavy=[65,67,75,82].includes(code);drops(290,66,88,heavy?9:5);drops(190,34,114,heavy?5:3)}
+    if(wet){const heavy=[65,67,75,82].includes(code);const lt=[51,53,55,56,61,80].includes(code);drops(290,66,88,heavy?9:lt?3:5);drops(190,34,114,heavy?5:lt?2:3)}
     s+='<g class="bigcloud">'+puff(286,48,1.15,.9)+'</g>'+puff(188,92,.6,.45)}
   
   if(windy)s+='<g transform="translate(268 112) scale(.56) translate(-221 -140)" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".75">'+['M180 120h50a9 9 0 1 0-9-9','M205 140h40','M190 160h62a9 9 0 1 1-9 9'].map((d,i)=>`<path class="a-gust" style="--d:${i*.07}" pathLength="100" d="${d}"/>`).join('')+'</g>';
   if(k==='fog'){s+=cloud(236,26,1.05,.95);s+='<g stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8">'+['M228 84h82','M248 98h84','M224 112h66'].map((d,i)=>`<path class="${i%2?'fog-r':'fog-l'}" d="${d}"/>`).join('')+'</g>'}
   if(snow)s+='<g stroke="#fff" stroke-width="1.300" opacity=".75">'+[[196,108],[236,70],[360,150],[214,190],[372,230],[182,250]].map(([x,y],i)=>`<g class="a-flake" style="--d:${i*.03}"><path d="M${x-4} ${y}h8M${x-2} ${y-3.500}l4 7M${x+2} ${y-3.500}l-4 7"/></g>`).join('')+'</g>';
+  const light=[51,53,55,56,61,80].includes(code);$('scene').classList.toggle('light',light);
   const sc=$('scene');if(sky)b=sky[4];
   document.documentElement.style.setProperty('--top',sky?sky[0]:a);sc.style.background=sky?`linear-gradient(${sky[0]},${sky[1]} 26%,${sky[2]} 48%,${sky[3]} 68%,${sky[4]})`:`linear-gradient(${a},${b})`;
   sc.innerHTML=`<svg class="${code>=95?'storm':''}" viewBox="0 0 390 390" preserveAspectRatio="xMidYMin slice" width="100%" height="100%"><g transform="translate(0 22)">${s}</g></svg>`;
   bush();
   const st=document.documentElement.style;st.setProperty('--bg',b);st.setProperty('--card','rgba(10,25,60,.17)');st.background=b;
   const fx=$('fx');fx.textContent='';
-  weatherOnBox(snow?'snow':wet?'rain':null,[65,67,75,82,86,95,96,99].includes(code));
-  const n=snow?45:wet?40:0;
+  weatherOnBox(snow?'snow':wet?'rain':null,[65,67,75,82,86,95,96,99].includes(code),light);
+  const n=snow?45:light?18:wet?40:0;
   for(let j=0;j<n;j++){
     const e=document.createElement('i'),size=2+Math.random()*3;
     e.className=snow?'snow':'rain';e.style.left=Math.random()*100+'%';
     if(snow)e.style.width=e.style.height=size+'px';
-    e.style.animationDuration=(snow?7+Math.random()*7:.7+Math.random()*.5)+'s';e.style.animationDelay=-Math.random()*10+'s';
+    e.style.animationDuration=(snow?7+Math.random()*7:light?1.4+Math.random()*.7:.7+Math.random()*.5)+'s';e.style.animationDelay=-Math.random()*10+'s';
     fx.append(e);
   }
 }
@@ -436,7 +438,7 @@ function weatherOnGround(mode){
   }
   $('ground').innerHTML=s?`<svg viewBox="0 0 390 84" preserveAspectRatio="none">${s}</svg>`:'';
 }
-function weatherOnBox(mode,heavy){
+function weatherOnBox(mode,heavy,light){
   weatherOnGround(mode);
   if(mode!==onBox){pile=[];drops=[];bits=[]}
   onBox=mode;cancelAnimationFrame(boxRaf);
@@ -463,7 +465,7 @@ function weatherOnBox(mode,heavy){
       for(let x=W-3;x>=3;x-=3)g.lineTo(x,edge(x)+2.5+1.5*Math.sin(x/11)*Math.sin(x/29));
       g.closePath();g.fillStyle='#fff';g.shadowColor='rgba(40,70,120,.35)';g.shadowBlur=4;g.shadowOffsetY=2;g.fill();g.shadowColor='transparent';
     }else{
-      for(let j=0;j<(heavy?3:2);j++)if(Math.random()<.7*k)drops.push({x:Math.random()*(W+20),y:$('alert').hidden?-20-Math.random()*20:TOP-12,v:7+Math.random()*3});
+      for(let j=0;j<(heavy?3:light?1:2);j++)if(Math.random()<(light?.4:.7)*k)drops.push({x:Math.random()*(W+20),y:$('alert').hidden?-20-Math.random()*20:TOP-12,v:(light?3.800:7)+Math.random()*(light?1.500:3)});
       g.lineCap='round';
       drops=drops.filter(f=>{f.y+=f.v*k;f.x-=f.v*.12*k;const y=edge(Math.max(0,Math.min(W,f.x)));
         if(f.y>=y){if(f.x>2&&f.x<W-2){for(let j=0;j<4;j++)bits.push({x:f.x,y,vx:(Math.random()-.5)*2.4,vy:-.8-Math.random()*1.8,a:1});bits.push({x:f.x,y,ring:1,a:1})}return false}
@@ -1450,7 +1452,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=89;
+const APPVER=90;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
