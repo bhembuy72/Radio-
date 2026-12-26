@@ -252,6 +252,14 @@ nav{transition:transform .45s cubic-bezier(.3,.7,.2,1),opacity .35s}
 nav.away{transform:translateY(110%);opacity:0;pointer-events:none}
 nav{left:0;right:0;max-width:none;margin:0;padding-left:max(env(safe-area-inset-left),12px);padding-right:max(env(safe-area-inset-right),12px)}
 }
+#uvs .seg{display:flex;background:rgba(255,255,255,.1);border-radius:22px;padding:3px;margin-top:12px}#uvs .seg button{flex:1;padding:9px 0;border-radius:19px;font-weight:600}#uvs .seg button.on{background:rgba(255,255,255,.28)}#uvs .say{opacity:.7;font-size:14px;margin:10px 4px 0}
+#days .d,#long .d{cursor:pointer}
+#uvs .sec{margin-top:10px}#uvs .sec h3{margin:0 0 8px;font-size:18px}#uvs .sec p{margin:0;line-height:1.4}#uvs .rng{display:flex;align-items:center;gap:8px;margin-top:14px;font-weight:600}#uvs .rng span{width:86px}#uvs .rng em{font-style:normal;opacity:.55;width:34px;text-align:right}#uvs .rng b{width:34px}#uvs .rng i{flex:1;position:relative;height:6px;border-radius:3px;background:rgba(255,255,255,.15)}#uvs .rng u{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#63c1ff,#7fe0c3)}#uvs .rng s{position:absolute;top:-2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #1b2642}
+#uvs.day .hd{padding-left:0;gap:10px}#uvs.day .back{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+#uvs.day .days button{flex-basis:16.66%}#uvs.day .days svg{display:block;margin:5px auto 2px}#uvs.day .days em{display:block;font-style:normal;font-size:14px}#uvs.day .days small{display:block;font-size:12px;opacity:.6}
+#uvs.day .tabs{display:flex;background:rgba(255,255,255,.1);border-radius:26px;padding:4px;margin:0 0 14px}#uvs.day .tabs button{flex:1;height:40px;border-radius:22px;display:flex;align-items:center;justify-content:center}#uvs.day .tabs button.on{background:rgba(255,255,255,.3)}#uvs.day .tabs svg{width:24px;height:24px}
+#uvs.day .top{padding:0 8px 4px}#uvs.day .big{display:flex;align-items:center;font-size:56px;margin-top:2px}#uvs.day .big span{font-size:28px;margin-right:10px}
+#uvs.day .strip{overflow-x:auto;margin:0 -14px;scrollbar-width:none;overscroll-behavior-x:contain}#uvs.day .strip::-webkit-scrollbar{display:none}#uvs.day .strip svg{display:block}
 </style></head><body>
 <div id="fx"></div>
 <main>
@@ -926,6 +934,85 @@ function openTemp(){
   document.documentElement.style.overflow='hidden';document.body.append(m);
   dragSheet(m,close);
 }
+// tap a day in the daily forecast: that day opens in the One UI look, on the same tab you're looking at
+function openDay(j){
+  const D=window.dayData;if(!D||$('uvs'))return;
+  const {h,y,now,c:cu,hr}=D,today=now.slice(0,10),nowH=+now.slice(11,13),R=Math.round,val=(k,n)=>(h[k]&&h[k][n])||0;
+  const noon=t=>new Date(t+'T12:00'),wd=(t,o)=>noon(t).toLocaleDateString('en-US',{weekday:o||'short'});
+  const on=document.querySelector('#tabs button.on');let mode=on?on.dataset.t:'cond',feels=false;
+  const art=(c,d,x,yy,sz)=>`<g transform="translate(${x} ${yy}) scale(${sz/40})">${icon(c,d).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>`;
+  const smooth=p=>p.map((q,i)=>{if(!i)return `M${q[0]} ${q[1]}`;const a=p[i-1],m=(a[0]+q[0])/2;return `C${m} ${a[1]} ${m} ${q[1]} ${q[0]} ${q[1]}`}).join('');
+  const snowy=n=>val('snowfall',n)>=.05,W=56;
+  const time=(n,i,nowI)=>`<text x="${i*W+W/2}" y="18" font-size="12" opacity="${i<nowI?.5:.85}">${i===nowI?'Now':hr(h.time[n])}</text>`;
+  const condHours=(list,nowI)=>{
+    const t=list.map((n,i)=>i===nowI?(feels?cu.apparent_temperature:cu.temperature_2m):val(feels?'apparent_temperature':'temperature_2m',n));
+    const lo=Math.min(...t),span=Math.max(6,Math.max(...t)-lo),Y=v=>138-(v-lo)/span*46,p=t.map((v,i)=>[i*W+W/2,Y(v)]);
+    let o='';list.forEach((n,i)=>{const x=i*W+W/2,pp=val('precipitation_probability',n);
+      o+=time(n,i,nowI)+art(i===nowI?cu.weather_code:val('weather_code',n),val('is_day',n),x-17,26,34)+`<text x="${x}" y="${Y(t[i])-11}" font-size="17" font-weight="600">${R(t[i])}°</text><circle cx="${x}" cy="${Y(t[i])}" r="${i===nowI?6:3}" fill="#fff"/>${drop(x-13,162,pp,'dc'+i)}<text x="${x+7}" y="166" font-size="11">${R(pp)}%</text>`});
+    return `<svg width="${W*list.length}" height="176" fill="#fff" text-anchor="middle"><path d="${smooth(p)}" fill="none" stroke="#ffd45a" stroke-width="3.5" stroke-linecap="round"/>${o}</svg>`};
+  const rainHours=(list,nowI)=>{const H=82;let o='';
+    list.forEach((n,i)=>{const x=i*W+W/2,sn=snowy(n),a=sn?val('snowfall',n):val('precipitation',n),p=val('precipitation_probability',n),fill=a>=.005?Math.max(9,Math.min(1,a/(sn?1:.3))*H):0;
+      o+=time(n,i,nowI)+`<rect x="${x-17}" y="30" width="34" height="${H}" rx="14" fill="rgba(255,255,255,.1)"/>`+(fill?`<rect x="${x-17}" y="${30+H-fill}" width="34" height="${fill}" rx="${Math.min(14,fill/2)}" fill="${sn?'#eef6ff':'url(#dayrain)'}"/>`:'')+`<text x="${x}" y="132" font-size="12" font-weight="600" opacity="${fill?1:.45}">${a>=.005?a.toFixed(2):'0'}″</text>${drop(x-13,151,p,'dr'+i)}<text x="${x+7}" y="155" font-size="11">${R(p)}%</text>`});
+    return `<svg width="${W*list.length}" height="166" fill="#fff" text-anchor="middle"><defs><linearGradient id="dayrain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe3ff"/><stop offset="1" stop-color="#3fa9f5"/></linearGradient></defs>${o}</svg>`};
+  const windHours=(list,nowI)=>{
+    const sp=list.map((n,i)=>i===nowI?cu.wind_speed_10m:val('wind_speed_10m',n)),gu=list.map((n,i)=>Math.max(sp[i],i===nowI?cu.wind_gusts_10m||0:val('wind_gusts_10m',n))),
+      top=Math.max(20,...gu),Y=v=>182-v/top*56,width=W*list.length,full=v=>{const p=v.map((s,i)=>[i*W+W/2,Y(s)]);return [[0,p[0][1]],...p,[width,p[p.length-1][1]]]},area=v=>smooth(full(v))+`L${width} 196L0 196z`;
+    let o='';list.forEach((n,i)=>{const x=i*W+W/2,dir=i===nowI?cu.wind_direction_10m||0:val('wind_direction_10m',n);
+      o+=time(n,i,nowI)+`<g transform="translate(${x} 40) rotate(${dir+180})"><circle r="11" fill="rgba(255,255,255,.16)"/><path d="M0-7L5 5L0 2L-5 5z" fill="#fff"/></g><text x="${x}" y="76" font-size="19" font-weight="600">${R(sp[i])}</text><text x="${x}" y="91" font-size="11" opacity=".65">mph</text><text x="${x}" y="110" font-size="11" opacity=".65">gust ${R(gu[i])}</text>`+(i?`<path d="M${i*W} 8V196" stroke="rgba(255,255,255,.16)" stroke-dasharray="4 5"/>`:'')});
+    return `<svg width="${width}" height="196" fill="#fff" text-anchor="middle"><defs><linearGradient id="daywind" gradientUnits="userSpaceOnUse" x1="0" y1="${Y(40)}" x2="0" y2="${Y(0)}"><stop offset="0" stop-color="#ffd23f"/><stop offset=".45" stop-color="#63e08a"/><stop offset="1" stop-color="#4fd0f0"/></linearGradient></defs><path d="${area(gu)}" fill="url(#daywind)" opacity=".28"/><path d="${area(sp)}" fill="url(#daywind)" opacity=".22"/><path d="${smooth(full(sp))}" fill="none" stroke="url(#daywind)" stroke-width="4" stroke-linecap="round"/>${nowI>=0?`<circle cx="${nowI*W+W/2}" cy="${Y(sp[nowI])}" r="6" fill="#fff" stroke="#1b2a4a" stroke-width="3"/>`:''}${o}</svg>`};
+  const hoursOf=i=>{const a=h.time.indexOf(y.time[i]+'T00:00');return a<0?[]:[...Array(24)].map((_,q)=>a+q).filter(n=>h.temperature_2m[n]!=null)};
+  const totals=i=>{const l=hoursOf(i);return {rain:l.reduce((t,n)=>t+val('precipitation',n),0),snow:l.reduce((t,n)=>t+val('snowfall',n),0),wind:Math.max(0,...l.map(n=>val('wind_speed_10m',n))),low:Math.min(...l.map(n=>val('wind_speed_10m',n))),gust:Math.max(0,...l.map(n=>val('wind_gusts_10m',n))),list:l}};
+  const sec=(t,b)=>`<div class="card2 sec"><h3>${t}</h3>${b}</div>`;
+  const rng=(n,l,u,min,max,lt,ut)=>`<div class="rng"><span>${n}</span><em>${lt}</em><i><u style="left:${(l-min)/(max-min||1)*100}%;width:${Math.max(3,(u-l)/(max-min||1)*100)}%"></u></i><b>${ut}</b></div>`;
+  const m=document.createElement('div');m.id='uvs';m.className='day';
+  const TABS_=[...document.querySelectorAll('#tabs button')].map(b=>`<button data-t="${b.dataset.t}" aria-label="${b.getAttribute('aria-label')}">${b.innerHTML}</button>`).join('');
+  m.innerHTML=`<div class="sh" role="dialog" aria-label="Day forecast"><div class="hd"><button class="back" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button><span class="ttl"></span></div><div class="sc"><div class="days">${y.time.map((t,i)=>`<button data-j="${i}" class="${t<today?'past':''}"><span>${t===today?'Today':wd(t)}<b>${+t.slice(8)}</b><svg width="28" height="28" viewBox="0 0 40 40">${art(y.weather_code[i],1,0,0,40)}</svg><em>${R(y.temperature_2m_max[i])}°</em><small>${R(y.temperature_2m_min[i])}°</small></span></button>`).join('')}</div><div class="tabs">${TABS_}</div><div class="body"></div></div></div>`;
+  const body=m.querySelector('.body');
+  const draw=()=>{
+    const d=y.time[j],isToday=d===today,past=d<today,T=totals(j),list=T.list,nowI=isToday?nowH:-1,hi=R(y.temperature_2m_max[j]),lo=R(y.temperature_2m_min[j]),chance=R(y.precipitation_probability_max[j]||0);
+    m.querySelectorAll('.days button').forEach(b=>b.classList.toggle('on',+b.dataset.j===j));
+    m.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===mode));
+    m.querySelector('.ttl').textContent=mode==='rain'?'Precipitation':mode==='wind'?'Wind':'Conditions';
+    const name=isToday?'Today':wd(d,'long'),before=j===0?'':y.time[j-1]===today?'Today':y.time[j]===today?'Yesterday':wd(y.time[j-1],'long'),B=j>0?totals(j-1):null;
+    const than=b=>b==='Today'||b==='Yesterday'?b.toLowerCase():'on '+b,date=noon(d).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+    if(list.length<24){body.innerHTML=`<div class="card2"><div class="date">${date}</div><p>Hour by hour isn’t out that far yet. High ${hi}°, low ${lo}°.</p></div>`;return}
+    const amount=T.snow>=.1?`${T.snow.toFixed(1)}″ of snow`:`${T.rain.toFixed(2)}″`;
+    let big,sub,strip,out='';
+    if(mode==='rain'){
+      big=`${chance}<span>%</span>`;sub=`Chance of precipitation · ${T.snow>=.1?amount:amount+' total'}`;strip=rainHours(list,nowI);
+      const peak=list.reduce((a,n)=>val('precipitation_probability',n)>val('precipitation_probability',a)?n:a,list[0]),pk=R(val('precipitation_probability',peak));
+      out+=sec('Forecast',`<p>${pk?`The best chance is ${pk}% around ${hr(h.time[peak])}. ${T.rain>=.005||T.snow>=.1?`About ${amount} ${past?'fell':'is expected'}.`:'Little or nothing is expected to add up.'}`:'No rain or snow in the forecast.'}</p>`);
+      if(B){const top=Math.max(T.rain,B.rain,.1);out+=sec('Daily comparison',`<p>${name} ${past?'had':'has'} ${T.rain-B.rain>.005?'more':B.rain-T.rain>.005?'less':'about the same'} precipitation ${T.rain-B.rain>.005||B.rain-T.rain>.005?'than':'as'} ${before.toLowerCase()==='today'||before==='Yesterday'?before.toLowerCase():before}.</p>${rng(name,0,T.rain,0,top,'',T.rain.toFixed(2)+'″')}${rng(before,0,B.rain,0,top,'',B.rain.toFixed(2)+'″')}`)}
+    }else if(mode==='wind'){
+      const WD=['north','northeast','east','southeast','south','southwest','west','northwest'],sx=list.reduce((t,n)=>t+Math.sin(val('wind_direction_10m',n)*Math.PI/180),0),cx=list.reduce((t,n)=>t+Math.cos(val('wind_direction_10m',n)*Math.PI/180),0),from=WD[Math.round((Math.atan2(sx,cx)*180/Math.PI+360)/45)%8];
+      big=`${R(isToday?cu.wind_speed_10m:T.wind)}<span>mph</span>`;sub=`${isToday?'Right now':'Strongest wind'} · gusts up to ${R(T.gust)} mph`;strip=windHours(list,nowI);
+      out+=sec('Forecast',`<p>Wind ${past?'ran':'runs'} from ${R(T.low)} to ${R(T.wind)} mph, mostly out of the ${from}, with gusts up to ${R(T.gust)} mph.</p>`);
+      if(B){const top=Math.max(T.wind,B.wind,1);out+=sec('Daily comparison',`<p>${name} ${past?'was':'is'} ${R(T.wind)>R(B.wind)?'windier than':R(T.wind)<R(B.wind)?'calmer than':'about as windy as'} ${before==='Today'||before==='Yesterday'?before.toLowerCase():before}.</p>${rng(name,T.low,T.wind,0,top,R(T.low),R(T.wind))}${rng(before,B.low,B.wind,0,top,R(B.low),R(B.wind))}`)}
+    }else{
+      const fl=list.map(n=>val('apparent_temperature',n)),code=isToday?cu.weather_code:y.weather_code[j];
+      big=`${isToday?R(feels?cu.apparent_temperature:cu.temperature_2m):R(feels?Math.max(...fl):hi)}<span>°</span><svg width="46" height="46" viewBox="0 0 40 40">${art(code,isToday?cu.is_day:1,0,0,40)}</svg>`;
+      sub=`${word(code,isToday?cu.is_day:1)} · High ${hi}° · Low ${lo}°`;strip=condHours(list,nowI);
+      out+=sec('Forecast',`<p>${isToday?`${R(cu.temperature_2m)}° now and ${word(code,cu.is_day).toLowerCase()}. ${R(cu.temperature_2m-cu.apparent_temperature)>=3?`Wind is making it feel colder, about ${R(cu.apparent_temperature)}°. `:''}`:`${name} ${past?'was':'looks'} ${word(code,1).toLowerCase()}. `}The temperature ${past?'went':'ranges'} from ${lo}° to ${hi}° and ${past?'felt':'feels'} like ${R(Math.min(...fl))}° to ${R(Math.max(...fl))}°.${past?'':` Chance of precipitation is ${chance}%.`}</p>`);
+      if(B){const ph=R(y.temperature_2m_max[j-1]),pl=R(y.temperature_2m_min[j-1]),min=Math.min(lo,pl),max=Math.max(hi,ph);
+        out+=sec('Daily comparison',`<p>The high ${isToday?'today':'on '+name} ${past?'was':'is'} ${hi>ph?'higher than':hi<ph?'lower than':'the same as'} ${than(before)}.</p>${rng(name,lo,hi,min,max,lo+'°',hi+'°')}${rng(before,pl,ph,min,max,pl+'°',ph+'°')}`)}
+      out+=sec('About feels like','<p>Feels like is how warm or cold it seems, which can differ from the actual temperature. Humidity, sunlight and wind all change it.</p>');
+    }
+    const keep=body.querySelector('.strip'),was=keep&&keep.dataset.d===d+mode?keep.scrollLeft:null;
+    body.innerHTML=`<div class="top"><div class="date">${date}</div><div class="big">${big}</div><div class="sub">${sub}</div></div><div class="card2"><div class="strip" data-d="${d+mode}">${strip}</div>${mode==='cond'?`<div class="seg"><button data-f="0" class="${feels?'':'on'}">Actual</button><button data-f="1" class="${feels?'on':''}">Feels like</button></div>`:''}</div>${out}`;
+    body.querySelector('.strip').scrollLeft=was!==null?was:isToday?Math.max(0,nowH*W-W):past?0:7*W;
+    body.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{feels=b.dataset.f==='1';draw()});
+  };
+  const close=()=>{m.remove();document.documentElement.style.overflow=''};
+  m.onclick=e=>{if(e.target===m)close()};
+  m.querySelector('.back').onclick=close;
+  m.querySelectorAll('.days button').forEach(b=>b.onclick=()=>{j=+b.dataset.j;draw()});
+  m.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{mode=b.dataset.t;draw()});
+  for(const t of ['touchstart','touchmove','touchend'])m.addEventListener(t,e=>e.stopPropagation()); // not a pull to refresh
+  document.documentElement.style.overflow='hidden';document.body.append(m);draw();
+  dragSheet(m,close);
+  const sel=m.querySelector('.days .on');if(sel)m.querySelector('.days').scrollLeft=sel.offsetLeft-sel.offsetWidth-8;
+}
+document.addEventListener('click',e=>{const row=e.target.closest('#days .d,#long .d');if(row)openDay([...row.parentNode.querySelectorAll('.d')].indexOf(row))});
 function openUV(kind='uv'){
   const D=window.uvData;if(!D||$('uvs'))return;
   const HU=kind==='hum';
@@ -1466,6 +1553,7 @@ function show(d,air,alerts){
   const sunny=y.time.findIndex((t,j)=>j>T&&y.weather_code[j]<=1);
   if(sunny>0)tips.push(`<div class="title">☼ Sunny day ahead</div><div class="row"><span>Expect ${sunny===T+1?'tomorrow':(sunny-T>6?'next ':'')+new Date(y.time[sunny]+'T12:00').toLocaleDateString('en-US',{weekday:'long'})} to be the next sunny day</span></div>`);
   const diff=f(y.temperature_2m_max[T]-y.temperature_2m_max[0]);
+  window.dayData={h,y,now,c,hr};
   window.tempData={time:h.time,temp:h.temperature_2m,now,cur:c.temperature_2m,hi:[y.temperature_2m_max[0],y.temperature_2m_max[T]],lo:[y.temperature_2m_min[0],y.temperature_2m_min[T]]};
   tips.push(`<div id="tempcard" style="cursor:pointer"><div class="title">${thermo(diff)} Today’s temperature</div><div class="row"><span>${diff===0?'Today’s high is the same as yesterday’s':`Today’s high is ${Math.abs(diff)}° ${diff>0?'warmer':'colder'} than yesterday’s`}<br><small style="opacity:.75">Today ${f(y.temperature_2m_max[T])}° · Yesterday ${f(y.temperature_2m_max[0])}° <b style="float:right">›</b></small></span></div></div>`);
   $('tip').innerHTML=`<div class="pages">${tips.map(t=>`<div class="page">${t}</div>`).join('')}</div><div class="dots">${tips.map((t,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`;
@@ -1860,7 +1948,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=125;
+const APPVER=126;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
