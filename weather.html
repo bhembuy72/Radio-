@@ -190,7 +190,7 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 84</footer>
+<footer id="foot">Version 85</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -246,11 +246,11 @@ function person(feel,code,day,wind){
   CAST=[
  {shape:'hourglass',size:[1.34, 1.24, 1],f:1,b:0,h:0,s:['#eac0a0','#cfa283'],hair:'#3a2219',rain:'#d9a520',snow:'#1f5f73',cold:'#7a2f45',mild:'#2f5d55',warm:'#c96f4a',hot:'#f2efe8',windy:'#3b4f8f',pants:'#59607a',hat:'#e0662f',scarf:'#e8a33a',umb:['#222c4e','#2e3b66']},
  {shape:'straight',size:[1.04, 1.02, 1.08],f:0,b:1,h:1,s:['#f1c9a8','#d6a988'],hair:'#8a4a20',beard:1,glasses:1,rain:'#2f7d76',snow:'#6b4a8a',cold:'#3d4a5c',mild:'#7d6b4f',warm:'#4f86a8',hot:'#dfe8ee',windy:'#5b6e48',pants:'#4a3f35',hat:'#2f6f86',scarf:'#c9cfd8',umb:['#2b2b33','#3d3d49']},
- {shape:'hips',size:[1.48, 1.45, 0.9],f:1,b:2,h:2,s:['#8d5a3b','#74472d'],hair:'#17100e',earring:1,rain:'#c8402f',snow:'#8a2f66',cold:'#4b3a86',mild:'#b5533c',warm:'#e0a12e',hot:'#f6d7b0',windy:'#2f6f62',pants:'#2f3447',hat:'#d9a520',scarf:'#f0c6d4',umb:['#5a1f3f','#742a52']},
+ {bare:1,shape:'hips',size:[1.48, 1.45, 0.9],f:1,b:2,h:2,s:['#8d5a3b','#74472d'],hair:'#17100e',earring:1,rain:'#c8402f',snow:'#8a2f66',cold:'#4b3a86',mild:'#b5533c',warm:'#e0a12e',hot:'#f6d7b0',windy:'#2f6f62',pants:'#2f3447',hat:'#d9a520',scarf:'#f0c6d4',umb:['#5a1f3f','#742a52']},
  {shape:'broad',size:[1.48, 1.32, 1.04],f:0,b:3,h:3,s:['#c98f6a','#ab7452'],hair:'#9a6a32',pack:1,rain:'#2b4f8c',snow:'#a5461f',cold:'#27496d',mild:'#56704a',warm:'#8c3b3b',hot:'#cfe0c8',windy:'#6a4b32',pants:'#6b6455',hat:'#27303f',scarf:'#d96a3c',umb:['#1f4a44','#2a605a']},
  {shape:'straight',size:[1.14, 1.1, 0.89],f:1,b:4,h:3,s:['#e8bd9d','#cc9f80'],hair:'#c9c6c2',glasses:1,rain:'#6a7f3a',snow:'#2f5f9a',cold:'#56704a',mild:'#8a4f7d',warm:'#3f8f86',hot:'#e9d9ee',windy:'#8c3b3b',pants:'#514a5c',hat:'#8c3b3b',scarf:'#8fc1c9',umb:['#6b2430','#86303f']},
  {shape:'belly',size:[1.5, 1.32, 0.98],f:0,b:3,h:2,s:['#6f442c','#5a3521'],hair:'#14100e',beard:1,phones:1,rain:'#d26a1f',snow:'#2e3f57',cold:'#8a5a1f',mild:'#a5452f',warm:'#2e6b9e',hot:'#f1e3a8',windy:'#47506b',pants:'#33363f',hat:'#23262f',scarf:'#4f9a8a',umb:['#2c2c54','#3b3b70']},
- {shape:'hourglass',size:[1.16, 1.1, 1.06],f:1,b:1,h:1,s:['#d9a585','#bd8a6c'],hair:'#a8431f',rain:'#3f7fb5',snow:'#b23a52',cold:'#2f5d55',mild:'#4a5fa0',warm:'#d9636f',hot:'#cdeee4',windy:'#7a4a8f',pants:'#3f5573',hat:'#4b3a86',scarf:'#f2efe8',umb:['#24534a','#306d61']},
+ {bare:1,shape:'hourglass',size:[1.16, 1.1, 1.06],f:1,b:1,h:1,s:['#d9a585','#bd8a6c'],hair:'#a8431f',rain:'#3f7fb5',snow:'#b23a52',cold:'#2f5d55',mild:'#4a5fa0',warm:'#d9636f',hot:'#cdeee4',windy:'#7a4a8f',pants:'#3f5573',hat:'#4b3a86',scarf:'#f2efe8',umb:['#24534a','#306d61']},
  {shape:'belly',size:[1.52, 1.3, 0.92],f:0,b:2,h:0,s:['#e3ae8c','#c58f70'],hair:'#b9b5ad',beard:1,bald:1,glasses:1,rain:'#4d5a2e',snow:'#7a2f2f',cold:'#4a3f35',mild:'#35607a',warm:'#6f7f4a',hot:'#e8e2d0',windy:'#2d4a3e',pants:'#4b4e58',hat:'#5b4a3a',scarf:'#b5533c',umb:['#3a3a3a','#4e4e4e']}],
  who=wind>=18&&feel<68&&!['rain','storm','snow'].includes(kind(code))?0:window.WHO!==undefined?window.WHO:[0,1,2,3,5,6][(new Date().getDate()+(window.TURN||0))%6],P=CAST[who],fem=!!P.f,k=kind(code),stormy=k==='storm',style=stormy?-1:P.h,wet=k==='rain'||k==='storm',snowy=k==='snow',windy=wind>=18&&!wet&&!snowy&&feel<68,cold=!wet&&(feel<45||snowy),freezing=feel<45||snowy,hot=feel>=82&&!wet&&!snowy,warm=feel>=68&&!wet&&!snowy,dress=fem&&(hot||warm);
   const top=stormy?'#f5c518':wet?P.rain:snowy?P.snow:windy?'#e0913f':cold?P.cold:hot?P.hot:warm?P.warm:P.mild;
@@ -309,9 +309,9 @@ function person(feel,code,day,wind){
   ${(P.phones||slim&&(who===1||who===3))&&!wet&&!cold?'<path d="M53 27Q52 12 60 14" stroke="#e9edf5" stroke-width="2.800" fill="none"/><ellipse cx="54" cy="31.500" rx="3.600" ry="4.600" fill="#e9edf5"/><ellipse cx="54" cy="31.500" rx="1.800" ry="2.600" fill="#8f97a8"/>':''}</g></g>
   ${freezing?'<g id="scf" fill="none"><path d="M49 50Q43.500 62 44.500 76" stroke="'+P.scarf+'" stroke-width="7.500"/><path d="" stroke="rgba(0,0,0,.25)" stroke-width="1"/></g><path d="M43.500 42.500Q53 48 62 42Q65.500 47 63 52Q53 58 43 52Q41.500 47 43.500 42.500z" fill="'+P.scarf+'"/><path d="M44 48Q53 53 63 47.500" stroke="rgba(0,0,0,.22)" stroke-width="1.200" fill="none"/>':''}
   ${snowy?'<path d="M59 50L41 96" stroke="#5a3d12" stroke-width="2"/><rect x="31" y="93" width="23" height="15" rx="3" fill="#e2ac2c"/><path d="M31 99h23" stroke="#a87c14" stroke-width="1.400"/>':''}
-  ${!stormy&&!windy&&(wet||warm||P.pack)?'<path d="M60 56q13 6 9 28q-3 6-10 3z" fill="#6d3f2c"/>':''}
+  ${!stormy&&!windy&&!P.bare&&(wet||warm||P.pack)?'<path d="M60 48q13 6 9 28q-3 6-10 3z" fill="#6d3f2c"/>':''}
     ${wet?'<path d="M75-5l5-5" stroke="#c9ced8" stroke-width="2" stroke-linecap="round"/><path d="M0-7C22-23 55-20 75-5C93 10 101 34 101 60C92 54 84 49 74 43C66 33 55 28 45 23C33 13 15 7 0-7z" fill="'+P.umb[0]+'"/><path d="M75-5C93 10 101 34 101 60C92 54 84 49 74 43C82 27 82 10 75-5z" fill="'+P.umb[1]+'"/>':''}
-  ${windy?'<g transform="translate(52 50) scale(1.08) translate(-52 -50)">':''}${wide(1,arm('N',top,skin,(hand?'<path d="M50.400 93.500h4.200v4h-4.200z" fill="'+hand+'"/>':'')+inHand)).replace(wet?/<path d="M51 96L53\.800[^>]*>/:/$^/,'')}${windy?'</g>':''}${wet?'<g transform="translate(31.500 60.500) rotate(-57)"><rect x="-4" y="-3.800" width="8" height="7.600" rx="3.600" fill="'+(hand||skin)+'"/></g>':''}</g></g>${windy?[[0,30,1.9,0,'#7fae6a'],[1,74,2.4,.7,'#e0a04a'],[2,120,2.1,1.3,'#5f9a7a'],[3,152,2.7,.35,'#d9793c'],[4,56,3,1.8,'#9cbf6a']].map(([n,y,s,b,c])=>`<g opacity="0"><animate attributeName="opacity" dur="${s}s" begin="${b}s" repeatCount="indefinite" values="0;1;1;0" keyTimes="0;.12;.85;1"/><animateTransform attributeName="transform" type="translate" dur="${s}s" begin="${b}s" repeatCount="indefinite" values="-70 ${y};20 ${y-16};95 ${y+8};180 ${y-12}"/><path d="M-6 0Q0-6 7 0Q0 5-6 0z" fill="${c}"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="${s*.55}s" repeatCount="indefinite"/></path></g>`).join(''):''}</svg>`;
+  ${windy?'<g transform="translate(52 50) scale(1.08) translate(-52 -50)">':''}${wide(1,arm('N',top,skin,(hand?'<path d="M50.400 93.500h4.200v4h-4.200z" fill="'+hand+'"/>':'')+inHand)).replace(wet?/<path d="M51 96L53\.800[^>]*>/:/$^/,'')}${windy?'</g>':''}${!stormy&&!windy&&!P.bare&&(wet||warm||P.pack)?`<path d="M61 49.500Q57 43 51 47Q47.500 52 48.500 65" fill="none" stroke="#6d3f2c" stroke-width="3.200" stroke-linecap="round"/>`:''}${wet?'<g transform="translate(31.500 60.500) rotate(-57)"><rect x="-4" y="-3.800" width="8" height="7.600" rx="3.600" fill="'+(hand||skin)+'"/></g>':''}</g></g>${windy?[[0,30,1.9,0,'#7fae6a'],[1,74,2.4,.7,'#e0a04a'],[2,120,2.1,1.3,'#5f9a7a'],[3,152,2.7,.35,'#d9793c'],[4,56,3,1.8,'#9cbf6a']].map(([n,y,s,b,c])=>`<g opacity="0"><animate attributeName="opacity" dur="${s}s" begin="${b}s" repeatCount="indefinite" values="0;1;1;0" keyTimes="0;.12;.85;1"/><animateTransform attributeName="transform" type="translate" dur="${s}s" begin="${b}s" repeatCount="indefinite" values="-70 ${y};20 ${y-16};95 ${y+8};180 ${y-12}"/><path d="M-6 0Q0-6 7 0Q0 5-6 0z" fill="${c}"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="${s*.55}s" repeatCount="indefinite"/></path></g>`).join(''):''}</svg>`;
 }
 
 // sunrise and sunset colors fade in and out; rise/set are minutes since each (negative = still to come)
@@ -1448,7 +1448,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=84;
+const APPVER=85;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
