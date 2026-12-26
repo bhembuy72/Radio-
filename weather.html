@@ -59,7 +59,7 @@ nav button{background:none;border:0;width:44px;height:44px;color:#fff}nav svg{wi
 .act{display:flex;justify-content:space-between;align-items:flex-end;margin:8px 8px 0}.act svg.ic{width:52px;height:46px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .faces{display:flex;gap:14px;text-align:center;font-size:12px}.faces svg{display:block;width:26px;height:26px;margin:6px auto 4px}
 .rt{margin:8px 8px 0;font-size:18px;font-weight:600}.rt small{display:block;font-size:14px;font-weight:500;margin-top:2px}
-.dots{display:flex;gap:9px;justify-content:center;margin-top:12px}.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35)}.dots i.on{background:#fff}.mooned .ncloud{display:none}.cotton .bigcloud{display:none}.dots.lg{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}.dots.lg::before{content:'';position:absolute;inset:-12px -24px}.dots.lg{position:relative;width:max-content;margin:10px auto 0;gap:0;padding:0 4px;height:24px;align-items:center;border-radius:12px;background:rgba(255,255,255,.12)}.dots.lg i{margin:0 9px}.dots.lg b{position:absolute;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.28);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);box-shadow:none;transition:left .12s,width .18s cubic-bezier(.3,1.8,.5,1),height .18s,top .18s}
+.dots{display:flex;gap:9px;justify-content:center;margin-top:12px}.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35)}.dots i.on{background:#fff}.mooned .ncloud,.mooned .nmoon{display:none}.cotton .bigcloud{display:none}.dots.lg{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}.dots.lg::before{content:'';position:absolute;inset:-12px -24px}.dots.lg{position:relative;width:max-content;margin:10px auto 0;gap:0;padding:0 4px;height:24px;align-items:center;border-radius:12px;background:rgba(255,255,255,.12)}.dots.lg i{margin:0 9px}.dots.lg b{position:absolute;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.28);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);box-shadow:none;transition:left .12s,width .18s cubic-bezier(.3,1.8,.5,1),height .18s,top .18s}
 #map{position:relative;height:260px;border-radius:16px;overflow:hidden;margin-top:10px;background:#dfe6e9}
 #map .layer{position:absolute;left:50%;top:50%}
 #when{position:absolute;left:10px;top:10px;padding:4px 10px;border-radius:12px;background:rgba(15,25,50,.7);font-size:13px;font-weight:600;color:#fff}
@@ -190,7 +190,7 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 87</footer>
+<footer id="foot">Version 88</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -338,7 +338,8 @@ function scene(code,day,sun){
   const puff=(x,y,z,o)=>moving(k==='storm'?'a-rumble':nc++%2?'a-swayb':'a-sway',cloud(x,y,z,o));
   const stars=()=>[[196,74,5],[318,52,4],[362,128,3.2],[214,178,3],[252,34,3],[300,104,2.4]].forEach(([x,y,r],i)=>s+=`<g class="a-star" style="--d:${[0,.14,.28,.08,.34,.2][i]}"><path d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}z" fill="#fff" opacity=".85"/></g>`);
   const drops=(x,w,y,n)=>{for(let i=0;i<n;i++){const px=x+w*(i+.5)/n;s+=`<g class="a-drop" style="--d:${(i*37%100)/600}"><path d="M${px} ${y+(i%2)*7}l-3 11" stroke="#d4e7ff" stroke-width="2.6" stroke-linecap="round"/></g>`}};
-  if(!day&&(clear||code===2)){stars();s+='<g class="a-shoot"><path d="M330 40l30-18" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="330" cy="40" r="2.6" fill="#fff"/></g>'}
+  if(!day&&(clear||code===2)){stars();s+='<g class="a-shoot"><path d="M330 40l30-18" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="330" cy="40" r="2.6" fill="#fff"/></g>';
+    s+='<g class="nmoon"><circle cx="256" cy="73" r="22" fill="#bed7de" opacity=".13"/><path transform="translate(233 50) scale(1.15)" d="M16.81 7.18A12.98 12.98 0 1 0 32.73 22.92A11.93 11.93 0 0 1 16.81 7.18z" fill="#bed7de"/><g class="a-star" style="--d:.12"><path d="M279 46Q279 52 285 52Q279 52 279 58Q279 52 273 52Q279 52 279 46z" fill="#fff" opacity=".9"/></g></g>'}
   else if(clear||code===2){
     const frozen=outfit&&outfit[0]<=20&&!wet&&!snow,near=v=>typeof v==='number'&&v>-45&&v<45;
     const rays=[0,45,90,135,180,225,270,315].map(d=>`<path d="M212 40v-12" transform="rotate(${d} 212 70)"/>`).join('');
@@ -351,7 +352,7 @@ function scene(code,day,sun){
   if(k==='storm'){s+='<g transform="translate(248 74) scale(.55) translate(-251 -66)"><g class="a-bolt"><path d="M262 66l-19 34h14l-11 28l35-40h-16l13-22z" fill="#ffd23f"/></g></g>';drops(214,24,82,3);drops(264,26,82,3);s+=puff(214,50,1.05,.95)}
   if(code===2&&day)s+=puff(222,66,1,.9);
   // partly cloudy nights have clouds too, drifting among the stars
-  if(code===2&&!day)s+='<g class="ncloud">'+puff(226,62,1,.8)+puff(318,110,.62,.6)+'</g>';
+  if(code===2&&!day)s+='<g class="ncloud">'+puff(261,69,.82,.93)+puff(318,110,.62,.6)+'</g>';
   if(code===3||(wet&&k!=='storm')||snow){
     if(wet){const heavy=[65,67,75,82].includes(code);drops(290,66,88,heavy?9:5);drops(190,34,114,heavy?5:3)}
     s+='<g class="bigcloud">'+puff(286,48,1.15,.9)+'</g>'+puff(188,92,.6,.45)}
@@ -1448,7 +1449,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=87;
+const APPVER=88;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
