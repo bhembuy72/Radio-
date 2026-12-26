@@ -190,7 +190,7 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 82</footer>
+<footer id="foot">Version 83</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -274,7 +274,7 @@ function person(feel,code,day,wind){
   const phone=!wet&&!hot&&!windy,bottle=hot;
   const inHand=wet?'<circle cx="52" cy="99" r="3.200" fill="'+(hand||skin)+'"/>':phone?'<g id="phn"><rect x="49.500" y="93.500" width="5" height="15" rx="1.200" fill="#141a28"/><g fill="'+(hand||skin)+'"><rect x="48.200" y="97.500" width="9" height="9.500" rx="4.500"/></g></g>':bottle?'<g id="btl"><rect x="48.500" y="94" width="7" height="15" rx="2.500" fill="#8fd3f4"/><rect x="49.800" y="90.500" width="4.400" height="4" fill="#2b6ca3"/><rect x="47.200" y="98.500" width="9.600" height="8.500" rx="4.200" fill="'+(hand||skin)+'"/></g>':'';
   return `<svg viewBox="-5 -35 110 220">
-  <radialGradient id="shg"><stop offset="0" stop-color="#050c1c" stop-opacity=".6"/><stop offset=".6" stop-color="#050c1c" stop-opacity=".34"/><stop offset="1" stop-color="#050c1c" stop-opacity="0"/></radialGradient><g class="shade"${day?'':' display="none"'}>${day&&(kind(code)==='clear'||kind(code)==='part')?'<ellipse cx="70" cy="181" rx="42" ry="3.800" fill="#0a1428" opacity=".42"/>':''}<ellipse id="sdF" cx="49" cy="181" rx="13" ry="2.800" fill="url(#shg)"/><ellipse id="sdN" cx="49" cy="181" rx="13" ry="2.800" fill="url(#shg)"/></g>
+  <radialGradient id="shg"><stop offset="0" stop-color="#050c1c" stop-opacity=".6"/><stop offset=".6" stop-color="#050c1c" stop-opacity=".34"/><stop offset="1" stop-color="#050c1c" stop-opacity="0"/></radialGradient><g class="shade">${!day||kind(code)==='clear'||kind(code)==='part'?'<ellipse cx="70" cy="181" rx="42" ry="3.800" fill="'+(day?'#0a1428':'#000208')+'" opacity="'+(day?.42:.34)+'"/>':''}<ellipse id="sdF" cx="49" cy="181" rx="13" ry="2.800" fill="url(#shg)"/><ellipse id="sdN" cx="49" cy="181" rx="13" ry="2.800" fill="url(#shg)"/></g>
   <g transform="translate(52 181) scale(${ht}) translate(-52 -181)"><g id="rig">${windy?'<g id="farw" display="none">'+arm('F',top2,skin2)+'</g>':arm('F',top2,skin2)}${wide(windy?lw*1.18:lw,leg('F',leg2,bl?(fem?top2:'#cfcac0'):'#3c2216'))}${wide(windy?lw*1.18:lw,leg('N',leg1,shoe))}
   ${windy?((d,f)=>'<path d="'+d[0]+'" fill="'+f+'"><animate attributeName="d" dur="1.1s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1" values="'+d[0]+';'+d[1]+';'+d[0]+'"/></path>')(['M55 45C65 50 65 74 69 90C72 104 76 114 80 126C73 130 66 129 58 126C59 100 55 66 55 45z','M55 45C65 50 67 74 72 89C77 102 83 111 89 120C81 128 70 130 59 126C60 100 55 66 55 45z'],top2)+'<path d="M56 46C63 56 61 90 62 126C66 127 70 127 73 125C69 104 68 66 56 46z" fill="'+top+'"/><path d="M58 98h11" stroke="rgba(0,0,0,.2)" stroke-width="1.600" fill="none"/>':''}
   <path d="M49.500 36h5q-.3 7 1.500 11l-7.500 1q1.500-5 1-12z" fill="${skin2}"/>
@@ -1446,7 +1446,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=82;
+const APPVER=83;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
