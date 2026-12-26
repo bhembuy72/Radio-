@@ -134,7 +134,8 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 .or-cap{transform-origin:0 -39px;animation:or-cap 2.9s ease-in-out 1.4s both}@keyframes or-cap{0%{opacity:0;transform:scale(.15,.05)}12%{opacity:1;transform:scale(.3,.14)}45%{transform:scale(.62,.4)}75%{transform:scale(.88,.72)}100%{opacity:1;transform:scale(1)}}
 .or-pile{transform-origin:80px 184px;animation:or-pile 3.1s ease-in-out 1.3s both}@keyframes or-pile{from{opacity:0;transform:scale(.6,.1)}25%{opacity:1}to{opacity:1;transform:scale(1)}}
 /* the orange sits on the snow on the ground and rolls in along it, no floating */
-#who.object:has(#og){bottom:10px}#who.object svg:has(#og){animation:none}#who #art .or-pile{animation:none}
+#who.object:has(#og){bottom:10px}
+#who.object svg:has(#og){animation:none}#who #art .or-pile{animation:none}
 #who #art .or-roll{animation:or-land 1.6s cubic-bezier(.3,.5,.35,1) both}@keyframes or-land{0%{transform:translate(150px,7px) rotate(220deg)}70%{transform:translate(26px,7px) rotate(38deg)}100%{transform:translate(0,0) rotate(0)}}
 .or-fall{opacity:0;animation:or-fall .7s ease-in both}@keyframes or-fall{0%{opacity:0;transform:translateY(-60px)}20%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateY(4px)}}
 .drag .hero,.drag #scene svg{transition:none!important}
@@ -229,6 +230,16 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 #uvs .lvl{font-size:26px;font-weight:700}#uvs .box .sub{margin-bottom:8px}
 #uvs .scale{position:relative;height:7px;border-radius:7px;margin:16px 0 2px;background:linear-gradient(90deg,#00c864,#ffde28 10%,#ff9614 20%,#eb2d4b 30%,#a028cd 40%,#7d192d 60%)}
 #uvs .scale i{position:absolute;top:-3px;width:13px;height:13px;margin-left:-6px;border-radius:50%;background:#fff;border:2px solid #14202f;box-sizing:border-box}
+#who.object:has(path[fill="#e2503f"]){bottom:16px}
+#who.object:has(path[d^="M80 144C66 124"]){bottom:8px}
+#who.object:has(path[fill="#ff6f91"]){bottom:35px}
+#who.object:has(path[d^="M92 62Q66 146"]){bottom:25px}
+#who.object:has(#og){bottom:30px}
+#who.object:has(g[stroke="#6b4a37"]){bottom:26px}
+#who.object:has(#yk){bottom:32px}
+#who.object:has(#lm){bottom:12px}
+#who.object:has(#mg){bottom:31px}
+#who.object:has(#gl){bottom:26px}
 </style></head><body>
 <div id="fx"></div>
 <main>
@@ -520,7 +531,7 @@ function artFor(code,day,feel,wind){
   const pd=k==='part'&&day;
   if(!s&&pd){const n=window.EGG!==undefined?window.EGG:choice().egg;if(!n)s=''; else s=`<defs><radialGradient id="yk" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#ffd23c"/><stop offset="1" stop-color="#f29a1c"/></radialGradient></defs><g transform="translate(-66 -18) scale(.52)"><g class="eg-green"><path d="M347 188L372 98Q365 80 384 68Q396 50 408 48Q414 68 404 92L377 190z" fill="#3f9a35"/><path d="M372 98L384 68Q396 50 408 48L380 120z" fill="#57b544"/><path d="M343 80C330 96 329 132 350 184L364 142C362 116 356 94 343 80z" fill="#2f7d2e"/></g><path class="eg-white" d="M245 102C288 100 314 136 322 184C338 196 366 182 392 196C422 212 420 248 398 264C382 276 390 296 398 320C408 348 405 378 383 391C358 406 324 395 312 368C304 346 290 340 268 345C232 352 190 342 184 304C181 284 168 276 157 262C140 240 143 206 158 189C175 170 170 150 189 126C204 108 224 103 245 102z" fill="#fdfdfb"/><g class="eg-yolk"><circle cx="249" cy="219" r="69" fill="url(#yk)"/><path d="M204 203q4-22 24-32" stroke="#fff6c8" stroke-width="9" stroke-linecap="round" fill="none" opacity=".85"/></g><circle class="eg-drop" cx="180" cy="330" r="13" fill="#fdfdfb" style="--x:-70px;--y:40px"/><circle class="eg-drop" cx="370" cy="340" r="11" fill="#fdfdfb" style="--x:66px;--y:44px"/><circle class="eg-drop" cx="160" cy="200" r="9" fill="#fdfdfb" style="--x:-72px;--y:-30px"/><circle class="eg-drop" cx="390" cy="220" r="10" fill="#fdfdfb" style="--x:70px;--y:-34px"/><circle class="eg-drop" cx="270" cy="370" r="8" fill="#fdfdfb" style="--x:6px;--y:56px"/><circle class="eg-drop" cx="280" cy="120" r="8" fill="#fdfdfb" style="--x:30px;--y:-62px"/></g>`}
   if(!s&&!pd&&!wet&&feel<45)s=`<g class="tw" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".8"><path d="M58 62q-14-16 0-30t0-28M84 58q-14-16 0-30t0-22M108 62q-14-16 0-30"><animate attributeName="d" dur="2.2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".4 0 .6 1;.4 0 .6 1" values="M58 62q-14-16 0-30t0-28M84 58q-14-16 0-30t0-22M108 62q-14-16 0-30;M58 62q14-16 0-30t0-28M84 58q14-16 0-30t0-22M108 62q14-16 0-30;M58 62q-14-16 0-30t0-28M84 58q-14-16 0-30t0-22M108 62q-14-16 0-30"/></path></g>
-    <path d="M122 98h8a24 24 0 0 1 0 48h-10v-12h8a12 12 0 0 0 0-24h-6z" fill="#c93f3f"/><path d="M34 76h96v62q0 36-48 36t-48-36z" fill="#e2503f"/><path d="M104 76h26v62q0 30-34 35q8-16 8-40z" fill="#c93f3f"/>
+    <ellipse cx="112" cy="168" rx="54" ry="11" fill="#2c4470" opacity=".22"/><path d="M122 98h8a24 24 0 0 1 0 48h-10v-12h8a12 12 0 0 0 0-24h-6z" fill="#c93f3f"/><path d="M34 76h96v62q0 36-48 36t-48-36z" fill="#e2503f"/><path d="M104 76h26v62q0 30-34 35q8-16 8-40z" fill="#c93f3f"/>
     <ellipse cx="82" cy="76" rx="48" ry="11" fill="#f6e7d8"/><ellipse cx="82" cy="77" rx="40" ry="7.500" fill="#6e3f28"/><g fill="#fff"><rect x="62" y="70" width="15" height="11" rx="4"/><rect x="86" y="73" width="14" height="10" rx="4"/></g>`;
   else if(!s&&!pd&&!wet&&feel>=85)s=`<rect x="71" y="128" width="17" height="52" rx="8" fill="#e8c48a"/><path d="M42 58a38 38 0 0 1 76 0v72q0 8-9 8H51q-9 0-9-8z" fill="#ff6f91"/><path d="M42 96h76v34q0 8-9 8H51q-9 0-9-8z" fill="#ffb347"/><path d="M98 25q20 10 20 33v72q0 8-9 8H98z" fill="rgba(0,0,0,.1)"/>
     <path d="M54 62q0-22 16-28" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".6"/><path d="M54 138h16v14a8 8 0 0 1-16 0z" fill="#ffb347"/><g transform="translate(62 154)"><g opacity="0"><path d="M0 0q9 12 9 17a9 9 0 0 1-18 0q0-5 9-17z" fill="#ffb347"/><animate attributeName="opacity" dur="1.8s" begin="0s" repeatCount="indefinite" keyTimes="0;.1;.85;1" values="0;1;1;0"/><animateTransform attributeName="transform" type="translate" dur="1.8s" begin="0s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.45;1" keySplines=".3 0 .7 1;.6 0 1 1" values="0 -8;0 0;0 30"/></g></g><g transform="translate(108 140)"><g opacity="0"><path d="M0 0q9 12 9 17a9 9 0 0 1-18 0q0-5 9-17z" fill="#ffb347"/><animate attributeName="opacity" dur="1.8s" begin="0.9s" repeatCount="indefinite" keyTimes="0;.1;.85;1" values="0;1;1;0"/><animateTransform attributeName="transform" type="translate" dur="1.8s" begin="0.9s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.45;1" keySplines=".3 0 .7 1;.6 0 1 1" values="0 -8;0 0;0 30"/></g></g>`;
@@ -1830,7 +1841,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=120;
+const APPVER=121;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
