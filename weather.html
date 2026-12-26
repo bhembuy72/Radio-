@@ -190,7 +190,7 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 86</footer>
+<footer id="foot">Version 87</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -215,7 +215,7 @@ function icon(code,day){
   const drop=(x,y)=>`<path d="M${x} ${y}q3.400 4.400 3.400 6.400a3.400 3.400 0 0 1-6.800 0q0-2 3.400-6.400z" fill="#63c1ff"/>`;
   const flake=(x,y,r)=>`<path d="M${x} ${y-r}v${2*r}M${x-r*.87} ${y-r/2}l${r*1.74} ${r}M${x-r*.87} ${y+r/2}l${r*1.74} ${-r}" stroke="#fff" stroke-width="1.700" stroke-linecap="round"/>`;
   let s='';
-  if(k==='clear')s=sun(20,20,11);
+  if(k==='clear')s=day?sun(20,20,11):'<path d="M16.81 7.18A12.98 12.98 0 1 0 32.73 22.92A11.93 11.93 0 0 1 16.81 7.18z" fill="#bed7de"/>';
   else if(k==='part')s=day?sun(26,13,9)+cloud(0,6,.92):sun(25,13,11)+cloud(-1,13,.74);
   else if(k==='cloud')s=cloud(12,1,.76,'#aebdd8','#8e9fbe')+cloud(0,6,.94);
   else if(k==='fog')s=cloud(3,-1,.9)+'<path d="M8 31h24M12 36h18" stroke="#dbe4f2" stroke-width="2.800" stroke-linecap="round"/>';
@@ -1448,7 +1448,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=86;
+const APPVER=87;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
