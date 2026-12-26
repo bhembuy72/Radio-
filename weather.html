@@ -60,7 +60,7 @@ nav button{background:none;border:0;width:44px;height:44px;color:#fff}nav svg{wi
 .faces{display:flex;gap:14px;text-align:center;font-size:12px}.faces svg{display:block;width:26px;height:26px;margin:6px auto 4px}
 .rt{margin:8px 8px 0;font-size:18px;font-weight:600}.rt small{display:block;font-size:14px;font-weight:500;margin-top:2px}
 .dots{display:flex;gap:9px;justify-content:center;margin-top:12px}.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35)}.dots i.on{background:#fff}.mooned .ncloud,.mooned .nmoon{display:none}.cotton .bigcloud{display:none}
-.lemoned .pcloud,.lemoned .a-flare,.lemoned .a-glare{display:none}.dots.lg{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}.dots.lg::before{content:'';position:absolute;inset:-12px -24px}.dots.lg{position:relative;width:max-content;margin:10px auto 0;gap:0;padding:0 4px;height:24px;align-items:center;border-radius:12px;background:rgba(255,255,255,.12)}.dots.lg i{margin:0 9px}.dots.lg b{position:absolute;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.28);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);box-shadow:none;transition:left .12s,width .18s cubic-bezier(.3,1.8,.5,1),height .18s,top .18s}
+.pictured .a-flare circle[r="11.7"],.pictured .a-flare circle[r="6.3"],.lemoned .pcloud,.lemoned .a-flare,.lemoned .a-glare{display:none}.dots.lg{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}.dots.lg::before{content:'';position:absolute;inset:-12px -24px}.dots.lg{position:relative;width:max-content;margin:10px auto 0;gap:0;padding:0 4px;height:24px;align-items:center;border-radius:12px;background:rgba(255,255,255,.12)}.dots.lg i{margin:0 9px}.dots.lg b{position:absolute;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.28);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);box-shadow:none;transition:left .12s,width .18s cubic-bezier(.3,1.8,.5,1),height .18s,top .18s}
 #map{position:relative;height:260px;border-radius:16px;overflow:hidden;margin-top:10px;background:#dfe6e9}
 #map .layer{position:absolute;left:50%;top:50%}
 #when{position:absolute;left:10px;top:10px;padding:4px 10px;border-radius:12px;background:rgba(15,25,50,.7);font-size:13px;font-weight:600;color:#fff}
@@ -667,6 +667,8 @@ function walkIn(){
   w.classList.toggle('object',!!art);
   // the cotton stands in for the big cloud, so only the little one stays
   $('scene').classList.toggle('cotton',!!art&&kind(outfit[1])==='cloud');
+  // the long glare runs into the pictures, so they get just the pair nearest the sun
+  $('scene').classList.toggle('pictured',!!art);
   // the lemon cup is the sun and the foam is the cloud
   $('scene').classList.toggle('lemoned',art.includes('id="lm"'));
   // the moon and cloud picture brings its own cloud
@@ -1828,7 +1830,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=119;
+const APPVER=120;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
