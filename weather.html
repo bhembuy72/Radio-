@@ -116,7 +116,9 @@ nav{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 #close{background:none;border:0;color:#fff;font:600 16px inherit;font-family:inherit;padding:10px 4px}
 .all{display:block;margin:6px 0 0 auto;padding:8px;background:none;border:0;color:#fff;font:500 13px inherit;font-family:inherit}
 #scene{position:absolute!important}
-html,body{overscroll-behavior-y:none}
+html,body{overscroll-behavior:none}
+/* the page only ever goes up and down; the hourly strip and other sideways rows still slide on their own */
+html{overflow-x:hidden;overflow-x:clip}body{overflow-x:clip;touch-action:pan-y}
 html{background:var(--top,#2c5f66)}
 .fog-l{animation:fog-sway 3.2s ease-in-out infinite alternate}.fog-r{animation:fog-sway 3.2s ease-in-out infinite alternate-reverse}@keyframes fog-sway{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
 #who.object:has(svg[data-egg]),#who.object:has(svg[data-solo]){bottom:78px}
@@ -678,7 +680,7 @@ function walkIn(){
   const size=q('thN').parentNode.getScreenCTM(),kx=Math.hypot(size.a,size.b)||1,L=34,endA=windy?11:3,endB=windy?-15:-3;
   // like Samsung's: just a couple of short, easy steps
   const steps=windy?3:2;
-  const far=(steps-.5)*L-endA,ss=n=>n*n*(3-2*n),clamp=n=>Math.min(1,Math.max(0,n));
+  const short=!!w.querySelector('#rlN[data-short]'),far=short?26:(steps-.5)*L-endA,ss=n=>n*n*(3-2*n),clamp=n=>Math.min(1,Math.max(0,n));
   // where foot i stands, and how high it is, when the body has come X units
   const foot=(i,X)=>{let at=i?-L/2:L/2;
     for(let j=1;j<=steps;j++){if((j%2?1:0)!==i)continue;
@@ -701,7 +703,7 @@ function walkIn(){
     const u=Math.min(1,Math.max(0,el)/T),s=Math.min(1,u/U),a=.45,v=2/(1+a),p=s<a?v*s:v*a+v*(s-a)-v*(s-a)**2/(2*(1-a));
     const fade=Math.min(1,(1-s)/(1-a)),amp=ss(fade),X=far*p,x=(far-X)*kx;
     // the hips dip a little as the weight passes from one foot to the other
-    w.style.opacity=Math.max(0,Math.min(1,el/350));
+    w.style.opacity=Math.max(0,Math.min(1,el/(short?600:350)));
     const j=Math.min(steps,Math.floor(X/L)+1),r=clamp((X-(j-1)*L)/(j<steps?L:far-(j-1)*L)),
       high=(j<steps?78+1.6*Math.sin(Math.PI*r)**2:78+1.85*ss(r))-(windy?1.4:0),
       feet=[foot(0,X),foot(1,X)];
@@ -724,9 +726,10 @@ function walkIn(){
     const sw=0,bend=14;
     rot('upF',windy?(rub?29:18):-sw,52,50);rot('foF',windy?(rub?93:34):14,52,76);
     const sl=q('slegs');if(sl){const n=ss(clamp((u-.9)/.08));sl.setAttribute('opacity',n);q('wlegs').setAttribute('opacity',1-n)}
-    if(q('ref')){const short=!!q('rlN').dataset.short,S=short?far/2:L,am=clamp((far-X)/(S*(short?.5:.8))),th=(short?9:17)*Math.sin(Math.PI*X/S)*am;
+    if(q('ref')){// the new people glide in first, then take the one step that puts them in their spot
+      const S=short?far*.7:L,at=short?clamp((X-far*.3)/S)*S:X,am=short?1:clamp((far-X)/(L*.8)),th=(short?9:17)*Math.sin(Math.PI*at/S)*am;
       q('rlN').setAttribute('transform',`rotate(${th} ${q('rlN').dataset.p||'610 1280'})`);q('rlF').setAttribute('transform',`rotate(${-th} ${q('rlF').dataset.p||'560 1280'})`);
-      q('rtop').setAttribute('transform',`translate(0 ${(+q('rtop').dataset.b||-14)*Math.abs(Math.sin(Math.PI*X/S))*am})`);
+      q('rtop').setAttribute('transform',`translate(0 ${(+q('rtop').dataset.b||-14)*Math.abs(Math.sin(Math.PI*at/S))*am})`);
       q('sdN').setAttribute('opacity',0);q('sdF').setAttribute('opacity',0)}
     const pl=q('piles');if(pl)pl.setAttribute('transform',`translate(${X-far} 0)`);
     if(snowy){rot('upN',-32,52,50);rot('foN',70,52,76);q('upF').setAttribute('display','none')}
@@ -1613,6 +1616,7 @@ $('pages').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+
   scrollTo(0,0);
   if(i<0){follow=true;set('wxfollow',true);dots();locate()}else{const p=listed()[i];follow=false;set('wxfollow',false);place={lat:p.lat,lon:p.lon,name:p.name};set('wxplace',place);dots();load()}};
 addEventListener('scroll',()=>{$('stick').innerHTML=`${esc($('place').textContent)}<span>${$('temp').textContent} ${esc($('cond').textContent)}</span>`;$('stick').classList.toggle('on',scrollY>150)},{passive:true});
+addEventListener('scroll',()=>{if(scrollX)scrollTo(0,scrollY)},{passive:true});
 let favView=false;
 function home(){
   shown=favView?places():listed();
@@ -1742,7 +1746,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=111;
+const APPVER=113;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
