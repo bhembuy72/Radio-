@@ -190,7 +190,7 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 79</footer>
+<footer id="foot">Version 80</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -709,16 +709,24 @@ const layerNow=()=>mapLayer||window.alertLayer||(window.wetSoon?'rain':get('wxla
 const clearLayer=()=>{cancelAnimationFrame(windAnim);clearInterval(radarLoop);radarRun++;for(const id of ['key','bar','ticks','windcv','bubble'])$(id)&&$(id).remove();$('wet').innerHTML='';$('when').textContent=''};
 // hour marks along the time slider: [position in the list, words]
 function ticks(marks,max){let t=$('ticks');if(!t){$('bar').insertAdjacentHTML('beforeend','<div id="ticks"></div>');t=$('ticks')}t.innerHTML=marks.map(([i,w])=>`<span style="left:${i/max*100}%">${w}</span>`).join('')}
+// map grids are kept for half an hour and tried a second time, so the free feed is asked as little as possible
+const grids=new Map();
+async function grid(url,count){
+  const old=grids.get(url);if(old&&Date.now()-old.at<18e5)return old.data;
+  for(let go=0;go<2;go++){
+    try{const r=await fetch(url),data=[].concat(await r.json());
+      if(data.length===count&&data[0].hourly){grids.set(url,{at:Date.now(),data});return data}}catch(e){}
+    if(!go)await new Promise(f=>setTimeout(f,4000))}
+  return old?old.data:null;
+}
 // the wind picture: thin streaks carried the way the wind is blowing, faster where it is stronger
 async function windLayer(cx,cy,Z,x0,y0,nx,ny){
-  const run=++radarRun,n=2**Z,GX=6,GY=8,lon=px=>px/n*360-180,lat=py=>Math.atan(Math.sinh(Math.PI*(1-2*py/n)))*180/Math.PI,pts=[];
+  const run=++radarRun,n=2**Z,GX=5,GY=6,lon=px=>px/n*360-180,lat=py=>Math.atan(Math.sinh(Math.PI*(1-2*py/n)))*180/Math.PI,pts=[];
   for(let j=0;j<GY;j++)for(let i=0;i<GX;i++)pts.push([lat(y0+ny*j/(GY-1)),lon(x0+nx*i/(GX-1))]);
   $('map').insertAdjacentHTML('beforeend','<canvas id="windcv"></canvas><div id="bubble"></div><div id="key"><b>Wind (mph)</b><i class="w"></i><span>75</span><span>50</span><span>25</span><span>0</span></div><div id="bar"><button id="play" aria-label="Play or pause"></button><input id="scrub" type="range" min="0" step="1" aria-label="Time"></div>');
-  let data=null;
-  try{const j=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pts.map(p=>p[0].toFixed(2))}&longitude=${pts.map(p=>p[1].toFixed(2))}&hourly=wind_speed_10m,wind_direction_10m&wind_speed_unit=mph&forecast_hours=13&timeformat=unixtime`)).json();
-    data=[].concat(j);if(data.length!==GX*GY||!data[0].hourly)data=null}catch(e){}
+  const data=await grid(`https://api.open-meteo.com/v1/forecast?latitude=${pts.map(p=>p[0].toFixed(2))}&longitude=${pts.map(p=>p[1].toFixed(2))}&hourly=wind_speed_10m,wind_direction_10m&wind_speed_unit=mph&forecast_hours=13&timeformat=unixtime`,GX*GY);
   if(run!==radarRun)return;
-  if(!data){$('when').textContent='Wind is not available right now';return}
+  if(!data){$('when').textContent='Wind is busy right now. Try again in a few minutes';return}
   const times=data[0].hourly.time,max=times.length-1,
     // eastward and northward parts of the wind at each grid point, hour by hour
     field=times.map((_,h)=>data.map(d=>{const s=d.hourly.wind_speed_10m[h]||0,a=d.hourly.wind_direction_10m[h]*Math.PI/180;return [-s*Math.sin(a),-s*Math.cos(a)]}));
@@ -753,7 +761,8 @@ async function windLayer(cx,cy,Z,x0,y0,nx,ny){
   $('credit').textContent='Wind: Open-Meteo forecast · Map © OpenStreetMap';
 }
 // on the full screen the map can be dragged, and any spot tapped to see what's happening there
-let view=null,spot=null,pinOff={dx:0,dy:0},asking=0;
+let view=null,spot=null,pinOff={dx:0,dy:0},asking=0,fsZoom=7;
+function zoomTo(z){z=Math.max(4,Math.min(10,z));if(z===fsZoom)return;fsZoom=z;radar()}
 const tileXY=(lat,lon,Z)=>{const n=2**Z,a=lat*Math.PI/180;return [(lon+180)/360*n,(1-Math.log(Math.tan(a)+1/Math.cos(a))/Math.PI)/2*n]};
 // where a place on the earth lands on the map, in pixels from its middle
 function offMiddle(p,Z){const mid=view||place,[ax,ay]=tileXY(mid.lat,mid.lon,Z),[bx,by]=tileXY(p.lat,p.lon,Z);return {dx:(bx-ax)*256,dy:(by-ay)*256}}
@@ -774,30 +783,47 @@ function spotRing(o){
 }
 function closeSpot(){spot=null;asking++;$('spotring')&&$('spotring').remove();$('spotcard')&&$('spotcard').remove();$('mark')&&$('mark').remove()}
 async function askSpot(p){
-  spot=p;const mine=++asking;marks(7);
+  spot=p;const mine=++asking;marks(fsZoom);
   let c=$('spotcard');if(!c){$('fs').insertAdjacentHTML('beforeend','<div id="spotcard"></div>');c=$('spotcard')}
   const shut_='<button id="spotshut" aria-label="Close">✕</button>';
   c.innerHTML=shut_+'<small>Looking…</small>';$('spotshut').onclick=closeSpot;
   try{
-    const [d,name,aq]=await Promise.all([fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(3)}&longitude=${p.lon.toFixed(3)}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,is_day&hourly=weather_code&daily=temperature_2m_max,temperature_2m_min&forecast_hours=12&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto`).then(r=>r.json()),townName(p.lat,p.lon),fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${p.lat.toFixed(3)}&longitude=${p.lon.toFixed(3)}&current=us_aqi`).then(r=>r.json()).then(j=>j.current.us_aqi).catch(()=>null)]);
+    const [d,name,aq]=await Promise.all([fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(3)}&longitude=${p.lon.toFixed(3)}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,is_day&hourly=weather_code&daily=temperature_2m_max,temperature_2m_min&forecast_hours=12&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto`).then(r=>r.json()).catch(()=>null),townName(p.lat,p.lon).catch(()=>'This spot'),fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${p.lat.toFixed(3)}&longitude=${p.lon.toFixed(3)}&current=us_aqi`).then(r=>r.json()).then(j=>j.current.us_aqi).catch(()=>null)]);
     if(mine!==asking)return;
+    if(!d||!d.current){
+      const w=await nws(p);if(mine!==asking)return;if(!w||!w.hours||!w.hours.length)throw 0;
+      const n=w.hours[0],day=w.hours.slice(0,24).map(x=>x.temperature),wet=w.hours.slice(0,12).find(x=>/rain|shower|drizzle|snow|flurr|sleet|thunder|freezing/i.test(x.shortForecast));
+      p.got={aq,temp:n.temperature,lo:Math.min(...day),hi:Math.max(...day)};marks(fsZoom);
+      c.innerHTML=shut_+`<b>${esc(name==='My location'?'This spot':name)}</b><div class="now"><span>${n.temperature}°</span><div>${esc(n.shortForecast)}<small>Wind ${esc(n.windDirection)} ${esc(n.windSpeed)}</small></div></div><p>${wet?esc(wet.shortForecast)+' around '+new Date(wet.startTime).toLocaleTimeString([],{hour:'numeric'}):'Nothing falling in the next 12 hours'}</p>${aq==null?'':`<p class="aq"><i style="background:rgb(${aqiColor(aq)})"></i>Air quality ${Math.round(aq)}, ${aqiWord(aq).toLowerCase()}</p>`}`;
+      $('spotshut').onclick=closeSpot;return}
     const u=d.current,f=Math.round,h=d.hourly,i=h.weather_code.findIndex(x=>x>=51),
       what=x=>x>=95?'Thunderstorms':kind(x)==='snow'?'Snow':'Rain',
       next=u.weather_code>=51?what(u.weather_code)+' falling there now':i>=0?`${what(h.weather_code[i])} expected around ${new Date(h.time[i]).toLocaleTimeString([],{hour:'numeric'})}`:'Nothing falling in the next 12 hours',
       from=['N','NE','E','SE','S','SW','W','NW'][f(u.wind_direction_10m/45)%8];
-    p.got={aq,temp:f(u.temperature_2m),lo:d.daily?f(d.daily.temperature_2m_min[0]):undefined,hi:d.daily?f(d.daily.temperature_2m_max[0]):undefined};marks(7);
+    p.got={aq,temp:f(u.temperature_2m),lo:d.daily?f(d.daily.temperature_2m_min[0]):undefined,hi:d.daily?f(d.daily.temperature_2m_max[0]):undefined};marks(fsZoom);
     c.innerHTML=shut_+`<b>${esc(name==='My location'?'This spot':name)}</b><div class="now"><span>${f(u.temperature_2m)}°</span><div>${word(u.weather_code,u.is_day)}<small>Feels like ${f(u.apparent_temperature)}° · Wind ${from} ${f(u.wind_speed_10m)} mph</small></div></div><p>${next}</p>${aq==null?'':`<p class="aq"><i style="background:rgb(${aqiColor(aq)})"></i>Air quality ${f(aq)}, ${aqiWord(aq).toLowerCase()}</p>`}`;
   }catch(e){if(mine!==asking)return;c.innerHTML=shut_+'<small>Couldn’t get that spot. Tap it again.</small>'}
   $('spotshut').onclick=closeSpot;
 }
-{let start=null,moved=false;
+{let start=null,moved=false,gap=0,grow=1;const fingers=new Map();
 const movers=()=>[$('base'),$('wet'),$('map').querySelector('.pin'),$('mark'),$('bubble'),$('windcv'),$('spotring')].filter(Boolean);
-addEventListener('pointerdown',e=>{if(!$('fs')||!e.isPrimary||!e.target.closest('#fs #map')||e.target.closest('#bar,#key'))return;start=[e.clientX,e.clientY];moved=false});
-addEventListener('pointermove',e=>{if(!start||!e.isPrimary)return;const dx=e.clientX-start[0],dy=e.clientY-start[1];if(!moved&&Math.hypot(dx,dy)<8)return;moved=true;for(const m of movers())m.style.translate=`${dx}px ${dy}px`});
-addEventListener('pointerup',e=>{if(!start||!e.isPrimary)return;const [sx,sy]=start;start=null;if(!$('fs'))return;
-  if(moved){const d=spotAt(sx-e.clientX,sy-e.clientY,7);view={lat:Math.max(-80,Math.min(80,d.lat)),lon:d.lon};for(const m of movers())m.style.translate='';radar()}
-  else{const r=$('map').getBoundingClientRect();askSpot(spotAt(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2,7))}});
-addEventListener('pointercancel',()=>{if(start&&$('map'))for(const m of movers())m.style.translate='';start=null})}
+const apart=()=>{const [a,b]=[...fingers.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
+const settle=()=>{if($('map'))for(const m of movers())m.style.translate=m.style.scale=''};
+addEventListener('pointerdown',e=>{if(!$('fs')||!e.target.closest('#fs #map')||e.target.closest('#bar,#key'))return;
+  if(e.isPrimary){fingers.clear();gap=0}
+  fingers.set(e.pointerId,[e.clientX,e.clientY]);
+  if(fingers.size===1){start=[e.clientX,e.clientY];moved=false}
+  else if(fingers.size===2){start=null;gap=apart();grow=1;settle()}});
+addEventListener('pointermove',e=>{if(!fingers.has(e.pointerId))return;fingers.set(e.pointerId,[e.clientX,e.clientY]);
+  if(gap){if(fingers.size===2){grow=apart()/gap;for(const id of ['base','wet','windcv'])$(id)&&($(id).style.scale=grow)}return}
+  if(!start)return;const dx=e.clientX-start[0],dy=e.clientY-start[1];if(!moved&&Math.hypot(dx,dy)<8)return;moved=true;for(const m of movers())m.style.translate=`${dx}px ${dy}px`});
+addEventListener('pointerup',e=>{if(!fingers.delete(e.pointerId))return;
+  if(gap){if(fingers.size<2&&grow){const step=Math.round(Math.log2(grow));grow=0;settle();if($('fs'))zoomTo(fsZoom+step)}return}
+  if(!start)return;const [sx,sy]=start;start=null;if(!$('fs'))return;
+  if(moved){const d=spotAt(sx-e.clientX,sy-e.clientY,fsZoom);view={lat:Math.max(-80,Math.min(80,d.lat)),lon:d.lon};settle();radar()}
+  else{const r=$('map').getBoundingClientRect();askSpot(spotAt(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2,fsZoom))}});
+addEventListener('pointercancel',e=>{fingers.delete(e.pointerId);start=null;settle()});
+addEventListener('gesturestart',e=>{if($('fs'))e.preventDefault()})}
 // US air quality: the usual green-to-maroon scale
 const AQI=[[0,[0,200,100]],[51,[255,222,40]],[101,[255,150,20]],[151,[235,45,75]],[201,[160,40,205]],[301,[125,25,45]],[500,[125,25,45]]];
 const TEMPS=[[-40,[42,10,80]],[0,[61,91,217]],[20,[62,130,232]],[32,[105,188,240]],[47,[125,206,190]],[62,[232,210,75]],[75,[255,157,48]],[90,[232,72,47]],[130,[110,20,0]]];
@@ -813,14 +839,12 @@ function ring(kind_,v,lo,hi){
 const aqiWord=v=>v<=50?'Good':v<=100?'Moderate':v<=150?'Unhealthy for some':v<=200?'Unhealthy':v<=300?'Very unhealthy':'Hazardous';
 async function airLayer(kind_,cx,cy,Z,x0,y0,nx,ny){
   const air=kind_==='air',colorOf=air?aqiColor:tempColor,field=air?'us_aqi':'temperature_2m';
-  const run=++radarRun,n=2**Z,GX=7,GY=9,lon=px=>px/n*360-180,lat=py=>Math.atan(Math.sinh(Math.PI*(1-2*py/n)))*180/Math.PI,pts=[];
+  const run=++radarRun,n=2**Z,GX=5,GY=6,lon=px=>px/n*360-180,lat=py=>Math.atan(Math.sinh(Math.PI*(1-2*py/n)))*180/Math.PI,pts=[];
   for(let j=0;j<GY;j++)for(let i=0;i<GX;i++)pts.push([lat(y0+ny*j/(GY-1)),lon(x0+nx*i/(GX-1))]);
   $('map').insertAdjacentHTML('beforeend','<canvas id="windcv"></canvas><div id="bubble"></div><div id="key">'+(air?'<b>Air quality (US)</b><i class="q"></i><span>300+</span><span>200</span><span>100</span><span>0</span>':'<b>Temperature</b><i class="h"></i><span>130</span><span>90</span><span>60</span><span>30</span><span>0</span><span>-40</span>')+'</div><div id="bar"><button id="play" aria-label="Play or pause"></button><input id="scrub" type="range" min="0" step="1" aria-label="Time"></div>');
-  let data=null;
-  try{const j=await(await fetch((air?'https://air-quality-api.open-meteo.com/v1/air-quality?hourly=us_aqi':'https://api.open-meteo.com/v1/forecast?hourly=temperature_2m&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&forecast_days=2&timezone=auto')+`&latitude=${pts.map(p=>p[0].toFixed(2))}&longitude=${pts.map(p=>p[1].toFixed(2))}&forecast_hours=13&timeformat=unixtime`)).json();
-    data=[].concat(j);if(data.length!==GX*GY||!data[0].hourly)data=null}catch(e){}
+  const data=await grid((air?'https://air-quality-api.open-meteo.com/v1/air-quality?hourly=us_aqi':'https://api.open-meteo.com/v1/forecast?hourly=temperature_2m&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&forecast_days=2&timezone=auto')+`&latitude=${pts.map(p=>p[0].toFixed(2))}&longitude=${pts.map(p=>p[1].toFixed(2))}&forecast_hours=13&timeformat=unixtime`,GX*GY);
   if(run!==radarRun)return;
-  if(!data){$('when').textContent=(air?'Air quality':'Temperature')+' is not available right now';return}
+  if(!data){$('when').textContent=(air?'Air quality':'Temperature')+' is busy right now. Try again in a few minutes';return}
   const times=data[0].hourly.time,max=times.length-1,cv=$('windcv'),box=$('map'),W=box.clientWidth,H=box.clientHeight,
     // painted small and stretched, which blends it smoothly
     w=Math.ceil(W/6),h=Math.ceil(H/6);cv.width=w;cv.height=h;
@@ -847,20 +871,21 @@ async function airLayer(kind_,cx,cy,Z,x0,y0,nx,ny){
 function radarFull(open){
   const map=$('map');if(!map||open===!!$('fs'))return;
   if(open){const f=document.createElement('div');f.id='fs';f.className=$('radar').className.includes('apple')?'apple':'';
-    f.innerHTML='<button id="shut" aria-label="Close full screen">✕</button><div id="tools"><button id="lay" aria-label="Choose map layer"><svg viewBox="0 0 24 24"><path d="M12 3l10 5l-10 5l-10-5z" fill="#fff"/><path d="M3 12.5l9 4.500l9-4.500M3 16.500l9 4.500l9-4.500" fill="none" stroke="#fff" stroke-width="1.800"/></svg></button><button id="home_" aria-label="Back to my place"><svg viewBox="0 0 24 24"><path d="M20 4L4 11l7 2l2 7z" fill="#fff"/></svg></button><button id="spots" aria-label="Choose a place"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3.500 6h1M3.500 12h1M3.500 18h1" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/></svg></button></div><div id="menu" hidden><button data-l="rain">Rain and snow</button><button data-l="wind">Wind</button><button data-l="temp">Temperature</button><button data-l="air">Air quality</button></div>';
+    f.innerHTML='<button id="shut" aria-label="Close full screen">✕</button><div id="tools"><button id="lay" aria-label="Choose map layer"><svg viewBox="0 0 24 24"><path d="M12 3l10 5l-10 5l-10-5z" fill="#fff"/><path d="M3 12.5l9 4.500l9-4.500M3 16.500l9 4.500l9-4.500" fill="none" stroke="#fff" stroke-width="1.800"/></svg></button><button id="zin" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/></svg></button><button id="zout" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/></svg></button><button id="home_" aria-label="Back to my place"><svg viewBox="0 0 24 24"><path d="M20 4L4 11l7 2l2 7z" fill="#fff"/></svg></button><button id="spots" aria-label="Choose a place"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3.500 6h1M3.500 12h1M3.500 18h1" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/></svg></button></div><div id="menu" hidden><button data-l="rain">Rain and snow</button><button data-l="wind">Wind</button><button data-l="temp">Temperature</button><button data-l="air">Air quality</button></div>';
     f.prepend(map);document.body.append(f);$('shut').onclick=()=>radarFull(false);
     $('lay').onclick=()=>{$('menu').hidden=!$('menu').hidden;for(const b of $('menu').children)b.className=b.dataset.l===layerNow()?'on':''};
     $('menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('menu').hidden=true;set('wxlayer',b.dataset.l);if(b.dataset.l===layerNow()){mapLayer=b.dataset.l;return}mapLayer=b.dataset.l;clearLayer();radar()};
+    $('zin').onclick=()=>zoomTo(fsZoom+1);$('zout').onclick=()=>zoomTo(fsZoom-1);
     $('home_').onclick=()=>{view=null;closeSpot();radar()};
     $('spots').onclick=()=>openSheet()}
-  else{const f=$('fs');mapLayer=null;view=null;closeSpot();clearLayer();$('radar').insertBefore(map,$('radar').querySelector('.credit'));f.remove()}
+  else{const f=$('fs');mapLayer=null;view=null;fsZoom=7;closeSpot();clearLayer();$('radar').insertBefore(map,$('radar').querySelector('.credit'));f.remove()}
   document.documentElement.style.overflow=open?'hidden':'';document.documentElement.classList.toggle('fson',open);if(open)clearLayer();radar();
 }
 addEventListener('click',e=>{if(e.target.closest('#radar #map')&&!e.target.closest('#bar,#key'))radarFull(true)});
 async function radar(){
   // in the continental US: NOAA's own NEXRAD radar, one street-level step closer, looping the last 50 minutes
   const mid=$('fs')&&view||place,us=mid.lat>24&&mid.lat<50&&mid.lon>-126&&mid.lon<-66;
-  const layer=layerNow(),wind=layer==='wind',flat=layer!=='rain',Z=$('fs')||!us||flat?7:8,n=2**Z,x=(mid.lon+180)/360*n,la=mid.lat*Math.PI/180,yy=(1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n;
+  const layer=layerNow(),wind=layer==='wind',flat=layer!=='rain',Z=$('fs')?fsZoom:!us||flat?7:8,n=2**Z,x=(mid.lon+180)/360*n,la=mid.lat*Math.PI/180,yy=(1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n;
   const box=$('radar');
   if(!box.firstChild)box.innerHTML='<div class="title">Radar and maps</div><div id="map"><div class="layer" id="base"></div><div class="layer" id="wet" style="opacity:.72"></div><div class="pin"></div><div id="when"></div></div><div class="credit" id="credit"></div>';
   const full=!!$('fs'),rx=full?Math.max(1,Math.ceil(innerWidth/512)):1,ry=full?Math.max(1,Math.ceil(innerHeight/512)):1,nx=2*rx+1,ny=2*ry+1;
@@ -1365,7 +1390,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=79;
+const APPVER=80;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
