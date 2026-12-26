@@ -247,9 +247,9 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 102</footer>
+<footer id="foot">Version 103</footer>
 </main>
-<div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
+<div id="sheet" hidden><div class="wrap"><div class="top"><div id="favh" hidden style="flex:1;font-weight:600;font-size:22px;color:#fff;padding:8px 6px">Favorites</div><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
 <div id="stick"></div>
 <nav><div id="pages"></div><button id="here" aria-label="Locations"><svg viewBox="0 0 24 24"><path d="M2 5h20M2 12h8M2 19h8M17 21c-3-3-4-5-4-6.500a4 4 0 0 1 8 0c0 1.500-1 3.500-4 6.500z"/></svg></button><button id="find" aria-label="Search city"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="7.500"/><path d="M16 16l5.500 5.500"/></svg></button></nav>
@@ -1550,15 +1550,15 @@ P.onpointerup=P.onpointercancel=e=>{if(from===null)return;from=null;if(!moved)re
   if(e.type==='pointerup'&&!near.classList.contains('on'))near.click();else dots()};
 P.ontouchstart=P.ontouchmove=e=>e.stopPropagation()}
 $('pages').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.p;
-  if(i===-2){const o=$('favs');if(o)return o.remove();const f=places().map((p,i)=>[p,i]).filter(a=>isFav(a[0]));
-    document.body.insertAdjacentHTML('beforeend',`<div id="favs" style="position:fixed;left:24px;right:24px;bottom:96px;z-index:30;border-radius:26px;padding:6px 0;background:rgba(40,60,95,.94);color:#fff">${f.map(([p,i])=>`<div data-i="${i}" style="display:flex;justify-content:space-between;padding:14px 22px;font-weight:600"><span>${esc(p.name)}</span><span>${degOf(p)}</span></div>`).join('')||'<div style="padding:14px 22px">Tap a heart next to a saved place</div>'}</div>`);
-    f.forEach(([p,i])=>degNow(p).then(v=>{const el=document.querySelector(`#favs [data-i="${i}"] span+span`);if(el&&Number.isFinite(v))el.textContent=v+'°'}).catch(()=>{}));
-    $('favs').onclick=e=>{const r=e.target.closest('[data-i]');if(r){$('favs').remove();pick(places()[+r.dataset.i])}};return}
+  if(i===-2){openSheet(false,true);return}
   scrollTo(0,0);
   if(i<0){follow=true;set('wxfollow',true);dots();locate()}else{const p=places()[i];follow=false;set('wxfollow',false);place={lat:p.lat,lon:p.lon,name:p.name};set('wxplace',place);dots();load()}};
 addEventListener('scroll',()=>{$('stick').innerHTML=`${esc($('place').textContent)}<span>${$('temp').textContent} ${esc($('cond').textContent)}</span>`;$('stick').classList.toggle('on',scrollY>150)},{passive:true});
+let favView=false;
 function home(){
   shown=places();
+  if(favView){const f=shown.map((p,i)=>isFav(p)?row(p,i,true):'').join('');
+    $('found').innerHTML=f?`<div class="glass" id="mine">${f}</div>`:'<div class="glass"><div class="none">No favorites yet. Search a city and tap its heart.</div></div>';fillDegs();return}
   $('found').innerHTML=`<div class="glass"><div class="pl"><button class="go" data-here="1">⌖ Use my location<small>${follow?'Following you now':'Follow where you are'}</small></button></div></div>`+
     (shown.length?`<div class="glass" id="mine">${shown.map((p,i)=>row(p,i,true)).join('')}</div>`:'');
   fillDegs();
@@ -1578,7 +1578,8 @@ const drop=e=>{if(e.pointerId!==d.id)return;stop();const c=d;d=null;if(!c.rows)r
   // settle into the gap, then save the new order
   c.line.classList.add('settle');c.line.style.transform=`translateY(${(c.to-c.i)*c.h}px)`;
   setTimeout(()=>{held=false;const rows=c.rows.slice();rows.splice(c.to,0,...rows.splice(c.i,1));
-    set('wxlist',rows.map(r=>shown[+r.querySelector('.go').dataset.i]));home();beadAt=null;dots()},220)};
+    const order=rows.map(r=>shown[+r.querySelector('.go').dataset.i]);let k=0; // on the favorites sheet only the favorites trade places
+      set('wxlist',favView?shown.map(p=>isFav(p)?order[k++]:p):order);home();beadAt=null;dots()},220)};
 F.addEventListener('pointerdown',e=>{const line=e.target.closest('#mine .pl');if(!line||d||held||!e.isPrimary||e.target.closest('.x'))return;
   d={id:e.pointerId,x:e.clientX,y:e.clientY,line,box:line.parentNode};
   addEventListener('pointermove',move);addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
@@ -1587,8 +1588,7 @@ F.addEventListener('touchmove',e=>{if(held)e.preventDefault()},{passive:false});
 F.addEventListener('contextmenu',e=>e.preventDefault());
 // letting go of a carried place must not open it
 F.addEventListener('click',e=>{if(held){e.stopImmediatePropagation();e.preventDefault()}},true)}
-addEventListener('pointerdown',e=>{const o=$('favs');if(o&&!e.target.closest('#favs,.fav'))o.remove()});
-function openSheet(typing){$('sheet').hidden=false;$('q').value='';home();if(typing)$('q').focus()}
+function openSheet(typing,fav){favView=!!fav;$('q').hidden=favView;$('favh').hidden=!favView;$('sheet').hidden=false;$('q').value='';home();if(typing)$('q').focus()}
 function closeSheet(){dots();$('q').blur();$('sheet').hidden=true;clearTimeout(timer);hunt++}
 function pick(p){
   follow=false;set('wxfollow',false);place={lat:p.lat,lon:p.lon,name:p.name};set('wxplace',place);
@@ -1659,7 +1659,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=102;
+const APPVER=103;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
