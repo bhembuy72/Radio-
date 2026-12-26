@@ -190,7 +190,7 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 83</footer>
+<footer id="foot">Version 84</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -550,13 +550,13 @@ function walkIn(){
     const d=parseFloat(a.getAttribute('dur')),b=parseFloat(a.getAttribute('begin'))||0;
     a.setAttribute('repeatCount',Math.max(1,Math.floor((7-b)/d)))});
   if(windy)w.querySelector('svg').insertAdjacentHTML('beforeend','<g opacity="0"><animate attributeName="opacity" begin="5.6s" dur="1.2s" values="0;1" fill="freeze"/>'+
-    [[6,52,-25,'#7fae6a'],[92,88,35,'#e0a04a'],[14,128,60,'#d9793c'],[96,146,-40,'#5f9a7a'],[20,179,8,'#e0a04a'],[84,181,-10,'#9cbf6a']]
+    [[92,88,35,'#e0a04a'],[14,128,60,'#d9793c'],[84,181,-10,'#9cbf6a']]
     .map(([x,y,r,c])=>`<path transform="translate(${x} ${y}) rotate(${r})" d="M-6 0Q0-6 7 0Q0 5-6 0z" fill="${c}"/>`).join('')+'</g>');
   // U is the share of the time spent walking: an even stride that eases to a stop, feet matched to the ground
-  const cold_=!wet&&q('scf'),W=1350,T=cold_?5200:q('btl')?3900:W,rad=Math.PI/180;let el=0,was;
+  const cold_=!wet&&q('scf'),W=1350,T=cold_?5200:q('btl')?3900:q('phn')?3300:W,rad=Math.PI/180;let el=-650,was;
   // the radar holds its heavy drawing until the walk is over, so it can't make the steps stutter
   const U=W/T;w.style.opacity=0;
-  window.walkEnds=performance.now()+W+200;
+  window.walkEnds=performance.now()+W+850;
   // footsteps are planned on the ground first and the legs are bent to reach them, so a planted foot never slides.
   // L is one step, in the drawing's own units; the two ends say where each foot stands once the walk is over
   const size=q('thN').parentNode.getScreenCTM(),kx=Math.hypot(size.a,size.b)||1,L=40,endA=windy?11:3,endB=windy?-15:-3;
@@ -578,10 +578,10 @@ function walkIn(){
   const frame=t=>{
     // a late frame only pauses the walk for a moment; it never makes the person jump ahead
     el+=was===undefined?0:Math.max(0,Math.min(34,t-was));was=t;
-    const u=Math.min(1,el/T),s=Math.min(1,u/U),a=.45,v=2/(1+a),p=s<a?v*s:v*a+v*(s-a)-v*(s-a)**2/(2*(1-a));
+    const u=Math.min(1,Math.max(0,el)/T),s=Math.min(1,u/U),a=.45,v=2/(1+a),p=s<a?v*s:v*a+v*(s-a)-v*(s-a)**2/(2*(1-a));
     const fade=Math.min(1,(1-s)/(1-a)),amp=ss(fade),X=far*p,x=(far-X)*kx;
     // the hips dip a little as the weight passes from one foot to the other
-    w.style.opacity=Math.min(1,el/350);
+    w.style.opacity=Math.max(0,Math.min(1,el/350));
     const j=Math.min(steps,Math.floor(X/L)+1),r=clamp((X-(j-1)*L)/(j<steps?L:far-(j-1)*L)),
       high=(j<steps?77+2.4*Math.sin(Math.PI*r)**2:77+2.85*ss(r))-(windy?1.4:0),
       feet=[foot(0,X),foot(1,X)];
@@ -590,7 +590,8 @@ function walkIn(){
       bend=2*Math.acos(reach/80)/rad,th=Math.atan2(ahead,down)/rad+bend/2;
       rot('th'+leg,th,52,96);rot('sh'+leg,-bend,52,136);
       // the shoe stays level with the ground, whatever the shin is doing, and rolls from heel to toe
-      const tip=feet[i].tip;q('sh'+leg).querySelector('.ft').setAttribute('transform',`rotate(${bend-th} 52 176) rotate(${tip} ${tip>0?56:43} 181)`);
+      const tip=feet[i].tip;const shoe_=q('sh'+leg).querySelector('.ft'),tall=shoe_.querySelector('path').getBBox().y<168;
+      shoe_.setAttribute('transform',`rotate(${(bend-th)*(tall?.25:1)} 52 ${tall?164:172})`+(tall?'':` rotate(${tip} ${tip>0?56:43} 181)`));
       const sd=q('sd'+leg);sd.setAttribute('cx',49-ahead);sd.setAttribute('opacity',1-feet[i].up/8)});
     q('rig').setAttribute('transform',`translate(0 ${80-high}) rotate(${windy?-5:0} 52 181)`);
     // the arms swing opposite to the legs
@@ -606,16 +607,17 @@ function walkIn(){
         pose=mix(mix([pose[0]*.4,30],[88,119],up),[5,30],down);tilt=15*ease(.36,.48)*(1-ease(.6,.7));
         rot('btl',138*sip-30*(1-sip)-pose[0]-pose[1],52,101)}
       else if(q('phn')){ // reach into the pocket, bring the phone up in front of the chest, look down at it
-        const sc=q('scf'),up=sc?ease(.8,.95):ease(.55,.82);
+        const sc=q('scf'),up=sc?ease(.8,.95):ease(.55,.82);let snap=0;
         if(sc){ // cold days: take the loose end, swing it up past the chin and let it fall over the shoulder
           const th=ease(.53,.66);
           pose=mix(mix(pose,[-35,108],ease(.4,.51)),[24,160],th);pose=mix(pose,[-6,42],ease(.67,.8));
           pose=mix(pose,[-4,120],ease(.82,.96));
           tilt=7*ease(.54,.63)*(1-ease(.68,.78))-15*ease(.87,1);
           scarf_(sc,u,pose,t)}
-        else{pose=[-4,120];tilt=-9}
+        else{const lift=ss(clamp((el-1700)/500))*(1-ss(clamp((el-2800)/500)));
+          pose=mix([-4,120],[68,92],lift);tilt=-9+17*lift;snap=28*lift}
         q('phn').setAttribute('opacity',sc&&u<.79?0:1);
-        rot('phn',(-pose[0]-pose[1]-38)*(sc?up:1),52,101)} // screen turned up toward the face
+        rot('phn',(-pose[0]-pose[1]-38+snap)*(sc?up:1),52,101)} // screen turned up toward the face
       
       rot('upN',pose[0],52,50);rot('foN',pose[1],52,76);rot('head',tilt,53,43)}
     w.style.transform=`translateX(${x}px)`;
@@ -1446,7 +1448,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=83;
+const APPVER=84;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
