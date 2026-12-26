@@ -88,6 +88,7 @@ nav button{background:none;border:0;width:44px;height:44px;color:#fff}nav svg{wi
 .frost,#sheet{position:fixed;inset:0;z-index:20;overflow-y:auto;background:rgba(20,35,70,.30);-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);padding:calc(env(safe-area-inset-top) + 16px) 14px calc(env(safe-area-inset-bottom) + 24px);animation:sheetin .28s ease-out}
 @keyframes sheetin{from{opacity:0;transform:translateY(24px)}}
 .frost .wrap,#sheet .wrap{max-width:460px;margin:0 auto}
+#sheet{overscroll-behavior:none;animation:sheetup .34s cubic-bezier(.25,1,.4,1)}@keyframes sheetup{from{transform:translateY(100%)}}
 #sheet .top{display:flex;gap:10px;align-items:center}
 #q{flex:1;min-width:0;font:17px inherit;font-family:inherit;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);border-radius:22px;padding:11px 18px;outline:0}
 #q::placeholder{color:rgba(255,255,255,.65)}
@@ -310,7 +311,7 @@ function newMan(who,P,top,bare,cold){
     :cap?'<path d="M212 752Q200 570 370 515Q470 490 575 508Q745 545 782 712Q680 705 630 735Q420 752 212 752Z" fill="#23456f"/><path d="M745 645Q850 668 915 748Q830 752 750 712Z" fill="#23456f"/><path d="M760 706Q840 728 915 748Q830 752 750 712Z" fill="rgba(0,0,0,.28)"/>'+`<path d="M232 752Q250 668 318 690Q352 710 356 746Z" fill="${hr}"/>`
     :`<path d="M212 752Q200 615 345 570Q520 525 665 590Q765 640 785 760Q720 740 640 725Q420 720 212 752Z" fill="${hr}"/>`;
   const under=cold||cap;
-  return `<g id="ref" transform="translate(52 181) scale(.22) translate(-335 -813)"><clipPath id="nmp"><path d="${PANTS}"/></clipPath><clipPath id="nmw"><path d="M256 0H700V900H256z"/></clipPath><ellipse cx="385" cy="813" rx="145" ry="10" fill="#0a1428" opacity=".4"/>
+  return `<g id="ref" data-bush="1" transform="translate(52 181) scale(.22) translate(-335 -813)"><clipPath id="nmp"><path d="${PANTS}"/></clipPath><clipPath id="nmw"><path d="M256 0H700V900H256z"/></clipPath><ellipse cx="385" cy="813" rx="145" ry="10" fill="#0a1428" opacity=".4"/>
   <g id="rlF" data-p="345 385">${pa(DARK,'#1d1d1d')}${pa(SHOE,'#7e3a26')}${legs}<path d="${PANTS}" fill="${dk}"/></g>
   <g id="rlN" data-p="325 385" data-short="1">${pa('M306 755H338V780H306z','#222')}${pa(near,'#a04c30')}${legs}</g>
   <g id="rtop" data-b="-5">${pa('M279 376Q322 358 374 368L374 390L279 392Z',pn)}
@@ -358,7 +359,7 @@ function person(feel,code,day,wind){
  {shape:'belly',size:[1.5, 1.32, 0.98],f:0,b:3,h:2,s:['#6f442c','#5a3521'],hair:'#14100e',beard:1,phones:1,rain:'#d26a1f',snow:'#2e3f57',cold:'#8a5a1f',mild:'#a5452f',warm:'#2e6b9e',hot:'#f1e3a8',windy:'#47506b',pants:'#33363f',hat:'#23262f',scarf:'#4f9a8a',umb:['#2c2c54','#3b3b70']},
  {bare:1,shape:'hourglass',size:[1.16, 1.1, 1.06],f:1,b:1,h:1,s:['#d9a585','#bd8a6c'],hair:'#a8431f',rain:'#3f7fb5',snow:'#b23a52',cold:'#2f5d55',mild:'#4a5fa0',warm:'#d9636f',hot:'#cdeee4',windy:'#7a4a8f',pants:'#3f5573',hat:'#4b3a86',scarf:'#f2efe8',umb:['#24534a','#306d61']},
  {shape:'belly',size:[1.52, 1.3, 0.92],f:0,b:2,h:0,s:['#e3ae8c','#c58f70'],hair:'#b9b5ad',beard:1,bald:1,glasses:1,rain:'#4d5a2e',snow:'#7a2f2f',cold:'#4a3f35',mild:'#35607a',warm:'#6f7f4a',hot:'#e8e2d0',windy:'#2d4a3e',pants:'#4b4e58',hat:'#5b4a3a',scarf:'#b5533c',umb:['#3a3a3a','#4e4e4e']}],
- who=kind(code)==='snow'?1:wind>=18&&feel<68&&!['rain','storm','snow'].includes(kind(code))?0:window.WHO!==undefined?window.WHO:[0,1,3,5][(new Date().getDate()+(window.TURN||0))%4],P=CAST[who],fem=!!P.f,k=kind(code),stormy=k==='storm',style=stormy?-1:P.h,wet=k==='rain'||k==='storm',snowy=k==='snow',windy=wind>=18&&!wet&&!snowy&&feel<68,cold=!wet&&(feel<45||snowy),freezing=feel<45||snowy,hot=feel>=82&&!wet&&!snowy,warm=feel>=68&&!wet&&!snowy,dress=fem&&(hot||warm);
+ who=kind(code)==='snow'?1:wind>=18&&feel<68&&!['rain','storm','snow'].includes(kind(code))?0:window.WHO!==undefined?window.WHO:(['rain','storm'].includes(kind(code))?[0,2,3,5]:[0,1,3,5])[(new Date().getDate()+(window.TURN||0))%4],P=CAST[who],fem=!!P.f,k=kind(code),stormy=k==='storm',style=stormy?-1:P.h,wet=k==='rain'||k==='storm',snowy=k==='snow',windy=wind>=18&&!wet&&!snowy&&feel<68,cold=!wet&&(feel<45||snowy),freezing=feel<45||snowy,hot=feel>=82&&!wet&&!snowy,warm=feel>=68&&!wet&&!snowy,dress=fem&&(hot||warm);
   const nm=!fem&&!wet&&!snowy&&!windy&&!hot,nw=who===0&&!wet&&!snowy&&!windy&&!hot;
   const top=stormy?'#f5c518':wet?P.rain:snowy?P.snow:windy?'#e0913f':cold?P.cold:hot?P.hot:warm?P.warm:P.mild;
   const top2='#'+[1,3,5].map(k_=>Math.round(parseInt(top.slice(k_,k_+2),16)*(hot?.86:.78)).toString(16).padStart(2,'0')).join('');
@@ -488,7 +489,7 @@ function scene(code,day,sun){
 let outfit=null,walkRaf;
 function bush(){
   if(!outfit)return;const [feel,code,day,wind]=outfit;
-  // woman 1 in the cardigan always has her bush, whatever the hour or temperature (a little dimmer after dark)
+  // the new-look people always have their bush, whatever the hour or temperature (a little dimmer after dark)
   const hers=!!$('who').querySelector('[data-bush]');
   $('bush').hidden=!(hers||day&&code<=2&&feel>=55&&feel<=85&&wind<18)||$('who').classList.contains('object');
   $('bush').style.filter=day?'':'brightness(.62)';
@@ -1567,6 +1568,9 @@ function locate(fresh){
 // frosted glass panel: your places and search
 let shown=[],hunt=0,timer;
 const places=()=>get('wxlist',[{lat:40.856,lon:-73.2007,name:'Smithtown',area:'New York'}]);
+// a favorite closed with the x stays saved (gone), it just leaves the search list and the dots
+const listed=()=>places().filter(p=>!p.gone),same=(a,b)=>a.name===b.name&&a.area===b.area,
+  back=p=>set('wxlist',places().map(o=>same(o,p)?{...o,gone:0}:o)),tidy=()=>set('wxlist',places().filter(o=>!o.gone||isFav(o)));
 // the temperature beside each saved place, from the same forecast the main screen uses
 const degs=new Map(),degKey=p=>(+p.lat).toFixed(3)+','+(+p.lon).toFixed(3),degOf=p=>{const d=degs.get(degKey(p));return d?d.t+'°':''};
 async function degNow(p){
@@ -1580,9 +1584,9 @@ function fillDegs(){shown.forEach(async p=>{const k=degKey(p),old=degs.get(k);if
   for(const b of $('found').querySelectorAll('#mine .go')){const o=shown[+b.dataset.i];if(o&&degKey(o)===k)b.querySelector('.deg').textContent=v+'°'}})}
 const HP='M8 14.500C3 11 .5 8 .5 4.800C.5 2.500 2.300 1 4.400 1C6 1 7.300 2 8 3.300C8.700 2 10 1 11.600 1C13.700 1 15.500 2.500 15.500 4.800C15.500 8 13 11 8 14.500z',favs=()=>get('wxfav',[]),isFav=p=>favs().includes(p.name+'|'+p.area);
 const heart=on=>`<svg viewBox="0 0 16 16" width="17" height="17"><path d="${HP}" fill="${on?'#ff6b81':'none'}" stroke="${on?'#ff6b81':'#fff'}" stroke-width="1.500"/></svg>`;
-const row=(p,i,del)=>`<div class="pl"><button class="go" data-i="${i}"><span>${esc(p.name)}<small>${esc(p.area||'')}</small></span>${del?`<em class="deg">${degOf(p)}</em>`:''}</button>${del?`<button class="x hrt" data-f="${i}" aria-label="Favorite">${heart(isFav(p))}</button><span class="grip" aria-label="Drag to move">≡</span><button class="x" data-x="${i}" aria-label="Remove">×</button>`:''}</div>`;
+const row=(p,i,del)=>`<div class="pl"><button class="go" data-i="${i}"><span>${esc(p.name)}<small>${esc(p.area||'')}</small></span>${del?`<em class="deg">${degOf(p)}</em>`:''}</button>${del?`<button class="x hrt" data-f="${i}" aria-label="Favorite">${heart(isFav(p))}</button><span class="grip" aria-label="Drag to move">≡</span>${favView?'':`<button class="x" data-x="${i}" aria-label="Remove">×</button>`}`:''}</div>`;
 function dots(){
-  const list=places().slice(0,6),at_=(p)=>!follow&&p.name===place.name;
+  const list=listed().slice(0,6),at_=(p)=>!follow&&p.name===place.name;
   $('pages').innerHTML=`<span class="pill"><button class="fav" data-p="-2" aria-label="Favorites">${heart(true)}</button><button data-p="-1" class="${follow?'on':''}" aria-label="My location"><svg viewBox="0 0 12 16" style="opacity:${follow?1:.4}"><path d="M6 0a6 6 0 0 1 6 6c0 4-6 10-6 10S0 10 0 6a6 6 0 0 1 6-6zm0 4a2 2 0 1 0 0 4a2 2 0 0 0 0-4z"/></svg></button>`+list.map((p,i)=>`<button data-p="${i}" class="${at_(p)?'on':''}" aria-label="${esc(p.name)}"><i></i></button>`).join('')+'<b></b></span>';
   const on=$('pages').querySelector('button.on'),bead=$('pages').querySelector('b');
   if(!on){bead.hidden=true;return}
@@ -1605,11 +1609,11 @@ P.ontouchstart=P.ontouchmove=e=>e.stopPropagation()}
 $('pages').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.p;
   if(i===-2){openSheet(false,true);return}
   scrollTo(0,0);
-  if(i<0){follow=true;set('wxfollow',true);dots();locate()}else{const p=places()[i];follow=false;set('wxfollow',false);place={lat:p.lat,lon:p.lon,name:p.name};set('wxplace',place);dots();load()}};
+  if(i<0){follow=true;set('wxfollow',true);dots();locate()}else{const p=listed()[i];follow=false;set('wxfollow',false);place={lat:p.lat,lon:p.lon,name:p.name};set('wxplace',place);dots();load()}};
 addEventListener('scroll',()=>{$('stick').innerHTML=`${esc($('place').textContent)}<span>${$('temp').textContent} ${esc($('cond').textContent)}</span>`;$('stick').classList.toggle('on',scrollY>150)},{passive:true});
 let favView=false;
 function home(){
-  shown=places();
+  shown=favView?places():listed();
   if(favView){const f=shown.map((p,i)=>isFav(p)?row(p,i,true):'').join('');
     $('found').innerHTML=f?`<div class="glass" id="mine">${f}</div>`:'<div class="glass"><div class="none">No favorites yet. Search a city and tap its heart.</div></div>';fillDegs();return}
   $('found').innerHTML=`<div class="glass"><div class="pl"><button class="go" data-here="1">⌖ Use my location<small>${follow?'Following you now':'Follow where you are'}</small></button></div></div>`+
@@ -1632,7 +1636,7 @@ const drop=e=>{if(e.pointerId!==d.id)return;stop();const c=d;d=null;if(!c.rows)r
   c.line.classList.add('settle');c.line.style.transform=`translateY(${(c.to-c.i)*c.h}px)`;
   setTimeout(()=>{held=false;const rows=c.rows.slice();rows.splice(c.to,0,...rows.splice(c.i,1));
     const order=rows.map(r=>shown[+r.querySelector('.go').dataset.i]);let k=0; // on the favorites sheet only the favorites trade places
-      set('wxlist',favView?shown.map(p=>isFav(p)?order[k++]:p):order);home();beadAt=null;dots()},220)};
+      set('wxlist',favView?shown.map(p=>isFav(p)?order[k++]:p):[...order,...places().filter(p=>p.gone)]);home();beadAt=null;dots()},220)};
 F.addEventListener('pointerdown',e=>{const line=e.target.closest('#mine .pl');if(!line||d||held||!e.isPrimary||e.target.closest('.x'))return;
   d={id:e.pointerId,x:e.clientX,y:e.clientY,line,box:line.parentNode};
   addEventListener('pointermove',move);addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
@@ -1641,13 +1645,36 @@ F.addEventListener('touchmove',e=>{if(held)e.preventDefault()},{passive:false});
 F.addEventListener('contextmenu',e=>e.preventDefault());
 // letting go of a carried place must not open it
 F.addEventListener('click',e=>{if(held){e.stopImmediatePropagation();e.preventDefault()}},true)}
-function openSheet(typing,fav){favView=!!fav;$('q').hidden=favView;$('favh').hidden=!favView;$('sheet').hidden=false;$('q').value='';home();if(typing)$('q').focus()}
-function closeSheet(){dots();$('q').blur();$('sheet').hidden=true;clearTimeout(timer);hunt++}
+function openSheet(typing,fav){favView=!!fav;$('q').hidden=favView;$('favh').hidden=!favView;$('sheet').hidden=false;$('q').value='';const sh=$('sheet');sh.style.transform=sh.style.transition=sh.style.animation='';sh.scrollTop=0;document.documentElement.style.overflow='hidden';home();if(typing)$('q').focus()}
+function closeSheet(){document.documentElement.style.overflow='';dots();$('q').blur();$('sheet').hidden=true;clearTimeout(timer);hunt++}
 function pick(p){
   follow=false;set('wxfollow',false);place={lat:p.lat,lon:p.lon,name:p.name};set('wxplace',place);
-  if(!places().some(o=>o.name===p.name&&o.area===p.area))set('wxlist',[p,...places()].slice(0,8));
+  if(!places().some(o=>same(o,p)))set('wxlist',[p,...places()].slice(0,8));else back(p);
   view=null;closeSpot();closeSheet();scrollTo(0,0);load();
 }
+{const S=$('sheet');let g=null;
+S.addEventListener('touchstart',e=>{const t=e.touches[0];
+  g=e.touches.length>1||e.target.closest('.grip')?null:{y:t.clientY,x:t.clientX,drag:false,by:0,last:t.clientY,at:e.timeStamp,v:0};
+  S.style.transition='';S.style.animation='none'},{passive:true});
+S.addEventListener('touchmove',e=>{
+  if(!g||S.querySelector('.moving'))return; // a place being carried keeps the finger
+  const t=e.touches[0],dy=t.clientY-g.y,dx=t.clientX-g.x;
+  if(!g.drag){
+    if(Math.hypot(dx,dy)<6){if(e.cancelable)e.preventDefault();return}
+    // a long list still scrolls; only past its top or bottom does the panel itself move
+    const long=S.scrollHeight>S.clientHeight+1,edge=dy>0?S.scrollTop<=0:S.scrollTop+S.clientHeight>=S.scrollHeight-1;
+    if(long&&!edge){g=null;return}
+    g.drag=true}
+  if(e.cancelable)e.preventDefault(); // never let the weather underneath scroll
+  if(e.timeStamp>g.at)g.v=(t.clientY-g.last)/(e.timeStamp-g.at);g.last=t.clientY;g.at=e.timeStamp;
+  g.by=dy;S.style.transform=`translateY(${dy>0?dy:-60*(1-Math.exp(dy/160))}px)`},{passive:false});
+const end=e=>{if(!g)return;const c=g;g=null;if(!c.drag)return;
+  const flick=e.timeStamp-c.at<80?c.v:0;
+  if(e.type==='touchend'&&c.by>0&&(flick>.5||c.by>S.clientHeight*.25&&flick>-.1)){
+    S.style.transition='transform .24s cubic-bezier(.4,0,.8,.6)';S.style.transform=`translateY(${S.clientHeight+40}px)`;
+    setTimeout(()=>{closeSheet();S.style.transform=S.style.transition=''},240)}
+  else{S.style.transition='transform .42s cubic-bezier(.3,1.4,.5,1)';S.style.transform=''}};
+S.addEventListener('touchend',end);S.addEventListener('touchcancel',end)}
 $('here').onclick=()=>openSheet(false);
 $('find').onclick=()=>openSheet(true);
 $('done').onclick=closeSheet;
@@ -1657,9 +1684,10 @@ $('found').onclick=e=>{
   else if(b.dataset.s!==undefined){const p=shown[+b.dataset.s],k=p.name+'|'+p.area,on=!isFav(p);
     set('wxfav',on?[...favs(),k]:favs().filter(x=>x!==k));
     if(on&&!places().some(o=>o.name===p.name&&o.area===p.area)){const l=[...places(),p];if(l.length>8){let n=l.length-2;while(n>0&&isFav(l[n]))n--;l.splice(n,1)}set('wxlist',l)}
+    if(on)back(p);else tidy();
     b.innerHTML=heart(on);dots()}
-  else if(b.dataset.f!==undefined){const p=shown[+b.dataset.f],k=p.name+'|'+p.area;set('wxfav',isFav(p)?favs().filter(x=>x!==k):[...favs(),k]);home()}
-  else if(b.dataset.x!==undefined){const g=places()[+b.dataset.x];set('wxfav',favs().filter(x=>x!==g.name+'|'+g.area));set('wxlist',places().filter((p,i)=>i!==+b.dataset.x));home();dots()}
+  else if(b.dataset.f!==undefined){const p=shown[+b.dataset.f],k=p.name+'|'+p.area;set('wxfav',isFav(p)?favs().filter(x=>x!==k):[...favs(),k]);tidy();home();dots()}
+  else if(b.dataset.x!==undefined){const g=shown[+b.dataset.x];set('wxlist',isFav(g)?places().map(o=>same(o,g)?{...o,gone:1}:o):places().filter(o=>!same(o,g)));home();dots()}
   else pick(shown[+b.dataset.i]);
 };
 $('q').oninput=()=>{
@@ -1712,7 +1740,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=108;
+const APPVER=109;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
