@@ -330,7 +330,7 @@ function newMan(who,P,top,bare,cold){
 // woman 1, traced from his picture of the woman in the long coat (mild, warm and cold)
 function newWoman(P,cold){
   const sk=P.s[0],hr='#1d1517',coat='#465787',dk='#3b4a74',p=(d,f)=>`<path d="${d}" fill="${f}"/>`;
-  return `<g id="ref" transform="translate(52 181) scale(.134) translate(-500 -1400)"><ellipse cx="500" cy="1400" rx="260" ry="18" fill="#0a1428" opacity=".35"/>
+  return `<g id="ref" data-bush="1" transform="translate(52 181) scale(.134) translate(-500 -1400)"><ellipse cx="500" cy="1400" rx="260" ry="18" fill="#0a1428" opacity=".35"/>
   <g id="rlF" data-p="405 730">${p('M355 710H445L452 1060L505 1200L510 1282H398L378 1100L366 880Z','#b9b0a8')}${p('M430 1276H500L505 1340Q522 1355 511 1390L366 1393Q350 1366 385 1346Q416 1335 432 1322Z','#5f3d2e')}</g>
   <g id="rlN" data-p="420 730" data-short="1">${p('M378 712H452L466 960L575 1052L646 1280H536L480 1150L440 1045L400 880Z','#d1c7bf')}${p('M556 1276H626L642 1345Q670 1392 644 1399L505 1403Q483 1376 520 1356Q551 1342 566 1322Z','#6b4028')}</g>
   <g id="rtop" data-b="-7">${p('M352 690H448L456 790L364 800Z','#c9bfb7')}
@@ -358,7 +358,7 @@ function person(feel,code,day,wind){
  {shape:'belly',size:[1.5, 1.32, 0.98],f:0,b:3,h:2,s:['#6f442c','#5a3521'],hair:'#14100e',beard:1,phones:1,rain:'#d26a1f',snow:'#2e3f57',cold:'#8a5a1f',mild:'#a5452f',warm:'#2e6b9e',hot:'#f1e3a8',windy:'#47506b',pants:'#33363f',hat:'#23262f',scarf:'#4f9a8a',umb:['#2c2c54','#3b3b70']},
  {bare:1,shape:'hourglass',size:[1.16, 1.1, 1.06],f:1,b:1,h:1,s:['#d9a585','#bd8a6c'],hair:'#a8431f',rain:'#3f7fb5',snow:'#b23a52',cold:'#2f5d55',mild:'#4a5fa0',warm:'#d9636f',hot:'#cdeee4',windy:'#7a4a8f',pants:'#3f5573',hat:'#4b3a86',scarf:'#f2efe8',umb:['#24534a','#306d61']},
  {shape:'belly',size:[1.52, 1.3, 0.92],f:0,b:2,h:0,s:['#e3ae8c','#c58f70'],hair:'#b9b5ad',beard:1,bald:1,glasses:1,rain:'#4d5a2e',snow:'#7a2f2f',cold:'#4a3f35',mild:'#35607a',warm:'#6f7f4a',hot:'#e8e2d0',windy:'#2d4a3e',pants:'#4b4e58',hat:'#5b4a3a',scarf:'#b5533c',umb:['#3a3a3a','#4e4e4e']}],
- who=kind(code)==='snow'?1:wind>=18&&feel<68&&!['rain','storm','snow'].includes(kind(code))?0:window.WHO!==undefined?window.WHO:[0,1,2,3,5][(new Date().getDate()+(window.TURN||0))%5],P=CAST[who],fem=!!P.f,k=kind(code),stormy=k==='storm',style=stormy?-1:P.h,wet=k==='rain'||k==='storm',snowy=k==='snow',windy=wind>=18&&!wet&&!snowy&&feel<68,cold=!wet&&(feel<45||snowy),freezing=feel<45||snowy,hot=feel>=82&&!wet&&!snowy,warm=feel>=68&&!wet&&!snowy,dress=fem&&(hot||warm);
+ who=kind(code)==='snow'?1:wind>=18&&feel<68&&!['rain','storm','snow'].includes(kind(code))?0:window.WHO!==undefined?window.WHO:[0,1,3,5][(new Date().getDate()+(window.TURN||0))%4],P=CAST[who],fem=!!P.f,k=kind(code),stormy=k==='storm',style=stormy?-1:P.h,wet=k==='rain'||k==='storm',snowy=k==='snow',windy=wind>=18&&!wet&&!snowy&&feel<68,cold=!wet&&(feel<45||snowy),freezing=feel<45||snowy,hot=feel>=82&&!wet&&!snowy,warm=feel>=68&&!wet&&!snowy,dress=fem&&(hot||warm);
   const nm=!fem&&!wet&&!snowy&&!windy&&!hot,nw=who===0&&!wet&&!snowy&&!windy&&!hot;
   const top=stormy?'#f5c518':wet?P.rain:snowy?P.snow:windy?'#e0913f':cold?P.cold:hot?P.hot:warm?P.warm:P.mild;
   const top2='#'+[1,3,5].map(k_=>Math.round(parseInt(top.slice(k_,k_+2),16)*(hot?.86:.78)).toString(16).padStart(2,'0')).join('');
@@ -488,7 +488,10 @@ function scene(code,day,sun){
 let outfit=null,walkRaf;
 function bush(){
   if(!outfit)return;const [feel,code,day,wind]=outfit;
-  $('bush').hidden=!(day&&code<=2&&feel>=55&&feel<=85&&wind<18)||$('who').classList.contains('object');
+  // woman 1 in the cardigan always has her bush, whatever the hour or temperature (a little dimmer after dark)
+  const hers=!!$('who').querySelector('[data-bush]');
+  $('bush').hidden=!(hers||day&&code<=2&&feel>=55&&feel<=85&&wind<18)||$('who').classList.contains('object');
+  $('bush').style.filter=day?'':'brightness(.62)';
 }
 // some weather gets a picture instead of a person
 function artFor(code,day,feel,wind){
@@ -1709,7 +1712,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=107;
+const APPVER=108;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
