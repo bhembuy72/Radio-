@@ -58,7 +58,18 @@ nav{font-size:15px}nav button{padding:18px}
 @keyframes fall{to{transform:translate(30px,105vh) rotate(200deg)}}
 @media(prefers-reduced-motion:reduce){.flake{display:none}}
 #list li{-webkit-touch-callout:none}
-#list li.drag{background:#333;border-radius:12px;transform:scale(1.03)}
+#list.moving li{transition:transform .2s ease}
+#list .grip{display:flex;align-items:center;justify-content:center}
+#list .grip svg{width:22px;height:22px;pointer-events:none}
+#list.arranging .grip{touch-action:none}
+#list li.donerow{position:sticky;bottom:0;z-index:3;background:#1c1c1c}
+#rowmenu{position:fixed;inset:0;z-index:60}
+#rowmenu .card{position:absolute;min-width:190px;border-radius:18px;overflow:hidden;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid rgba(255,255,255,.22);box-shadow:0 14px 34px rgba(0,0,0,.5);animation:pop .16s ease-out}
+#rowmenu button{display:block;width:100%;text-align:left;background:none;border:0;color:#fff;font:inherit;font-size:17px;padding:15px 20px;margin:0}
+#rowmenu button+button{border-top:1px solid rgba(255,255,255,.18)}
+@keyframes pop{from{opacity:0;transform:scale(.92)}}
+#list li.drag{position:relative;z-index:2;background:#333;border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.55);transition:box-shadow .2s}
+#list li.drag.settle{transition:transform .22s ease,box-shadow .22s;box-shadow:0 0 0 rgba(0,0,0,0)}
 #now{font-size:15px}
 #drift{position:absolute;left:14px;right:14px;top:-11px;width:calc(100% - 28px);height:16px;pointer-events:none}
 #np{flex:none;height:180px;display:flex;align-items:stretch;gap:12px;padding:12px;overflow:hidden}
@@ -135,7 +146,8 @@ async function longIsland(){
   if($('a').paused)$('title').textContent=all.filter(x=>x.url).length+' of '+all.length+' can stream';
   else showName();
 }
-let drag=null,hold,start,dropped=0;
+let drag=null,hold,start,dropped=0,arranging=false;
+const LINES='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>';
 let region='New York',here=null,checked=0;
 try{region=localStorage.getItem('region')||region;here=JSON.parse(localStorage.getItem('here'))}catch(e){}
 function miles(s){
@@ -240,6 +252,8 @@ function draw(){
   if(s){$('num').textContent=s.f;$('dial').value=s.f;$('star').textContent=favs.includes(s.f)?'★':'☆'}
   needle();
   $('list').innerHTML='';
+  if(!onlyFavs)arranging=false;
+  $('list').classList.toggle('arranging',arranging);
   $('add').textContent=s&&favs.includes(s.f)?'In your favorites':'Add to favorites';
   const order=onlyFavs?favs.map(f=>all.findIndex(x=>x.f===f)).filter(n=>n>=0):all.map((x,n)=>n);
   if(onlyFavs&&!order.length){const li=document.createElement('li');li.textContent='No favorites yet. Pick a station on the dial, then tap Add to favorites.';li.style.cssText='padding:14px 4px;font-size:15px';$('list').append(li)}
@@ -259,19 +273,35 @@ function draw(){
     if(custom[x.f])b.textContent=custom[x.f]+' · '+x.f;
     li.append(b);
     if(onlyFavs){
-      const edit=document.createElement('button');
-      edit.textContent='✎';edit.setAttribute('aria-label','Rename '+x.f);
-      edit.onclick=()=>{
-        const v=prompt('Name for '+x.f,custom[x.f]||(area==='li'&&NAMES[x.f])||x.name);
-        if(v===null)return;
-        if(v.trim())custom[x.f]=v.trim();else delete custom[x.f];
-        try{localStorage.setItem('fmnames',JSON.stringify(custom))}catch(e){}
-        draw();if(n===i&&!$('a').paused)showName();
-      };
-      li.append(edit);
+      const grip=document.createElement('button');
+      grip.className='grip';grip.innerHTML=LINES;grip.setAttribute('aria-label',(arranging?'Move ':'Options for ')+x.f);
+      grip.onclick=()=>{if(!arranging)rowMenu(grip,x,n)};
+      li.append(grip);
     }
-    li.append(star);li.dataset.f=x.f;$('list').append(li);
+    if(!(onlyFavs&&arranging))li.append(star);li.dataset.f=x.f;$('list').append(li);
   });
+  if(arranging&&order.length){
+    const li=document.createElement('li'),done=document.createElement('button');li.className='donerow';
+    done.textContent='Done';done.style.cssText='width:100%;text-align:center';
+    done.onclick=()=>{arranging=false;draw()};li.append(done);$('list').append(li);
+  }
+}
+function rename(x,n){
+  const v=prompt('Name for '+x.f,custom[x.f]||(area==='li'&&NAMES[x.f])||x.name);
+  if(v===null)return;
+  if(v.trim())custom[x.f]=v.trim();else delete custom[x.f];
+  try{localStorage.setItem('fmnames',JSON.stringify(custom))}catch(e){}
+  draw();if(n===i&&!$('a').paused)showName();
+}
+function rowMenu(at,x,n){
+  const m=document.createElement('div'),card=document.createElement('div');m.id='rowmenu';card.className='card';
+  for(const [text,go] of [['Rearrange',()=>{arranging=true;draw()}],['Change name',()=>rename(x,n)]]){
+    const b=document.createElement('button');b.textContent=text;b.onclick=()=>{m.remove();go()};card.append(b)}
+  m.onclick=e=>{if(e.target===m)m.remove()};
+  m.append(card);document.body.append(m);
+  const r=at.getBoundingClientRect(),h=card.offsetHeight;
+  card.style.right=Math.max(12,innerWidth-r.right)+'px';
+  card.style.top=(r.bottom+h+12>innerHeight?r.top-h-6:r.bottom+6)+'px';
 }
 function needle(){const p=($('dial').value-86)/24;$('needle').style.left=`calc(28px + (100% - 56px) * ${p})`}
 $('dial').oninput=needle;needle();
@@ -647,27 +677,51 @@ function snow(){
 snow();
 document.addEventListener('visibilitychange',snow);
 const list=$('list');
+// hold a favorite to lift it, carry it to its new spot, let go and it drops in, like the weather app's places
+let move=null;
+function place(){
+  const {rows,i,h}=move;
+  // the list may have scrolled under the finger since the row was lifted
+  const by=Math.max(-i*h-12,Math.min((rows.length-1-i)*h+12,move.y-start[1]+list.scrollTop-move.top));
+  drag.style.transform=`translateY(${by}px) scale(1.04)`;
+  const to=move.to=Math.max(0,Math.min(rows.length-1,i+Math.round(by/h)));
+  rows.forEach((r,j)=>{if(r!==drag)r.style.transform=j>i&&j<=to?`translateY(${-h}px)`:j<i&&j>=to?`translateY(${h}px)`:''});
+}
+function lift(li){
+  const rows=[...list.querySelectorAll('li[data-f]')],i=rows.indexOf(li);
+  if(i<0)return;
+  drag=li;move={rows,i,to:i,y:start[1],top:list.scrollTop,h:rows.length>1?rows[1].offsetTop-rows[0].offsetTop:li.offsetHeight};
+  list.classList.add('moving');li.classList.add('drag');li.style.transform='scale(1.04)';
+  if(navigator.vibrate)navigator.vibrate(20);
+}
 function drop(){
   clearTimeout(hold);
-  if(!drag)return;
-  drag.classList.remove('drag');drag=null;dropped=Date.now();
-  const shown=[...list.querySelectorAll('li[data-f]')].map(li=>li.dataset.f);
-  let k=0;favs=favs.map(f=>shown.includes(f)?shown[k++]:f);
-  try{localStorage.setItem('fmfavs',JSON.stringify(favs))}catch(e){}
-  draw();
+  if(!drag||!move||move.done)return;
+  const {rows,i,to,h}=move;move.done=true;dropped=Date.now();
+  // settle into the gap, then save the new order
+  drag.classList.add('settle');drag.style.transform=`translateY(${(to-i)*h}px)`;
+  setTimeout(()=>{
+    const shown=rows.map(li=>li.dataset.f);shown.splice(to,0,...shown.splice(i,1));
+    let k=0;favs=favs.map(f=>shown.includes(f)?shown[k++]:f);
+    try{localStorage.setItem('fmfavs',JSON.stringify(favs))}catch(e){}
+    drag=move=null;dropped=Date.now();list.classList.remove('moving');
+    const at=list.scrollTop;draw();list.scrollTop=at;
+  },230);
 }
 list.addEventListener('pointerdown',e=>{
   const li=e.target.closest('li[data-f]');
-  if(!onlyFavs||!li)return;
+  if(!onlyFavs||!li||drag||!e.isPrimary)return;
+  if(arranging&&e.target.closest('.grip')){e.preventDefault();start=[e.clientX,e.clientY];lift(li);return}
+  if(e.target!==li&&e.target.closest('button')!==li.querySelector('button'))return;
   start=[e.clientX,e.clientY];clearTimeout(hold);
-  hold=setTimeout(()=>{drag=li;li.classList.add('drag');if(navigator.vibrate)navigator.vibrate(20)},400);
+  hold=setTimeout(()=>lift(li),300);
 });
 document.addEventListener('pointermove',e=>{
   if(!drag){if(start&&Math.hypot(e.clientX-start[0],e.clientY-start[1])>8)clearTimeout(hold);return}
+  if(!move||move.done)return;
   const b=list.getBoundingClientRect();
   if(e.clientY<b.top+30)list.scrollTop-=8;else if(e.clientY>b.bottom-30)list.scrollTop+=8;
-  const next=[...list.querySelectorAll('li[data-f]')].find(li=>{const q=li.getBoundingClientRect();return li!==drag&&e.clientY>=q.top&&e.clientY<=q.bottom});
-  if(next){const down=drag.compareDocumentPosition(next)&4;list.insertBefore(drag,down?next.nextSibling:next)}
+  move.y=e.clientY;place();
 });
 document.addEventListener('pointerup',drop);
 document.addEventListener('pointercancel',drop);
@@ -684,7 +738,7 @@ function settle(){
 }
 document.addEventListener('touchstart',e=>{
   const box=e.target.closest('#list,#songs');
-  pull=e.touches.length===1&&!e.target.closest('.pad,#menu')&&!(box&&box.scrollHeight>box.clientHeight+1)
+  pull=e.touches.length===1&&!e.target.closest('.pad,#menu,#rowmenu')&&!(box&&box.scrollHeight>box.clientHeight+1)
     ?{x:e.touches[0].clientX,y:e.touches[0].clientY,on:false}:null;
 },{passive:true});
 document.addEventListener('touchmove',e=>{
