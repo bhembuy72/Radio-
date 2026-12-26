@@ -88,7 +88,7 @@ nav button{background:none;border:0;width:44px;height:44px;color:#fff}nav svg{wi
 .frost,#sheet{position:fixed;inset:0;z-index:20;overflow-y:auto;background:rgba(20,35,70,.30);-webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);padding:calc(env(safe-area-inset-top) + 16px) 14px calc(env(safe-area-inset-bottom) + 24px);animation:sheetin .28s ease-out}
 @keyframes sheetin{from{opacity:0;transform:translateY(24px)}}
 .frost .wrap,#sheet .wrap{max-width:460px;margin:0 auto}
-#sheet{overscroll-behavior:none;animation:sheetup .34s cubic-bezier(.25,1,.4,1)}@keyframes sheetup{from{transform:translateY(100%)}}
+#sheet{overscroll-behavior:none;animation:sheetup .34s cubic-bezier(.25,1,.4,1)}@keyframes sheetfade{from{opacity:0}}@keyframes sheetup{from{transform:translateY(100%)}}
 #sheet .top{display:flex;gap:10px;align-items:center}
 #q{flex:1;min-width:0;font:17px inherit;font-family:inherit;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);border-radius:22px;padding:11px 18px;outline:0}
 #q::placeholder{color:rgba(255,255,255,.65)}
@@ -1645,7 +1645,7 @@ F.addEventListener('touchmove',e=>{if(held)e.preventDefault()},{passive:false});
 F.addEventListener('contextmenu',e=>e.preventDefault());
 // letting go of a carried place must not open it
 F.addEventListener('click',e=>{if(held){e.stopImmediatePropagation();e.preventDefault()}},true)}
-function openSheet(typing,fav){favView=!!fav;$('q').hidden=favView;$('favh').hidden=!favView;$('sheet').hidden=false;$('q').value='';const sh=$('sheet');sh.style.transform=sh.style.transition=sh.style.animation='';sh.scrollTop=0;document.documentElement.style.overflow='hidden';home();if(typing)$('q').focus()}
+function openSheet(typing,fav){favView=!!fav;$('q').hidden=favView;$('favh').hidden=!favView;$('sheet').hidden=false;$('q').value='';const sh=$('sheet');sh.style.transform=sh.style.transition=sh.style.animation='';sh.scrollTop=0;document.documentElement.style.overflow='hidden';home();if(typing){sh.style.animation='sheetfade .2s';$('q').focus({preventScroll:true})}}
 function closeSheet(){document.documentElement.style.overflow='';dots();$('q').blur();$('sheet').hidden=true;clearTimeout(timer);hunt++}
 function pick(p){
   follow=false;set('wxfollow',false);place={lat:p.lat,lon:p.lon,name:p.name};set('wxplace',place);
@@ -1664,7 +1664,7 @@ S.addEventListener('touchmove',e=>{
     // a long list still scrolls; only past its top or bottom does the panel itself move
     const long=S.scrollHeight>S.clientHeight+1,edge=dy>0?S.scrollTop<=0:S.scrollTop+S.clientHeight>=S.scrollHeight-1;
     if(long&&!edge){g=null;return}
-    g.drag=true}
+    g.drag=true;$('q').blur()}
   if(e.cancelable)e.preventDefault(); // never let the weather underneath scroll
   if(e.timeStamp>g.at)g.v=(t.clientY-g.last)/(e.timeStamp-g.at);g.last=t.clientY;g.at=e.timeStamp;
   g.by=dy;S.style.transform=`translateY(${dy>0?dy:-60*(1-Math.exp(dy/160))}px)`},{passive:false});
@@ -1740,7 +1740,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=109;
+const APPVER=110;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
