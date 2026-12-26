@@ -697,9 +697,9 @@ function walkIn(){
     const sw=0,bend=14;
     rot('upF',windy?(rub?29:18):-sw,52,50);rot('foF',windy?(rub?93:34):14,52,76);
     const sl=q('slegs');if(sl){const n=ss(clamp((u-.9)/.08));sl.setAttribute('opacity',n);q('wlegs').setAttribute('opacity',1-n)}
-    if(q('ref')){const am=clamp((far-X)/(L*.8)),th=17*Math.sin(Math.PI*X/L)*am;
+    if(q('ref')){const short=q('rlN').dataset.p==='325 385',S=short?far/2:L,am=clamp((far-X)/(S*(short?.5:.8))),th=(short?9:17)*Math.sin(Math.PI*X/S)*am;
       q('rlN').setAttribute('transform',`rotate(${th} ${q('rlN').dataset.p||'610 1280'})`);q('rlF').setAttribute('transform',`rotate(${-th} ${q('rlF').dataset.p||'560 1280'})`);
-      q('rtop').setAttribute('transform',`translate(0 ${(+q('rtop').dataset.b||-14)*Math.abs(Math.sin(Math.PI*X/L))*am})`);
+      q('rtop').setAttribute('transform',`translate(0 ${(+q('rtop').dataset.b||-14)*Math.abs(Math.sin(Math.PI*X/S))*am})`);
       q('sdN').setAttribute('opacity',0);q('sdF').setAttribute('opacity',0)}
     const pl=q('piles');if(pl)pl.setAttribute('transform',`translate(${X-far} 0)`);
     if(snowy){rot('upN',-32,52,50);rot('foN',70,52,76);q('upF').setAttribute('display','none')}
@@ -1688,7 +1688,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=105;
+const APPVER=106;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
