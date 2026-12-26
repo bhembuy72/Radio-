@@ -95,7 +95,7 @@ nav button{background:none;border:0;width:44px;height:44px;color:#fff}nav svg{wi
 .glass{margin-top:12px;border-radius:24px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.16);overflow:hidden}
 .pl{display:flex;align-items:center;border-top:1px solid rgba(255,255,255,.12)}.pl:first-child{border-top:0}
 .pl button{background:none;border:0;color:#fff;font:600 16px inherit;font-family:inherit;text-align:left;padding:15px 18px}
-.pl .go{flex:1}.pl small{display:block;font-weight:400;font-size:12px;opacity:.75}.pl .x{font-size:20px;opacity:.6}.pl .grip{padding:15px 10px;font-size:22px;line-height:1;opacity:.7;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.pl.moving{position:relative;z-index:2;background:rgba(255,255,255,.22);border-radius:14px}
+.pl .go{flex:1}#mine .go{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.pl .deg{font-style:normal;font-weight:500;font-size:24px}.pl small{display:block;font-weight:400;font-size:12px;opacity:.75}.pl .x{font-size:20px;opacity:.6}.pl .grip{padding:15px 10px;font-size:22px;line-height:1;opacity:.7;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#mine{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#mine.sorting{-webkit-backdrop-filter:none;backdrop-filter:none}.sorting .pl{transition:transform .2s cubic-bezier(.2,.8,.2,1)}.sorting .pl.moving{position:relative;z-index:2;border-top-color:transparent;border-radius:16px;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(9px) saturate(1.5);backdrop-filter:blur(9px) saturate(1.5);box-shadow:0 12px 28px rgba(0,0,0,.34),inset 0 0 0 1px rgba(255,255,255,.34);transition:box-shadow .2s,background .2s}.sorting .pl.moving.settle{transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s,background .2s;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .none{padding:15px 18px;font-size:14px;opacity:.8}
 nav{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 #hit{position:absolute;left:0;top:-130px;width:100%;height:170px;pointer-events:none;z-index:2}
@@ -190,7 +190,7 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 80</footer>
+<footer id="foot">Version 81</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -1283,7 +1283,18 @@ function locate(fresh){
 // frosted glass panel: your places and search
 let shown=[],hunt=0,timer;
 const places=()=>get('wxlist',[{lat:40.856,lon:-73.2007,name:'Smithtown',area:'New York'}]);
-const row=(p,i,del)=>`<div class="pl"><button class="go" data-i="${i}">${esc(p.name)}<small>${esc(p.area||'')}</small></button>${del?`<span class="grip" aria-label="Drag to move">≡</span><button class="x" data-x="${i}" aria-label="Remove">×</button>`:''}</div>`;
+// the temperature beside each saved place, from the same forecast the main screen uses
+const degs=new Map(),degKey=p=>(+p.lat).toFixed(3)+','+(+p.lon).toFixed(3),degOf=p=>{const d=degs.get(degKey(p));return d?d.t+'°':''};
+async function degNow(p){
+  const ask=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}};
+  try{const pt=await ask(`https://api.weather.gov/points/${(+p.lat).toFixed(4)},${(+p.lon).toFixed(4)}`),h=(await ask(pt.properties.forecastHourly)).properties.periods,
+    now=h.find(x=>Date.parse(x.endTime)>Date.now())||h[0];return Math.round(now.temperature)}
+  catch(e){return Math.round((await ask(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m&temperature_unit=fahrenheit`)).current.temperature_2m)}
+}
+function fillDegs(){shown.forEach(async p=>{const k=degKey(p),old=degs.get(k);if(old&&Date.now()-old.at<6e5)return;
+  let v;try{v=await degNow(p);if(!Number.isFinite(v))return;degs.set(k,{t:v,at:Date.now()})}catch(e){return}
+  for(const b of $('found').querySelectorAll('#mine .go')){const o=shown[+b.dataset.i];if(o&&degKey(o)===k)b.querySelector('.deg').textContent=v+'°'}})}
+const row=(p,i,del)=>`<div class="pl"><button class="go" data-i="${i}"><span>${esc(p.name)}<small>${esc(p.area||'')}</small></span>${del?`<em class="deg">${degOf(p)}</em>`:''}</button>${del?`<span class="grip" aria-label="Drag to move">≡</span><button class="x" data-x="${i}" aria-label="Remove">×</button>`:''}</div>`;
 function dots(){
   const list=places().slice(0,6),at_=(p)=>!follow&&p.name===place.name;
   $('pages').innerHTML=`<span class="pill"><button data-p="-1" class="${follow?'on':''}" aria-label="My location"><svg viewBox="0 0 12 16" style="opacity:${follow?1:.4}"><path d="M6 0a6 6 0 0 1 6 6c0 4-6 10-6 10S0 10 0 6a6 6 0 0 1 6-6zm0 4a2 2 0 1 0 0 4a2 2 0 0 0 0-4z"/></svg></button>`+list.map((p,i)=>`<button data-p="${i}" class="${at_(p)?'on':''}" aria-label="${esc(p.name)}"><i></i></button>`).join('')+'<b></b></span>';
@@ -1312,18 +1323,32 @@ function home(){
   shown=places();
   $('found').innerHTML=`<div class="glass"><div class="pl"><button class="go" data-here="1">⌖ Use my location<small>${follow?'Following you now':'Follow where you are'}</small></button></div></div>`+
     (shown.length?`<div class="glass" id="mine">${shown.map((p,i)=>row(p,i,true)).join('')}</div>`:'');
+  fillDegs();
 }
-$('found').addEventListener('pointerdown',e=>{
-  const grip=e.target.closest('.grip');if(!grip)return;e.preventDefault();
-  const line=grip.parentNode,box=line.parentNode;let y=e.clientY;
-  line.classList.add('moving');try{grip.setPointerCapture(e.pointerId)}catch(x){}
-  grip.onpointermove=m=>{let d=m.clientY-y;const h=line.offsetHeight,prev=line.previousElementSibling,next=line.nextElementSibling;
-    // step past a neighbour once the row is more than halfway over it (the neighbour moves, so the finger keeps its hold)
-    if(d>h/2&&next){box.insertBefore(next,line);y+=h;d-=h}else if(d<-h/2&&prev){box.insertBefore(prev,line.nextSibling);y-=h;d+=h}
-    line.style.transform=`translateY(${d}px)`};
-  grip.onpointerup=grip.onpointercancel=()=>{grip.onpointermove=grip.onpointerup=grip.onpointercancel=null;
-    set('wxlist',[...box.querySelectorAll('.go')].map(b=>shown[+b.dataset.i]));home();beadAt=null;dots()};
-});
+// hold a place (or take it by the grip), carry it, and the others slide out of its way
+{const F=$('found');let d=null,wait=0,held=false;
+const lift=()=>{const rows=[...d.box.children];d.rows=rows;d.i=d.to=rows.indexOf(d.line);d.h=d.line.offsetHeight;held=true;
+  d.box.classList.add('sorting');d.line.classList.add('moving');navigator.vibrate&&navigator.vibrate(8)};
+const stop=()=>{clearTimeout(wait);removeEventListener('pointermove',move);removeEventListener('pointerup',drop);removeEventListener('pointercancel',drop)};
+const move=e=>{if(e.pointerId!==d.id)return;
+  if(!d.rows){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>8){stop();d=null}return}
+  const by=Math.max(-d.i*d.h-12,Math.min((d.rows.length-1-d.i)*d.h+12,e.clientY-d.y));
+  d.line.style.transform=`translateY(${by}px) scale(1.04)`;
+  d.to=Math.max(0,Math.min(d.rows.length-1,d.i+Math.round(by/d.h)));
+  d.rows.forEach((r,j)=>{if(r===d.line)return;r.style.transform=j>d.i&&j<=d.to?`translateY(${-d.h}px)`:j<d.i&&j>=d.to?`translateY(${d.h}px)`:''})};
+const drop=e=>{if(e.pointerId!==d.id)return;stop();const c=d;d=null;if(!c.rows)return;
+  // settle into the gap, then save the new order
+  c.line.classList.add('settle');c.line.style.transform=`translateY(${(c.to-c.i)*c.h}px)`;
+  setTimeout(()=>{held=false;const rows=c.rows.slice();rows.splice(c.to,0,...rows.splice(c.i,1));
+    set('wxlist',rows.map(r=>shown[+r.querySelector('.go').dataset.i]));home();beadAt=null;dots()},220)};
+F.addEventListener('pointerdown',e=>{const line=e.target.closest('#mine .pl');if(!line||d||held||!e.isPrimary||e.target.closest('.x'))return;
+  d={id:e.pointerId,x:e.clientX,y:e.clientY,line,box:line.parentNode};
+  addEventListener('pointermove',move);addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+  if(e.target.closest('.grip')){e.preventDefault();lift()}else wait=setTimeout(lift,300)});
+F.addEventListener('touchmove',e=>{if(held)e.preventDefault()},{passive:false});
+F.addEventListener('contextmenu',e=>e.preventDefault());
+// letting go of a carried place must not open it
+F.addEventListener('click',e=>{if(held){e.stopImmediatePropagation();e.preventDefault()}},true)}
 function openSheet(typing){$('sheet').hidden=false;$('q').value='';home();if(typing)$('q').focus()}
 function closeSheet(){dots();$('q').blur();$('sheet').hidden=true;clearTimeout(timer);hunt++}
 function pick(p){
@@ -1390,7 +1415,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=80;
+const APPVER=81;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
