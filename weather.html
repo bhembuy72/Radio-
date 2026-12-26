@@ -240,6 +240,16 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 #who.object:has(#lm){bottom:12px}
 #who.object:has(#mg){bottom:31px}
 #who.object:has(#gl){bottom:26px}
+
+/* sideways: the sky and the picture stay put on the left, the cards scroll on the right */
+@media (orientation:landscape) and (max-height:500px){
+main{max-width:none;margin:0;padding:calc(env(safe-area-inset-top) + 2px) env(safe-area-inset-right) 76px calc(env(safe-area-inset-left) + 380px);min-height:100vh}
+#scene{position:fixed!important;left:0;top:0;width:100%;height:100vh}
+#scene svg{width:390px;height:390px;margin-left:env(safe-area-inset-left)}
+.hero{position:fixed;left:env(safe-area-inset-left);top:0;width:390px}
+#stick{display:none}
+nav{left:calc(env(safe-area-inset-left) + 380px)}
+}
 </style></head><body>
 <div id="fx"></div>
 <main>
@@ -992,13 +1002,15 @@ const ACTS=[
  ['Ice on walks','<circle cx="30" cy="8" r="4"/><path d="M28 14l-8 10l10 5l-2 12M20 24l-12 6M30 18l10 2M8 42h36"/>',['Low','Watch','High'],['Low chance of ice','Watch for slick spots','Ice is likely']],
  ['Walking','<circle cx="28" cy="6" r="4"/><path d="M27 13l-3 14l8 7l2 11M24 27l-7 17M27 15l9 9M25 16l-9 8"/>',['Good','Fair','Poor'],['Good weather for walking','Fair weather for walking','Poor weather for walking']],
  ['Running','<circle cx="35" cy="6" r="4"/><path d="M31 13l-9 12l11 6l-4 13M22 25l-7 11l-11 1M31 13l-12 1l-6 7M29 17l8 7l9-2"/>',['Good','Fair','Poor'],['Good weather for running','Fair weather for running','Poor weather for running']],
- ['Cycling','<circle cx="11" cy="32" r="9"/><circle cx="41" cy="32" r="9"/><path d="M11 32l8-16h15l-9 16h-14M19 16l6 16M34 16l7 16M16 12h7M33 11h6"/>',['Good','Fair','Poor'],['Good weather for cycling','Fair weather for cycling','Poor weather for cycling']]];
+ ['Cycling','<circle cx="11" cy="32" r="9"/><circle cx="41" cy="32" r="9"/><path d="M11 32l8-16h15l-9 16h-14M19 16l6 16M34 16l7 16M16 12h7M33 11h6"/>',['Good','Fair','Poor'],['Good weather for cycling','Fair weather for cycling','Poor weather for cycling']],
+ ['Gardening','<path d="M11 37C6 17 20 5 45 6c1 23-12 36-32 29M6 43c5-12 14-21 27-27"/>',['Good','Fair','Poor'],['Good weather for gardening','Fair weather for gardening','Poor weather for gardening']]];
 function rate(a,h,n){
   const t=h.apparent_temperature[n],p=h.precipitation_probability[n]||0,w=h.wind_speed_10m[n],k=kind(h.weather_code[n]),wet=k==='rain'||k==='storm'||k==='snow';
   if(a===0){const temp=h.temperature_2m[n],damp=h.precipitation.slice(Math.max(0,n-18),n+1).reduce((x,y)=>x+(y||0),0)>.01||k==='snow';return damp&&temp<=32?2:(damp&&temp<=36)||(wet&&temp<=34)?1:0}
   let pen=wet?2:p>=50?1:0;
   if(a===1)pen+=(t<20||t>92?2:t<38||t>82?1:0)+(w>25?1:0);
   if(a===2)pen+=(t<25||t>85?2:t<40||t>70?1:0)+(w>20?1:0);
+  if(a===4)pen+=(t<40||t>95?2:t<55||t>85?1:0)+(w>=20?1:0);
   if(a===3)pen+=(t<38||t>90?2:t<52||t>80?1:0)+(w>=18?2:w>=12?1:0);
   return Math.min(2,pen);
 }
@@ -1022,7 +1034,10 @@ function lower(d,air,s,alerts){
   // activity pages
   const hours=[s,s+1,s+2];
   const icy=h.temperature_2m.slice(s,s+36).some(t=>t<=34);
-  $('act').innerHTML=`<div class="pages">${ACTS.map(([name,art,words,lines],a)=>{if(a===0&&!icy)return '';const rs=hours.map(n=>rate(a,h,n));return `<div class="page"><div class="title">${name}</div><div class="act"><svg class="ic" viewBox="0 0 52 46">${art}</svg><div class="faces">${hours.map((n,i)=>`<div>${hr(h.time[n])}${face(rs[i])}${words[rs[i]]}</div>`).join('')}</div></div><div class="rt">${words[rs[0]]}<small>${lines[rs[0]]} right now${a===0?' (estimate)':''}</small></div></div>`}).join('')}</div><div class="dots">${ACTS.slice(icy?0:1).map((x,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`;
+  const month=+now.slice(5,7),growing=month>=4&&month<=10; // gardening is April through October
+  // gardening leads when it's in season; the running card is gone
+  const cards=[4,0,1,3].filter(a=>!(a===0&&!icy||a===4&&!growing));
+  $('act').innerHTML=`<div class="pages">${cards.map(a=>{const [name,art,words,lines]=ACTS[a],rs=hours.map(n=>rate(a,h,n));return `<div class="page"><div class="title">${name}</div><div class="act"><svg class="ic" viewBox="0 0 52 46">${art}</svg><div class="faces">${hours.map((n,i)=>`<div>${hr(h.time[n])}${face(rs[i])}${words[rs[i]]}</div>`).join('')}</div></div><div class="rt">${words[rs[0]]}<small>${lines[rs[0]]} right now${a===0?' (estimate)':''}</small></div></div>`}).join('')}</div><div class="dots">${cards.map((x,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`;
   const pg=$('act').querySelector('.pages');if($('act').querySelector('.dots'))glassDots(pg,$('act').querySelector('.dots'));
   // air quality bar
   // pollen: the card exists only while there is some to report
@@ -1841,7 +1856,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=122;
+const APPVER=124;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
