@@ -129,7 +129,7 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 .or-pile{transform-origin:80px 184px;animation:or-pile 3.1s ease-in-out 1.3s both}@keyframes or-pile{from{opacity:0;transform:scale(.6,.1)}25%{opacity:1}to{opacity:1;transform:scale(1)}}
 .or-fall{opacity:0;animation:or-fall .7s ease-in both}@keyframes or-fall{0%{opacity:0;transform:translateY(-60px)}20%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateY(4px)}}
 .drag .hero,.drag #scene svg{transition:none!important}
-#scene svg{margin-top:var(--pull,0px);transition:margin-top .25s}
+#scene svg{margin-top:var(--pull,0px);transition:margin-top .25s;overflow:visible}
 .dots4{display:grid;grid-template-columns:9px 9px;gap:6px;padding:4px}.dots4 i{display:block;width:9px;height:9px;border-radius:50%;background:#3fb783}
 .dots4 i:nth-child(2){background:#3b6fd4}.dots4 i:nth-child(3){background:#3b73b8}.dots4 i:nth-child(4){background:#428a8e}
 .dots4.go{animation:dots4 1.2s cubic-bezier(.65,.05,.35,.95) infinite}@keyframes dots4{to{transform:rotate(360deg)}}
@@ -244,7 +244,7 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 98</footer>
+<footer id="foot">Version 99</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -1634,7 +1634,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=98;
+const APPVER=99;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
