@@ -191,7 +191,7 @@ body:has(#who svg[data-egg],#who svg[data-solo]) #scene svg{visibility:hidden}
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 92</footer>
+<footer id="foot">Version 93</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -563,7 +563,7 @@ function walkIn(){
   window.walkEnds=performance.now()+W+850;
   // footsteps are planned on the ground first and the legs are bent to reach them, so a planted foot never slides.
   // L is one step, in the drawing's own units; the two ends say where each foot stands once the walk is over
-  const size=q('thN').parentNode.getScreenCTM(),kx=Math.hypot(size.a,size.b)||1,L=40,endA=windy?11:3,endB=windy?-15:-3;
+  const size=q('thN').parentNode.getScreenCTM(),kx=Math.hypot(size.a,size.b)||1,L=34,endA=windy?11:3,endB=windy?-15:-3;
   // like Samsung's: just a couple of short, easy steps
   const steps=windy?3:2;
   const far=(steps-.5)*L-endA,ss=n=>n*n*(3-2*n),clamp=n=>Math.min(1,Math.max(0,n));
@@ -574,7 +574,7 @@ function walkIn(){
       if(r<=0)break;
       if(r<=.15)return {x:at,up:0,tip:-18*ss(r/.15)};
       const w=clamp((r-.15)/.85);
-      if(w<1)return {x:at+(to-at)*ss(w),up:5.5*Math.sin(Math.PI*w),tip:-18+(j<steps?32:18)*ss(w)};at=to}
+      if(w<1)return {x:at+(to-at)*ss(w),up:3.5*Math.sin(Math.PI*w),tip:-18+(j<steps?32:18)*ss(w)};at=to}
     // just landed: the toe comes down as the weight moves onto it
     const j=Math.min(steps,Math.floor(X/L)+1),landed=j>1&&j<=steps&&((j-1)%2?1:0)===i;
     return {x:at,up:0,tip:landed?14*(1-ss(clamp((X-(j-1)*L)/(.2*L)))):0}};
@@ -591,7 +591,7 @@ function walkIn(){
     // the hips dip a little as the weight passes from one foot to the other
     w.style.opacity=Math.max(0,Math.min(1,el/350));
     const j=Math.min(steps,Math.floor(X/L)+1),r=clamp((X-(j-1)*L)/(j<steps?L:far-(j-1)*L)),
-      high=(j<steps?77+2.4*Math.sin(Math.PI*r)**2:77+2.85*ss(r))-(windy?1.4:0),
+      high=(j<steps?78+1.6*Math.sin(Math.PI*r)**2:78+1.85*ss(r))-(windy?1.4:0),
       feet=[foot(0,X),foot(1,X)];
     ['N','F'].forEach((leg,i)=>{const tip=feet[i].tip,c=Math.cos(tip*rad),n=Math.sin(tip*rad),
       // turning the foot at the ankle would push the toe or heel into the ground, so the ankle rises by that much
@@ -1461,7 +1461,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=92;
+const APPVER=93;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
