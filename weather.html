@@ -1735,8 +1735,8 @@ async function load(){
     if(!r.ok)throw 0;
     const d=await r.json();
     let official=false;try{official=useNws(d,await nws(p))}catch(e){}
-    let air=null;try{air=await(await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${q}&current=us_aqi,alder_pollen,birch_pollen,olive_pollen,grass_pollen,ragweed_pollen,mugwort_pollen`)).json()}catch(e){}
-    let alerts=[];try{alerts=(await(await fetch(`https://api.weather.gov/alerts/active?point=${p.lat},${p.lon}`)).json()).features||[]}catch(e){}
+    let air=null;try{air=await(await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${q}&current=us_aqi,alder_pollen,birch_pollen,olive_pollen,grass_pollen,ragweed_pollen,mugwort_pollen`,{signal:AbortSignal.timeout(8000)})).json()}catch(e){}
+    let alerts=[];try{alerts=(await(await fetch(`https://api.weather.gov/alerts/active?point=${p.lat},${p.lon}`,{signal:AbortSignal.timeout(8000)})).json()).features||[]}catch(e){}
     if(n!==asked)return;
     const first=!last;
     // visibility arrives in feet when imperial units are asked for, otherwise metres
@@ -1913,9 +1913,19 @@ $('q').oninput=()=>{
 dots();
 const saved=get('wxlast3',null);updatedAt=saved&&saved.at||0;
 if(saved&&saved.p.name===place.name){try{showPlace(place.name);show(saved.d,saved.air)}catch(e){}}
-follow?locate():load();
+// fresh numbers on every open: ask for the weather right away, then check where you are
+let opened=0;
+function refresh(){
+  const t=Date.now();if(t-opened<3000)return;opened=t;
+  load();if(follow)locate(true);
+  // try again if the phone had no signal yet
+  [8000,20000].forEach(ms=>setTimeout(()=>{if(!document.hidden&&last<t)load()},ms));
+}
+refresh();
+addEventListener('pageshow',e=>{if(e.persisted){walkIn();refresh()}});
+addEventListener('focus',refresh);
 // walk on again every time the app is brought back up, and keep the numbers fresh
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;walkIn();if(Date.now()-last>300000)follow?locate():load()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){opened=0;return}walkIn();refresh()});
 setInterval(()=>{if(!document.hidden)follow?locate():load()},600000);
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
@@ -1948,7 +1958,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=126;
+const APPVER=127;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
