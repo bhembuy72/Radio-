@@ -268,8 +268,8 @@ nav{left:0;right:0;max-width:none;margin:0;padding-left:max(env(safe-area-inset-
 #uvs.day .top{padding:0 8px 4px}#uvs.day .big{display:flex;align-items:center;font-size:56px;margin-top:2px}#uvs.day .big span{font-size:28px;margin-right:10px}
 #uvs.day .strip{overflow-x:auto;margin:0 -14px;scrollbar-width:none;overscroll-behavior-x:contain}#uvs.day .strip::-webkit-scrollbar{display:none}#uvs.day .strip svg{display:block}
 nav,html nav{left:0;right:0;bottom:0;padding:10px max(env(safe-area-inset-right),22px) calc(env(safe-area-inset-bottom) + 8px) max(env(safe-area-inset-left),22px);border-radius:30px 30px 0 0;background:linear-gradient(rgba(255,255,255,.14),rgba(255,255,255,.14)),color-mix(in srgb,var(--top,#2c5f66) 40%,transparent);-webkit-backdrop-filter:blur(8px) saturate(1.6);backdrop-filter:blur(8px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 6px 20px rgba(0,0,0,.14)}</head><body>
-nav{touch-action:none}nav::before{content:'';position:absolute;left:50%;top:4px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:rgba(255,255,255,.55)}
-#stabs{display:flex;gap:4px;margin-top:12px;padding:4px;border-radius:24px;background:rgba(255,255,255,.12)}#stabs button{flex:1;background:none;border:0;border-radius:20px;color:#fff;font:600 15px inherit;font-family:inherit;padding:9px 0}#stabs button.on{background:rgba(255,255,255,.26)}
+nav{touch-action:none}
+#stabs{display:flex;gap:4px;margin-top:12px;padding:4px;border-radius:24px;background:rgba(255,255,255,.12)}#stabs button{flex:1;background:none;border:0;border-radius:20px;color:#fff;font:600 15px inherit;font-family:inherit;padding:9px 0}#stabs{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}#stabs button{position:relative;z-index:1;transition:transform .2s}#stabs button.under{transform:scale(1.12)}#sblob{position:absolute;left:0;top:4px;bottom:4px;border-radius:20px;background:rgba(255,255,255,.28);box-shadow:inset 0 1px 1px rgba(255,255,255,.35);pointer-events:none;will-change:transform,width}#sblob.held{z-index:2;background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,.05) 45%,rgba(160,215,255,.16));box-shadow:inset 0 1.5px 1px rgba(255,255,255,.95),inset 0 -1.5px 1px rgba(255,255,255,.55),inset 8px 0 10px -8px rgba(150,220,255,.9),inset -8px 0 10px -8px rgba(255,180,220,.8),0 6px 16px rgba(0,0,20,.35);-webkit-backdrop-filter:brightness(1.12) saturate(1.5);backdrop-filter:brightness(1.12) saturate(1.5)}
 html.droid nav{background:linear-gradient(rgba(255,255,255,.14),rgba(127,176,226,.55) 35%,#7fb0e2 88%);box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
 </style>
 <div id="fx"></div>
@@ -297,7 +297,7 @@ html.droid nav{background:linear-gradient(rgba(255,255,255,.14),rgba(127,176,226
 </div>
 <footer id="foot">Version 103</footer>
 </main>
-<div id="sheet" hidden><div class="wrap"><div class="top"><div id="favh" hidden style="flex:1;font-weight:600;font-size:22px;color:#fff;padding:8px 6px">Favorites</div><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="stabs"><button data-t="fav">Favorites</button><button data-t="loc">Location</button><button data-t="find">Search</button></div><div id="found"></div></div></div>
+<div id="sheet" hidden><div class="wrap"><div class="top"><div id="favh" hidden style="flex:1;font-weight:600;font-size:22px;color:#fff;padding:8px 6px">Favorites</div><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="stabs"><i id="sblob"></i><button data-t="fav">Favorites</button><button data-t="loc">Location</button><button data-t="find">Search</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
 <div id="stick"></div>
 <nav><div id="pages"></div><button id="here" aria-label="Favorites"><svg viewBox="0 0 24 24"><path d="M2 5h20M2 12h8M2 19h8"/><path d="M17 21C13.500 18.800 11.800 16.800 11.800 14.600C11.800 13 13 12 14.400 12C15.500 12 16.500 12.600 17 13.500C17.500 12.600 18.500 12 19.600 12C21 12 22.200 13 22.200 14.600C22.200 16.800 20.500 18.800 17 21z" style="fill:#fff;stroke:#fff"/></svg></button><button id="find" aria-label="Search city"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="7.500"/><path d="M16 16l5.500 5.500"/></svg></button></nav>
@@ -1881,9 +1881,9 @@ F.addEventListener('touchmove',e=>{if(held)e.preventDefault()},{passive:false});
 F.addEventListener('contextmenu',e=>e.preventDefault());
 // letting go of a carried place must not open it
 F.addEventListener('click',e=>{if(held){e.stopImmediatePropagation();e.preventDefault()}},true)}
-function sheetTab(t){favView=t==='fav';$('q').hidden=t!=='find';$('favh').hidden=t==='find';$('favh').textContent=t==='loc'?'Location':'Favorites';for(const b of $('stabs').children)b.classList.toggle('on',b.dataset.t===t)}
-function openSheet(typing,fav){sheetTab(fav?'fav':typing?'find':'loc');$('sheet').hidden=false;$('q').value='';const sh=$('sheet');sh.style.transform=sh.style.transition=sh.style.animation='';sheetAt(0);sh.style.transition='';sh.scrollTop=0;document.documentElement.style.overflow='hidden';home();if(typing){sh.style.animation='sheetfade .2s';$('q').focus({preventScroll:true})}}
-function closeSheet(){document.documentElement.style.overflow='';dots();$('q').blur();$('sheet').hidden=true;clearTimeout(timer);hunt++}
+function sheetTab(t){favView=t==='fav';$('q').hidden=t!=='find';$('favh').hidden=t==='find';$('favh').textContent=t==='loc'?'Location':'Favorites';for(const b of $('stabs').querySelectorAll('button'))b.classList.toggle('on',b.dataset.t===t);if(!$('sheet').hidden)sjelly.go(sjelly.x(t))}
+function openSheet(typing,fav){sheetTab(fav?'fav':typing?'find':'loc');$('sheet').hidden=false;document.querySelector('nav').style.opacity=0;$('q').value='';const sh=$('sheet');sh.style.transform=sh.style.transition=sh.style.animation='';sheetAt(0);sh.style.transition='';sjelly.set(sjelly.x(fav?'fav':typing?'find':'loc'));sh.scrollTop=0;document.documentElement.style.overflow='hidden';home();if(typing){sh.style.animation='sheetfade .2s';$('q').focus({preventScroll:true})}}
+function closeSheet(){document.documentElement.style.overflow='';dots();$('q').blur();$('sheet').hidden=true;document.querySelector('nav').style.opacity='';clearTimeout(timer);hunt++}
 function pick(p){
   follow=false;set('wxfollow',false);place={lat:p.lat,lon:p.lon,name:p.name};set('wxplace',place);
   if(!places().some(o=>same(o,p)))set('wxlist',[p,...places()].slice(0,8));else back(p);
@@ -1893,6 +1893,13 @@ function pick(p){
 let sheetY=0;
 function sheetAt(y,spring){const S=$('sheet');sheetY=y;S.style.transition=spring?'transform .5s cubic-bezier(.3,1.45,.5,1)':'none';S.style.transform=y?`translateY(${y}px)`:'';S.style.paddingBottom=y>0?`calc(env(safe-area-inset-bottom) + ${y+30}px)`:''}
 {const S=$('sheet'),N=document.querySelector('nav');let g=null;
+// where the panel's top edge lines up with the bar's
+const dockAt=()=>N.getBoundingClientRect().top-(S.getBoundingClientRect().top-sheetY);
+// the bar's icons ride up on the panel's edge and fade into its contents
+const ride=(y,dock)=>{const f=Math.min(1,Math.max(0,dock-y)/120);
+  N.style.zIndex=99;N.style.transform=`translateY(${y-dock}px)`;N.style.opacity=1-f;N.style.background='none';N.style.boxShadow=N.style.backdropFilter=N.style.webkitBackdropFilter='none';
+  for(const c of S.children)c.style.opacity=f};
+const unride=()=>{N.style.zIndex=N.style.transform=N.style.background=N.style.boxShadow=N.style.backdropFilter=N.style.webkitBackdropFilter='';N.style.opacity=S.hidden?'':0;for(const c of S.children)c.style.opacity=''};
 const begin=(e,fromBar)=>{if(e.touches.length>1||e.target.closest('.grip')){g=null;return}const t=e.touches[0];
   g={y:t.clientY,x:t.clientX,from:sheetY,drag:false,bar:fromBar,now:sheetY,last:t.clientY,at:e.timeStamp,v:0};
   if(!fromBar){S.style.transition='';S.style.animation='none'}};
@@ -1902,7 +1909,7 @@ const move=e=>{
   if(!g.drag){
     if(Math.hypot(dx,dy)<6){if(!g.bar&&e.cancelable)e.preventDefault();return}
     if(g.bar){if(dy>0||Math.abs(dx)>-dy){g=null;return}
-      openSheet(false,true);S.style.animation='none';g.from=S.offsetHeight}
+      const top=N.getBoundingClientRect().top;openSheet(false,true);S.style.animation='none';g.from=g.dock=top-S.getBoundingClientRect().top;sheetAt(g.from);ride(g.from,g.dock)}
     // fully open, a long list scrolls; only past its top or bottom does the panel move
     else if(!g.from){const long=S.scrollHeight>S.clientHeight+1,edge=dy>0?S.scrollTop<=0:S.scrollTop+S.clientHeight>=S.scrollHeight-1;
       if(long&&!edge){g=null;return}}
@@ -1910,11 +1917,13 @@ const move=e=>{
   if(e.cancelable)e.preventDefault(); // never let the weather underneath scroll
   if(e.timeStamp>g.at)g.v=(t.clientY-g.last)/(e.timeStamp-g.at);g.last=t.clientY;g.at=e.timeStamp;
   const y=g.from+dy,H=S.offsetHeight;g.now=Math.max(0,y);
-  sheetAt(y<0?-60*(1-Math.exp(y/160)):Math.min(y,H))};
+  sheetAt(y<0?-60*(1-Math.exp(y/160)):Math.min(y,H));if(g.dock!=null)ride(sheetY,g.dock)};
 const end=e=>{if(!g)return;const c=g;g=null;if(!c.drag)return;
-  const flick=e.timeStamp-c.at<80?c.v:0,H=S.offsetHeight;
-  if(flick>.6||c.now>H*.75&&flick>-.2){
-    S.style.transition='transform .24s cubic-bezier(.4,0,.8,.6)';S.style.transform=`translateY(${H+40}px)`;
+  const flick=e.timeStamp-c.at<80?c.v:0;
+  if(c.dock!=null)unride();
+  const dock=dockAt();
+  if(flick>.6||c.now>dock-90&&flick>-.2){ // let go near the bottom and it settles back into the bar
+    S.style.transition='transform .24s cubic-bezier(.3,.8,.4,1)';S.style.transform=`translateY(${dock}px)`;
     setTimeout(()=>{closeSheet();sheetAt(0);S.style.transition=''},240)}
   else sheetAt(flick<-.6||c.now<40?0:c.now,true)};
 for(const [el,bar] of [[S,false],[N,true]]){
@@ -1924,7 +1933,38 @@ for(const [el,bar] of [[S,false],[N,true]]){
 $('here').onclick=()=>openSheet(false,true);
 $('find').onclick=()=>openSheet(true);
 $('done').onclick=closeSheet;
-$('stabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;clearTimeout(timer);hunt++;$('q').value='';sheetTab(b.dataset.t);home();$('sheet').scrollTop=0;if(b.dataset.t==='find')$('q').focus({preventScroll:true});else $('q').blur()};
+// the tab highlight is the same jelly as the one on the Conditions card: drag it, it stretches and wobbles
+const sjelly={drag:false,a:4,va:0,b:4,vb:0,s:1,vs:0,to:4,id:0,last:0,
+  btns(){return [...$('stabs').querySelectorAll('button')]},
+  x(t){return (this.btns().find(b=>b.dataset.t===t)||this.btns()[0]).offsetLeft},
+  w(){return this.btns()[0].offsetWidth},
+  set(x){if(this.drag)return;this.a=this.b=this.to=x;this.va=this.vb=0;this.s=1;this.draw()},
+  draw(){const e=$('sblob'),W=this.w(),l=Math.min(this.a,this.b),w=Math.abs(this.a-this.b)+W,sq=Math.max(.72,1-(w-W)/420);
+    e.style.width=w+'px';e.style.transform=`translateX(${l}px) scale(${1+(this.s-1)*.2},${sq*this.s})`;e.classList.toggle('held',this.drag||this.s>1.08);
+    const c=l+w/2;this.btns().forEach(q=>q.classList.toggle('under',this.drag&&c>=q.offsetLeft&&c<q.offsetLeft+q.offsetWidth))},
+  go(x){this.to=x;if(this.id)return;this.last=performance.now();
+    const step=now=>{let dt=Math.min(.05,(now-this.last)/1000);this.last=now;
+      for(;dt>0;dt-=.008){const d=Math.min(dt,.008);
+        this.va+=((this.to-this.a)*620-this.va*30)*d;this.a+=this.va*d;
+        this.vb+=((this.to-this.b)*240-this.vb*15)*d;this.b+=this.vb*d;
+        this.vs+=(((this.drag?1.25:1)-this.s)*420-this.vs*17)*d;this.s+=this.vs*d}
+      this.draw();
+      if(Math.abs(this.to-this.a)+Math.abs(this.to-this.b)+Math.abs(this.va/50)+Math.abs(this.vb/50)<.4&&Math.abs((this.drag?1.25:1)-this.s)+Math.abs(this.vs/50)<.01){this.a=this.b=this.to;this.s=this.drag?1.25:1;this.vs=0;this.draw();this.id=0;return}
+      this.id=requestAnimationFrame(step)};
+    this.id=requestAnimationFrame(step)}};
+function chooseTab(t){if(!$('stabs').querySelector(`button[data-t="${t}"]`).classList.contains('on')){clearTimeout(timer);hunt++;$('q').value='';sheetTab(t);home();$('sheet').scrollTop=0}}
+{const bar=$('stabs');let picked='loc';
+const move=e=>{const r=bar.getBoundingClientRect(),W=sjelly.w(),max=bar.clientWidth-4-W;let x=e.clientX-r.left-W/2;
+  if(x<4)x=4+(x-4)*.2;if(x>max)x=max+(x-max)*.2; // pulls a little past the ends
+  const c=e.clientX-r.left,b=sjelly.btns();picked=(b.find(q=>c<q.offsetLeft+q.offsetWidth+2)||b[b.length-1]).dataset.t;
+  chooseTab(picked);sjelly.go(x)};
+const done=()=>{if(!sjelly.drag)return;sjelly.drag=false;sjelly.go(sjelly.x(picked));if(picked!=='find')$('q').blur()};
+bar.onpointerdown=e=>{e.preventDefault();try{bar.setPointerCapture(e.pointerId)}catch(x){}sjelly.drag=true;move(e)};
+bar.onpointermove=e=>{if(sjelly.drag)move(e)};
+bar.onpointerup=()=>{done();if(picked==='find')$('q').focus({preventScroll:true})};
+bar.onpointercancel=done;
+bar.onclick=e=>{const b=e.target.closest('button');if(b&&!e.detail){picked=b.dataset.t;chooseTab(picked);if(picked==='find')$('q').focus({preventScroll:true})}}; // keyboard
+bar.ontouchstart=bar.ontouchmove=bar.ontouchend=e=>e.stopPropagation()} // not a drag of the panel
 
 $('found').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -1998,7 +2038,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=131;
+const APPVER=132;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
