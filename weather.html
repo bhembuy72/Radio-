@@ -23,6 +23,13 @@ h1 svg{width:16px;height:20px;flex:none}
 #bush{position:absolute;right:8px;bottom:38px;width:150px;height:62px}
 #who{will-change:transform;position:absolute;right:36px;bottom:14px;width:94px;height:188px}
 #who svg{width:100%;height:100%;overflow:visible}
+#grass .rise{animation:rise 1.5s cubic-bezier(.25,1.2,.4,1) both}@keyframes rise{from{transform:translateY(20px);opacity:0}30%{opacity:1}to{transform:none;opacity:1}}#grass .bob{animation:bob 3.2s ease-in-out infinite alternate}@keyframes bob{from{transform:translateY(-1px)}to{transform:translateY(1.5px)}}#grass .ring{animation:ring 2.4s ease-out infinite}@keyframes ring{from{transform:scale(.2);opacity:.9}to{transform:scale(1.4);opacity:0}}#who.grass{right:22px;bottom:14px;width:170px;height:120px}
+#grass .up{animation:sprout 1.5s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes sprout{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+#grass .sway{animation:blow 2.8s ease-in-out infinite alternate}
+@keyframes blow{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+#grass.storm .sway{animation:gust .9s ease-in-out infinite alternate}
+@keyframes gust{from{transform:rotate(4deg)}to{transform:rotate(15deg)}}
 #who .flap,#who #pony{animation:flap .55s ease-in-out infinite alternate;transform-origin:58px 56px}
 #who #tail,#who.idle #tail{animation:flap 1.1s ease-in-out infinite alternate;transform-origin:58px 50px}
 #who.object{right:40px;bottom:42px;width:142px;height:168px}
@@ -691,9 +698,21 @@ function lemonDrop(w){
 const sunParts=()=>document.querySelectorAll('#scene .a-sun,#scene .a-shiver,#scene .a-ray,#scene .a-glare,#scene .a-flare');
 // puts the sun back in the sky before anything is drawn again
 function sunBack(){sunParts().forEach(n=>{n.style.visibility='';n.getAnimations().forEach(a=>{if(a.id==='lemon')a.cancel()})})}
+// rainy and stormy days: a little grass sprouting up, no person
+function grass(storm){
+  const clumps=[[34,[[-9,46,-13],[1,74,7],[11,38,16]],.1],[112,[[-7,62,-12],[5,92,13]],.45],[154,[[-4,34,-8],[6,50,11]],.8]];
+  return `<svg viewBox="0 0 170 120" id="grass" overflow="visible" class="${storm?'storm':''}"><ellipse cx="55" cy="125" rx="180" ry="24" fill="#bfd8f5" opacity=".13"/><ellipse cx="70" cy="126" rx="130" ry="16" fill="#cfe4ff" opacity=".1"/><ellipse class="ring" cx="-26" cy="107" rx="12.3" ry="3.6" fill="none" stroke="#e8f3ff" stroke-width="1" style="transform-origin:-26px 107px;animation-delay:-0.5s"/><g class="rise" style="animation-delay:0.5s"><g transform="translate(-26.0 106.2) scale(.84) translate(26.0 -106.2)"><g class="bob" style="animation-delay:-0.5s"><path d="M-26 106.2L-13.8 105.0A13 3.6 0 1 1 -19.5 103.1Z" fill="#36634d"/><path d="M-26 105L-13.8 103.8A13 3.6 0 1 1 -19.5 101.9Z" fill="#4d8a66"/></g></g></g><ellipse class="ring" cx="35" cy="118" rx="17" ry="3.5" fill="none" stroke="#e8f3ff" stroke-width="1" style="transform-origin:35px 118px;animation-delay:-0.4s"/><ellipse class="ring" cx="112" cy="118" rx="17" ry="3.5" fill="none" stroke="#e8f3ff" stroke-width="1" style="transform-origin:112px 118px;animation-delay:-1.5s"/><ellipse class="ring" cx="154" cy="118" rx="17" ry="3.5" fill="none" stroke="#e8f3ff" stroke-width="1" style="transform-origin:154px 118px;animation-delay:-0.9s"/>`+clumps.map(([x,blades,d],i)=>
+    `<g class="up" style="transform-origin:${x}px 118px;animation-delay:${d}s"><g class="sway" style="transform-origin:${x}px 118px;animation-delay:-${i*.7}s">`+
+    blades.map(([dx,h,lean],j)=>{const b=x+dx,t=118-h;return `<path d="M${b-3.5} 118Q${b-2} ${118-h*.6} ${b+lean} ${t}Q${b+5} ${118-h*.55} ${b+4} 118z" fill="${['#2f6b2c','#3f8036','#255723'][(i+j)%3]}"/>`}).join('')+'</g></g>').join('')+'<ellipse class="ring" cx="48" cy="132" rx="34.8" ry="11.1" fill="none" stroke="#e8f3ff" stroke-width="1" style="transform-origin:48px 132px;animation-delay:-1.4s"/><g class="rise" style="animation-delay:0.9s"><g transform="translate(48.0 132.75) scale(.84) translate(-48.0 -132.75)"><g class="bob" style="animation-delay:-1.4s"><path d="M48 132.75L74.2 125.0A37 11 0 1 1 51.2 121.8Z" fill="#2f6b34"/><path d="M48 130L74.2 122.2A37 11 0 1 1 51.2 119.0Z" fill="#5aa95a"/></g></g></g><ellipse class="ring" cx="143" cy="125" rx="21.7" ry="7.1" fill="none" stroke="#e8f3ff" stroke-width="1" style="transform-origin:143px 125px;animation-delay:-2.2s"/><g class="rise" style="animation-delay:.8s"><g transform="translate(143.0 124.75) scale(.84) translate(-143.0 -124.75)"><g class="bob" style="animation-delay:-2.2s"><path d="M143 124.75L125.4 120.3A23 7 0 1 1 120.0 124.8Z" fill="#2a5f2f"/><path d="M143 123L125.4 118.5A23 7 0 1 1 120.0 123.0Z" fill="#4a924c"/></g></g></g></svg>';
+}
 function walkIn(){
   const w=$('who');if(!outfit)return;sunBack();
-  cancelAnimationFrame(walkRaf);w.style.opacity='';const pick=choice([kind(outfit[1]),outfit[2]?'day':'night',outfit[3]>=18?'windy':'calm',[21,45,66,68,85].filter(t=>outfit[0]>=t).length,follow?'here':place.lat+' '+place.lon].join());window.TURN=pick.turn;
+  cancelAnimationFrame(walkRaf);w.style.opacity='';
+  const rk=kind(outfit[1]);w.classList.toggle('grass',rk==='rain'||rk==='storm');
+  if(rk==='rain'||rk==='storm'){
+    w.classList.remove('object');['cotton','pictured','lemoned','mooned'].forEach(c=>$('scene').classList.remove(c));
+    w.style.transform='';w.innerHTML=grass(rk==='storm');bush();return;
+  }const pick=choice([kind(outfit[1]),outfit[2]?'day':'night',outfit[3]>=18?'windy':'calm',[21,45,66,68,85].filter(t=>outfit[0]>=t).length,follow?'here':place.lat+' '+place.lon].join());window.TURN=pick.turn;
   const art=(window.SHOWART!==undefined?window.SHOWART:pick.art)?artFor(outfit[1],outfit[2],outfit[0],outfit[3]):'';
   w.classList.toggle('object',!!art);
   // the cotton stands in for the big cloud, so only the little one stays
@@ -1504,9 +1523,11 @@ function show(d,air,alerts){
   const events=[...y.sunrise.map(t=>({t,n:'Sunrise'})),...y.sunset.map(t=>({t,n:'Sunset'}))].filter(e=>e.t>now).sort((a,b)=>a.t<b.t?-1:1);
   const set_=y.sunset[T],mins=(a,b)=>(new Date(b)-new Date(a))/60000,near=set_&&Math.abs(mins(now,set_))<60;
   $('temp').textContent=f(c.temperature_2m)+'°';
+  const wet=(location.search.match(/[?&](rain|storm)\b/)||[])[1];
+  if(wet){c.weather_code=wet==='storm'?95:61;c.apparent_temperature=46;c.temperature_2m=48}
   const test=/[?&]snow\b/.test(location.search); // test link: force the snow scene
   if(test){c.weather_code=73;c.apparent_temperature=27;c.temperature_2m=28;c.wind_speed_10m=5}
-  $('cond').textContent=word(c.weather_code,c.is_day)+(test?' (test)':'');
+  $('cond').textContent=word(c.weather_code,c.is_day)+(test||wet?' (test)':'');
   $('info').innerHTML=`↑ ${f(y.temperature_2m_max[T])}° / ↓ ${f(y.temperature_2m_min[T])}°<br>Feels like ${f(c.apparent_temperature)}°<br><span id="upd" style="opacity:.55;font-weight:400;font-size:13px">${stamp()}</span>`;
   outfit=[c.apparent_temperature,c.weather_code,c.is_day,c.wind_speed_10m];
   scene(c.weather_code,c.is_day,{rise:mins(y.sunrise[T],now),set:mins(set_,now)});
@@ -1958,7 +1979,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=127;
+const APPVER=128;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
