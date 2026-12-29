@@ -267,7 +267,7 @@ nav{left:0;right:0;max-width:none;margin:0;padding-left:max(env(safe-area-inset-
 #uvs.day .tabs{display:flex;background:rgba(255,255,255,.1);border-radius:26px;padding:4px;margin:0 0 14px}#uvs.day .tabs button{flex:1;height:40px;border-radius:22px;display:flex;align-items:center;justify-content:center}#uvs.day .tabs button.on{background:rgba(255,255,255,.3)}#uvs.day .tabs svg{width:24px;height:24px}
 #uvs.day .top{padding:0 8px 4px}#uvs.day .big{display:flex;align-items:center;font-size:56px;margin-top:2px}#uvs.day .big span{font-size:28px;margin-right:10px}
 #uvs.day .strip{overflow-x:auto;margin:0 -14px;scrollbar-width:none;overscroll-behavior-x:contain}#uvs.day .strip::-webkit-scrollbar{display:none}#uvs.day .strip svg{display:block}
-nav,html nav{left:0;right:0;bottom:0;padding:10px max(env(safe-area-inset-right),22px) calc(env(safe-area-inset-bottom) + 8px) max(env(safe-area-inset-left),22px);border-radius:30px 30px 0 0;background:linear-gradient(rgba(255,255,255,.17),rgba(255,255,255,.17)),color-mix(in srgb,var(--top,#2c5f66) 84%,transparent);-webkit-backdrop-filter:blur(34px) saturate(1.6);backdrop-filter:blur(34px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 6px 20px rgba(0,0,0,.14)}</style></head><body>
+nav,html nav{left:0;right:0;bottom:0;padding:10px max(env(safe-area-inset-right),22px) calc(env(safe-area-inset-bottom) + 8px) max(env(safe-area-inset-left),22px);border-radius:30px 30px 0 0;background:linear-gradient(rgba(255,255,255,.14),rgba(255,255,255,.14)),color-mix(in srgb,var(--top,#2c5f66) 40%,transparent);-webkit-backdrop-filter:blur(8px) saturate(1.6);backdrop-filter:blur(8px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 6px 20px rgba(0,0,0,.14)}</style></head><body>
 <div id="fx"></div>
 <main>
 <div id="scene"></div>
@@ -1837,7 +1837,6 @@ $('pages').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+
   scrollTo(0,0);
   if(i<0){follow=true;set('wxfollow',true);dots();locate()}else{const p=listed()[i];follow=false;set('wxfollow',false);place={lat:p.lat,lon:p.lon,name:p.name};set('wxplace',place);dots();load()}};
 // sideways, the bottom bar drops out of the way once you scroll, and comes back at the top
-addEventListener('scroll',()=>document.querySelector('nav').classList.toggle('away',scrollY>24),{passive:true});
 addEventListener('scroll',()=>{$('stick').innerHTML=`${esc($('place').textContent)}<span>${$('temp').textContent} ${esc($('cond').textContent)}</span>`;$('stick').classList.toggle('on',scrollY>150)},{passive:true});
 addEventListener('scroll',()=>{if(scrollX)scrollTo(0,scrollY)},{passive:true});
 let favView=false;
@@ -1979,7 +1978,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=129;
+const APPVER=130;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
