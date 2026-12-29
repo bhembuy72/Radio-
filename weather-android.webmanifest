@@ -1,0 +1,10 @@
+{
+ "id": "/Radio-/weather.html",
+ "name": "Weather",
+ "short_name": "Weather",
+ "start_url": "/Radio-/weather.html",
+ "scope": "/Radio-/weather.html",
+ "display": "standalone",
+ "theme_color": "#7fb0e2",
+ "background_color": "#2c5f66"
+}
