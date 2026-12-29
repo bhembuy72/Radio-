@@ -6,5 +6,31 @@
  "scope": "/Radio-/weather.html",
  "display": "standalone",
  "theme_color": "#7fb0e2",
- "background_color": "#2c5f66"
+ "background_color": "#2c5f66",
+ "icons": [
+  {
+   "src": "weather-icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "weather-icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "weather-icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "weather-icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
 }
