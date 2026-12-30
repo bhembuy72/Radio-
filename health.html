@@ -25,3 +25,54 @@ function load(){
 }
 addEventListener('hashchange',load);load();
 </script>
+<style>
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#grid{display:flex;flex-wrap:wrap;gap:11px;padding:0 12px;align-items:stretch}
+#grid .card{margin:0;width:100%;box-sizing:border-box;position:relative}
+#grid .card.half{width:calc(50% - 5.5px);padding:16px 14px}
+.half h4{font-size:14px}
+.half .row{flex-direction:column;align-items:flex-start!important}
+.half .row>svg{align-self:center;margin-top:10px}
+.grip{display:none;position:absolute;right:8px;bottom:8px;width:34px;height:34px;border-radius:50%;background:#fff;color:#111;place-items:center;font:700 17px system-ui;touch-action:none}
+.editing #grid .card{outline:1.5px dashed rgba(255,255,255,.6);touch-action:none;padding-bottom:46px}
+.editing .grip{display:grid}
+.drag{transform:scale(1.04);opacity:.8;z-index:3}
+#done{display:none;position:fixed;right:20px;top:calc(env(safe-area-inset-top) + 14px);z-index:9;padding:10px 22px;border-radius:22px;border:0;background:#fff;color:#111;font:700 15px system-ui}
+.editing #done{display:block}
+</style>
+<button id="done">Done</button>
+<script>
+(()=>{
+ const cards=[...document.querySelectorAll('.card')], grid=document.createElement('div');grid.id='grid';
+ cards[0].before(grid);
+ cards.forEach((c,i)=>{c.dataset.id=['activity','workouts','heart'][i];grid.appendChild(c);c.insertAdjacentHTML('beforeend','<span class="grip">⤡</span>')});
+ const save=()=>{try{localStorage.setItem('tiles',JSON.stringify([...grid.children].map(c=>[c.dataset.id,c.classList.contains('half')])))}catch(e){}};
+ try{(JSON.parse(localStorage.getItem('tiles'))||[]).forEach(([id,half])=>{const c=grid.querySelector('[data-id="'+id+'"]');if(c){grid.appendChild(c);c.classList.toggle('half',half)}})}catch(e){}
+ let timer,drag,resize,x0,y0;
+ const editing=()=>document.body.classList.contains('editing');
+ document.getElementById('done').onclick=()=>{document.body.classList.remove('editing');save()};
+ grid.addEventListener('pointerdown',e=>{
+  const c=e.target.closest('.card');if(!c)return;x0=e.clientX;y0=e.clientY;
+  if(!editing()){timer=setTimeout(()=>document.body.classList.add('editing'),500);return}
+  e.preventDefault();
+  if(e.target.closest('.grip'))resize=c;else{drag=c;c.classList.add('drag')}
+ });
+ addEventListener('pointermove',e=>{
+  if(Math.hypot(e.clientX-x0,e.clientY-y0)>10)clearTimeout(timer);
+  if(!drag)return;
+  const o=document.elementFromPoint(e.clientX,e.clientY)?.closest('.card');
+  if(o&&o!==drag){const k=[...grid.children];k.indexOf(drag)<k.indexOf(o)?o.after(drag):o.before(drag)}
+ });
+ const end=e=>{
+  clearTimeout(timer);
+  if(resize){const dx=e.clientX-x0;
+   if(Math.abs(dx)<12)resize.classList.toggle('half');else resize.classList.toggle('half',dx<0);
+   resize=null}
+  if(drag){drag.classList.remove('drag');drag=null}
+  save();
+ };
+ addEventListener('pointerup',end);addEventListener('pointercancel',end);
+ // stop the page scrolling under a finger that is moving a tile
+ document.addEventListener('touchmove',e=>{if(drag||resize)e.preventDefault()},{passive:false});
+})();
+</script>
