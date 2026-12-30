@@ -16,10 +16,12 @@
 (()=>{
  const q=new URLSearchParams(location.hash.slice(1));
  const hr=(q.get('hr')||'').split(/[\n;]/)[0].trim();
- const parts=(q.get('steps')||'').split(/[\n;,|]/).map(s=>s.trim());
+ const raw=q.get('steps')||'';
+ let parts=/[\n;|]/.test(raw)?raw.split(/[\n;|]/).map(s=>s.replace(/,/g,'').trim()):raw.split(',').map(s=>s.trim());
+ if(!/[\n;|]/.test(raw)){const out=[];for(let i=0;i<parts.length;i++){let v=parts[i];if(/^[1-9]\d?$/.test(v)&&/^\d{3}(\.\d+)?(\s|$)/.test(parts[i+1]||''))v+=parts[++i];out.push(v)}parts=out}
  while(parts.length&&parts[parts.length-1]==='')parts.pop();
  window.__hist={};
- if(parts.length<2)return;
+ if(parts.length<2){if(parts.length&&raw.includes(',')){q.set('steps',parts[0]);q.set('hr',hr);history.replaceState(null,'','#'+q.toString())}return}
  if(parts.length>32){window.__badlist=true;q.set('steps','')}   // thousands commas split the numbers: show nothing rather than wrong
  else{
   const day=new Date();day.setHours(12,0,0,0);
