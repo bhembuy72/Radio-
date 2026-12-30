@@ -1882,9 +1882,11 @@ F.addEventListener('contextmenu',e=>e.preventDefault());
 // letting go of a carried place must not open it
 F.addEventListener('click',e=>{if(held){e.stopImmediatePropagation();e.preventDefault()}},true)}
 function sheetTab(t){favView=t==='fav';if(t!=='find')$('sheet').classList.remove('tall');$('q').hidden=t!=='find';$('favh').hidden=t==='find';$('favh').textContent=t==='loc'?'Location':'Favorites';for(const b of $('stabs').querySelectorAll('button'))b.classList.toggle('on',b.dataset.t===t);if(!$('sheet').hidden)sjelly.go(sjelly.x(t))}
-function openSheet(typing,fav){sheetTab(fav?'fav':typing?'find':'loc');$('sheet').hidden=false;document.querySelector('nav').style.opacity=0;$('q').value='';const sh=$('sheet');sh.style.transform=sh.style.transition=sh.style.animation='';sheetAt(0);sh.style.transition='';sjelly.set(sjelly.x(fav?'fav':typing?'find':'loc'));sh.scrollTop=0;document.documentElement.style.overflow='hidden';home();if(typing){sh.style.animation='sheetfade .2s';$('q').focus({preventScroll:true})}}
+function openSheet(typing,fav){sheetTab(fav?'fav':typing?'find':'loc');$('sheet').hidden=false;barHome();document.querySelector('nav').style.opacity=0;$('q').value='';const sh=$('sheet');sh.style.transform=sh.style.transition=sh.style.animation='';sheetAt(0);sh.style.transition='';sjelly.set(sjelly.x(fav?'fav':typing?'find':'loc'));sh.scrollTop=0;document.documentElement.style.overflow='hidden';home();if(typing){sh.style.animation='sheetfade .2s';$('q').focus({preventScroll:true})}}
 $('q').addEventListener('focus',()=>{const S=$('sheet');S.style.transition='top .3s cubic-bezier(.3,1.2,.5,1)';S.classList.add('tall')});
-function closeSheet(){$('sheet').classList.remove('tall');document.documentElement.style.overflow='';dots();$('q').blur();$('sheet').hidden=true;document.querySelector('nav').style.opacity='';clearTimeout(timer);hunt++}
+// puts the bottom bar back, even if a drag was cut off before it could
+function barHome(){const N=document.querySelector('nav');N.style.opacity='';if(!document.documentElement.classList.contains('droid'))return;N.style.zIndex=N.style.transform=N.style.background=N.style.boxShadow=N.style.backdropFilter=N.style.webkitBackdropFilter='';for(const c of $('sheet').children)c.style.opacity=''}
+function closeSheet(){barHome();$('sheet').classList.remove('tall');document.documentElement.style.overflow='';dots();$('q').blur();$('sheet').hidden=true;clearTimeout(timer);hunt++}
 function pick(p){
   follow=false;set('wxfollow',false);place={lat:p.lat,lon:p.lon,name:p.name};set('wxplace',place);
   if(!places().some(o=>same(o,p)))set('wxlist',[p,...places()].slice(0,8));else back(p);
@@ -1901,7 +1903,8 @@ const ride=(y,dock)=>{const f=Math.min(1,Math.max(0,dock-y)/120);
   N.style.zIndex=99;N.style.transform=`translateY(${y-dock}px)`;N.style.opacity=1-f;N.style.background='none';N.style.boxShadow=N.style.backdropFilter=N.style.webkitBackdropFilter='none';
   for(const c of S.children)c.style.opacity=f};
 const unride=()=>{N.style.zIndex=N.style.transform=N.style.background=N.style.boxShadow=N.style.backdropFilter=N.style.webkitBackdropFilter='';N.style.opacity=S.hidden?'':0;for(const c of S.children)c.style.opacity=''};
-const begin=(e,fromBar)=>{if(e.touches.length>1||e.target.closest('.grip')){g=null;return}const t=e.touches[0];
+const begin=(e,fromBar)=>{const droid=document.documentElement.classList.contains('droid');if(e.touches.length>1){if(!droid)g=null;return}if(droid&&g&&g.dock!=null){unride();if(!fromBar)sheetAt(0)}
+  if(e.target.closest('.grip')){g=null;return}const t=e.touches[0];
   g={y:t.clientY,x:t.clientX,from:sheetY,drag:false,bar:fromBar,now:sheetY,last:t.clientY,at:e.timeStamp,v:0};
   if(!fromBar){S.style.transition='';S.style.animation='none'}};
 const move=e=>{
