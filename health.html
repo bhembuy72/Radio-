@@ -179,8 +179,178 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
  bar.addEventListener('pointerdown',e=>{held=true;bar.setPointerCapture(e.pointerId);target=local(e)});
  bar.addEventListener('pointermove',e=>{if(held)target=local(e)});
  const up=()=>{if(!held)return;held=false;at=near(target);target=centre(at);
-  if(at===2)setTimeout(()=>tile.dispatchEvent(new MouseEvent('click')),420)};
+  if(at===2)setTimeout(()=>tile.dispatchEvent(new MouseEvent('click')),420);if(at===3)setTimeout(()=>window.openHeart(),420)};
+ window.tabHome=()=>{at=1;target=centre(1)};
  bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up);
  document.getElementById('back').addEventListener('click',()=>{at=1;target=centre(1)});
 })();
 </script><script>if(window.__badlist){const m=document.getElementById('msg');if(m)m.textContent='The step list came through garbled. In the Shortcut, change the separator from a comma to a semicolon.'}</script>
+<style>
+#theme{position:absolute;right:26px;width:80px;height:38px;border-radius:19px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);touch-action:none;cursor:pointer}
+#knob{position:absolute;left:3px;top:3px;width:34px;height:32px;border-radius:16px;background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,.18));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 8px rgba(0,0,0,.35)}
+#theme svg{position:absolute;top:9px;width:20px;height:20px;pointer-events:none}
+html.light #theme{background:rgba(30,40,70,.09);box-shadow:inset 0 0 0 1px rgba(30,40,70,.08)}
+html.light #knob{background:#fff;box-shadow:0 2px 10px rgba(50,60,90,.28)}
+html.light,html.light body{background:linear-gradient(#f4ebd2 0,#f3e6d6 18%,#dfe8f4 45%,#d9dfe6 100%) fixed!important;color:#17191f!important}
+html.light #day{background:linear-gradient(#f4ebd2 0,#f3e6d6 18%,#dfe8f4 45%,#d9dfe6 100%)!important;color:#17191f}
+html.light .card,html.light #day .dc{background:rgba(255,255,255,.7)!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 8px 22px rgba(60,70,110,.13)!important}
+html.light .card.drag{box-shadow:0 24px 44px rgba(60,70,110,.32)!important}
+html.light .editing #grid .card{outline-color:rgba(30,40,70,.45)}
+html.light [style*="c2c5ce"],html.light [style*="cbd0da"],html.light [style*="b9bcc4"],html.light .st span{color:#565c69!important}
+html.light [style*="eef1f6"]{color:#17191f!important}
+html.light [style*="b4f23a"]{color:#3f8f0c!important}html.light [style*="5fd4ff"]{color:#0a7fb0!important}html.light [style*="c58bff"]{color:#7b25c4!important}
+html.light [stroke="#cfd6e4"],html.light body :not(.st i)>svg[stroke="#fff"],html.light svg :is(path,rect,circle)[stroke="#fff"]{stroke:#262a33}
+html.light svg[stroke="#cfd6e4"]{stroke:#262a33}
+html.light [fill="#fff"]{fill:#262a33}
+html.light path[stroke="#43611f"]{stroke:#e1efcd}html.light path[stroke="#14505f"]{stroke:#d3eaf2}html.light path[stroke="#46286b"]{stroke:#e8dbf4}
+html.light #pill{background:#fff;box-shadow:0 2px 10px rgba(50,60,90,.2)}
+html.light #day [style*="rgba(255,255,255"],html.light .row[style*="rgba(255,255,255"]{border-color:rgba(30,40,70,.16)!important}
+html.light #day [style*="background:rgba(255,255,255"]{background:rgba(255,255,255,.75)!important}
+html.light [style*="position:fixed"][style*="bottom:30px"]{background:rgba(255,255,255,.85)!important;box-shadow:0 6px 18px rgba(60,70,110,.14)}
+html.light [style*="#3a7bd5"]{color:#fff!important}
+html.light #done{background:#17191f;color:#fff}
+</style>
+<script>
+(()=>{
+ const title=[...document.querySelectorAll('b')].find(b=>b.textContent==='Activity');
+ const sw=document.createElement('div');sw.id='theme';sw.setAttribute('role','switch');sw.setAttribute('aria-label','Light or dark');
+ sw.innerHTML='<i id="knob"></i>'
+  +'<svg style="left:10px" viewBox="0 0 24 24" fill="#ffc53d" stroke="#ffc53d" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path fill="none" d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></svg>'
+  +'<svg style="right:10px" viewBox="0 0 24 24" fill="#8f9cff"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/></svg>';
+ title.parentElement.style.position='relative';sw.style.top=(title.offsetTop-6)+'px';title.parentElement.appendChild(sw);
+ const knob=sw.firstChild;
+ let light=false;try{light=localStorage.getItem('theme')==='light'}catch(e){}
+ const paint=()=>{document.documentElement.classList.toggle('light',light);sw.setAttribute('aria-checked',light)};
+ paint();
+ let x=light?0:40,v=0,target=x,held=false,moved=false,x0=0;
+ (function tick(){v+=(target-x)*(held?.32:.17);v*=held?.55:.74;x+=v;const s=Math.min(.45,Math.abs(v)/26),g=held?1.1:1;
+  knob.style.transform=`translateX(${x}px) scale(${(1+s)*g},${(1-s*.45)*g})`;requestAnimationFrame(tick)})();
+ const set=l=>{target=l?0:40;if(l===light)return;light=l;try{localStorage.setItem('theme',l?'light':'dark')}catch(e){}
+  document.startViewTransition?document.startViewTransition(paint):paint()};
+ const local=e=>Math.max(0,Math.min(40,e.clientX-sw.getBoundingClientRect().left-20));
+ sw.addEventListener('pointerdown',e=>{e.stopPropagation();held=true;moved=false;x0=e.clientX;sw.setPointerCapture(e.pointerId)});
+ sw.addEventListener('pointermove',e=>{if(!held)return;if(Math.abs(e.clientX-x0)>5)moved=true;if(moved)target=local(e)});
+ sw.addEventListener('pointerup',e=>{if(!held)return;held=false;set(moved?local(e)<20:!light)});
+ sw.addEventListener('pointercancel',()=>{held=false;target=light?0:40});
+})();
+</script>
+<style>
+html.light body{background:transparent!important}
+html.light body::before{content:"";position:fixed;inset:-80px;z-index:-1;pointer-events:none;background:
+ radial-gradient(150px 150px at 88% 22%,rgba(255,150,120,.75),transparent 100%),
+ radial-gradient(190px 190px at 8% 42%,rgba(110,170,255,.75),transparent 100%),
+ radial-gradient(170px 170px at 80% 60%,rgba(185,130,255,.65),transparent 100%),
+ radial-gradient(190px 190px at 18% 80%,rgba(100,215,185,.7),transparent 100%),
+ radial-gradient(170px 170px at 90% 92%,rgba(255,200,90,.7),transparent 100%)}
+html.light #grid .card:not([data-id=walking]),html.light #day .dc{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.13'/%3E%3C/svg%3E"),linear-gradient(150deg,rgba(255,255,255,.58),rgba(255,255,255,.3))!important;
+ -webkit-backdrop-filter:blur(24px) saturate(1.7);backdrop-filter:blur(24px) saturate(1.7);
+ border:1px solid rgba(255,255,255,.8)!important;box-shadow:inset 0 1px 0 #fff,0 10px 26px rgba(60,70,110,.16)!important}
+</style>
+<style>
+html{background:#0b1a30}
+html body{background:transparent!important}
+html body::before{content:"";position:fixed;left:0;right:0;top:-100px;bottom:-100px;z-index:-1;pointer-events:none;background:radial-gradient(circle at 85% 32%,rgba(64,140,255,.20),transparent 34%),radial-gradient(circle at 8% 55%,rgba(255,150,60,.13),transparent 32%),radial-gradient(circle at 90% 80%,rgba(190,90,255,.13),transparent 34%),radial-gradient(circle at 20% 22%,rgba(40,200,210,.11),transparent 30%),linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)),linear-gradient(#0e2547 0,#16213a 30%,#1d2030 45%,#4a3016 66%,#241a12 100%)}
+html.light,html[class~=light]{background:#eee6dc!important}
+html.light body::before{inset:-100px 0;background:radial-gradient(150px 150px at 88% 22%,rgba(255,150,120,.75),transparent 100%),
+ radial-gradient(190px 190px at 8% 42%,rgba(110,170,255,.75),transparent 100%),
+ radial-gradient(170px 170px at 80% 60%,rgba(185,130,255,.65),transparent 100%),
+ radial-gradient(190px 190px at 18% 80%,rgba(100,215,185,.7),transparent 100%),
+ radial-gradient(170px 170px at 90% 92%,rgba(255,200,90,.7),transparent 100%),linear-gradient(#f4ebd2 0,#f3e6d6 22%,#dfe8f4 48%,#d9dfe6 100%)}
+</style>
+<style>
+#hrday{display:none;position:fixed;inset:0;z-index:20;overflow:auto;background:radial-gradient(circle at 85% 32%,rgba(64,140,255,.20),transparent 34%),radial-gradient(circle at 8% 55%,rgba(255,150,60,.13),transparent 32%),radial-gradient(circle at 90% 80%,rgba(190,90,255,.13),transparent 34%),radial-gradient(circle at 20% 22%,rgba(40,200,210,.11),transparent 30%),linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)),linear-gradient(#0e2547 0,#16213a 30%,#1d2030 45%,#4a3016 66%,#241a12 100%);padding-bottom:30px}
+#hrday .dc{margin:0 12px 11px;border-radius:30px;padding:20px;background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+#hrback{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:inherit;font-size:26px}
+.hrs{display:flex;gap:9px;margin-bottom:11px;padding:0 12px}.hrs>div{flex:1;margin:0!important;padding:16px 8px!important;text-align:center}
+.hrs small{display:block;font-size:12px;color:#c2c5ce;margin-bottom:6px}.hrs b{font-size:28px}
+html.light #hrday{background:transparent!important;color:#17191f}
+html.light #hrday::before{content:"";position:fixed;inset:-100px 0;z-index:-1;background:radial-gradient(190px 190px at 90% 25%,rgba(255,130,160,.6),transparent),radial-gradient(220px 220px at 5% 55%,rgba(110,170,255,.65),transparent),radial-gradient(200px 200px at 80% 85%,rgba(185,130,255,.55),transparent),linear-gradient(#f4ebd2,#dfe8f4 50%,#d9dfe6)}
+html.light #hrday .dc{background:linear-gradient(150deg,rgba(255,255,255,.58),rgba(255,255,255,.3))!important;border:1px solid rgba(255,255,255,.8)!important;box-shadow:inset 0 1px 0 #fff,0 10px 26px rgba(60,70,110,.16)!important}
+html.light .hrs small{color:#565c69}
+html.light #hrback{background:rgba(255,255,255,.7)}
+</style>
+<div id="hrday">
+ <div style="display:flex;align-items:center;gap:16px;padding:calc(env(safe-area-inset-top) + 16px) 20px 18px"><button id="hrback">‹</button><b style="font-size:21px">Heart rate</b></div>
+ <div id="hdays" style="padding:0 14px 6px"></div>
+ <div class="dc" style="text-align:center;padding:22px 24px 26px"><div style="display:flex;align-items:center;justify-content:space-between;text-align:left"><div style="white-space:nowrap"><b id="hrange" style="font-size:38px">–</b> <span style="font-size:19px">bpm</span></div><svg width="104" height="104" viewBox="0 0 100 100"><defs>
+<linearGradient id="hb" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff7aa8"/><stop offset="1" stop-color="#d92d72"/></linearGradient>
+<linearGradient id="ha" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5aa8ff"/><stop offset="1" stop-color="#2154c9"/></linearGradient></defs>
+<circle cx="50" cy="50" r="50" fill="rgba(255,255,255,.14)"/>
+<g fill="none" stroke-linecap="round">
+<path d="M31 12 C31 22 30 32 33 42" stroke="#2a5fd0" stroke-width="9"/>
+<path d="M50 42 C47 24 52 14 62 15 C73 16 74 27 73 40" stroke="#e8467f" stroke-width="11"/>
+<path d="M52 17 L49 8 M61 15 L61 6 M69 18 L73 10" stroke="#e8467f" stroke-width="5"/>
+</g>
+<path d="M36 34 C24 34 20 46 24 58 C29 73 48 84 66 89 C78 82 84 66 81 52 C78 40 68 36 60 40 C52 33 43 33 36 34Z" fill="url(#hb)"/>
+<path d="M36 34 C24 34 20 46 24 58 C27 68 36 74 45 78 C38 66 38 54 46 46 C50 42 55 40 60 40 C52 33 43 33 36 34Z" fill="url(#ha)"/>
+<path d="M44 46 C45 34 52 27 62 27 L76 27" fill="none" stroke="#63b4ff" stroke-width="9" stroke-linecap="round"/>
+<path d="M44 46 C45 40 47 36 50 33" fill="none" stroke="#63b4ff" stroke-width="10" stroke-linecap="round"/>
+<g fill="none" stroke-linecap="round" stroke="#fff" stroke-opacity=".55" stroke-width="1.8">
+<path d="M58 45 C57 56 62 66 66 80"/><path d="M58 55 L68 60 M61 66 L54 70 M63 71 L73 68"/></g>
+</svg></div><div id="hbar" style="margin-top:24px"></div></div>
+ <div class="dc" id="htrend"><b style="font-size:17px">Resting heart rate, 7 day trend</b><div style="margin-top:14px"></div></div>
+ <div class="dc"><b style="font-size:17px">Min/max heart rate per hour</b><div id="hchart" style="margin-top:16px"></div>
+  <div id="hrest" style="display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px"><i style="width:10px;height:10px;border-radius:2px;background:rgba(255,128,60,.3)"></i><span style="color:#c2c5ce;flex:1">Average resting range</span><b></b></div></div>
+</div>
+<script>
+(()=>{
+ const page=document.getElementById('hrday'),$=i=>document.getElementById(i);
+ const draw=()=>{
+  const q=new URLSearchParams(location.hash.slice(1)),O='#ff7f3f';
+  const parse=(k,n)=>(q.get(k)||'').split(';').slice(0,n).map(v=>{const m=(v.match(/\d+(\.\d+)?/g)||[]).map(Number);return m.length?[Math.round(Math.min(...m)),Math.round(Math.max(...m))]:null});
+  const hrs=parse('hrs',24),got=hrs.map((r,i)=>r&&[i,...r]).filter(Boolean),days=parse('hrd',8),rest=parse('rest',1)[0];
+  let now=Math.round(parseFloat(q.get('hr')));now=isFinite(now)?now:null;
+  const lo=got.length?Math.min(...got.map(r=>r[1])):null,hi=got.length?Math.max(...got.map(r=>r[2])):null;
+  $('hrange').textContent=lo!=null?lo+'-'+hi:(now??'–');
+  // range bar, 40 to 120 (wider if needed)
+  const min=Math.min(40,lo??40),max=Math.max(120,hi??120),x=v=>(v-min)/(max-min)*288;
+  let s='<svg width="100%" viewBox="0 0 288 80" font-size="12" fill="#8a8f9c"><rect width="288" height="36" rx="14" fill="#8a8f9c" fill-opacity=".14"/>';
+  if(lo!=null)s+=`<rect x="${x(lo)}" width="${Math.max(3,x(hi)-x(lo))}" height="36" fill="${O}"/>`;
+  s+=`<text y="54">${min}</text><text x="288" y="54" text-anchor="end">${max}</text>`;
+  if(now!=null){const p=Math.max(30,Math.min(258,x(now)));s+=`<line x1="${x(now)}" x2="${x(now)}" y2="36" stroke="#fff" stroke-dasharray="3 3"/><g fill="${O}" text-anchor="middle"><text x="${p}" y="56" font-size="13">${now}</text><text x="${p}" y="73">Latest</text></g>`}
+  $('hbar').innerHTML=s+'</svg>';
+  // last days, today in the pill on the right
+  let d='<svg width="100%" viewBox="0 0 362 126" font-size="12" fill="#8a8f9c">';
+  const yd=v=>18+(1-(Math.max(50,Math.min(120,v))-50)/70)*64;
+  d+='<rect x="288" y="2" width="36" height="122" rx="18" fill="#8a8f9c" fill-opacity=".18"/>';
+  [[120,18],[50,82]].forEach(([v,y])=>d+=`<line x1="0" x2="326" y1="${y}" y2="${y}" stroke="#8a8f9c" stroke-opacity=".35" stroke-dasharray="1 4"/><text x="336" y="${y+4}">${v}</text>`);
+  for(let i=0;i<8;i++){const r=days[i]||(i===0&&lo!=null?[lo,hi]:null),cx=306-i*41,dt=new Date();dt.setDate(dt.getDate()-i);
+   if(r)d+=`<rect x="${cx-5}" y="${yd(r[1])-4}" width="10" height="${Math.max(10,yd(r[0])-yd(r[1])+8)}" rx="5" fill="${O}"/>`;
+   if(!i)d+=`<circle cx="${cx}" cy="108" r="15" fill="${O}" fill-opacity=".25"/>`;
+   d+=`<text x="${cx}" y="112" text-anchor="middle" ${i?'':'fill="'+O+'" font-weight="700"'}>${dt.getDate()}</text>`}
+  $('hdays').innerHTML=d+'</svg>';
+  const top=Math.max(120,hi??0),y=v=>10+(1-(v-40)/(top-40))*130;
+  let c='<svg width="100%" viewBox="0 0 325 180" font-size="11" fill="#8a8f9c">';
+  if(rest)c+=`<rect y="${y(rest[1])}" width="300" height="${y(rest[0])-y(rest[1])}" fill="${O}" fill-opacity=".13"/>`;
+  [100,top].filter((v,i,a)=>a.indexOf(v)===i).forEach(v=>c+=`<line x1="0" x2="300" y1="${y(v)}" y2="${y(v)}" stroke="#8a8f9c" stroke-opacity=".28"/><text x="300" y="${y(v)+14}" text-anchor="end">${v}</text>`);
+  c+='<line x1="0" x2="300" y1="152" y2="152" stroke="#8a8f9c" stroke-opacity=".28"/>';
+  [0,6,12,18].forEach(i=>c+=`<line x1="${i*12.3+1}" x2="${i*12.3+1}" y1="152" y2="158" stroke="#8a8f9c" stroke-opacity=".5"/><text x="${i*12.3}" y="173">${i}</text>`);
+  c+='<text x="300" y="173" text-anchor="end">(h)</text>';
+  got.forEach(([i,a,b])=>c+=`<rect x="${i*12.3+3}" y="${y(b)-3}" width="7" height="${Math.max(7,y(a)-y(b)+6)}" rx="3.5" fill="${O}"/>`);
+  if(!got.length)c+='<text x="150" y="80" text-anchor="middle" font-size="13">No hourly readings yet</text>';
+  $('hchart').innerHTML=c+'</svg>';
+  {const v=(q.get('rhr')||'').split(';').slice(0,7).map(n=>parseFloat(n)),have=v.filter(isFinite);
+   let t='<svg width="100%" viewBox="0 0 325 112" font-size="12" fill="#8a8f9c">';
+   const lo7=Math.min(...have),span=Math.max(6,Math.max(...have)-lo7),ty=n=>76-(n-lo7)/span*52;
+   const pts=[];for(let i=6;i>=0;i--)if(isFinite(v[i]))pts.push([14+(6-i)*41,ty(v[i]),Math.round(v[i])]);
+   for(let i=6;i>=0;i--){const dt=new Date();dt.setDate(dt.getDate()-i);t+=`<text x="${14+(6-i)*41}" y="108" text-anchor="middle">${dt.getDate()}</text>`}
+   if(have.length){const avg=have.reduce((a,b)=>a+b,0)/have.length;
+    t+=`<line x1="0" x2="278" y1="${ty(avg)}" y2="${ty(avg)}" stroke="#8a8f9c" stroke-opacity=".6" stroke-dasharray="2 4"/><text x="325" y="${ty(avg)+4}" text-anchor="end">Avg. ${Math.round(avg)}</text>`;
+    t+=`<polyline points="${pts.map(p=>p[0]+','+p[1]).join(' ')}" fill="none" stroke="#8a8f9c" stroke-opacity=".35" stroke-width="4" stroke-linejoin="round"/>`;
+    pts.forEach(([px,py,n])=>t+=`<circle cx="${px}" cy="${py}" r="6" fill="#2f9bff"/><text x="${px}" y="${py-11}" text-anchor="middle" fill="#2f9bff" font-weight="700" font-size="14">${n}</text>`)}
+   else t+='<text x="140" y="50" text-anchor="middle">No resting readings yet</text>';
+   $('htrend').lastChild.innerHTML=t+'</svg>';}
+  $('hrest').style.display=rest?'flex':'none';if(rest)$('hrest').lastChild.textContent=rest.join('-')+' bpm';
+ };
+ window.openHeart=()=>{draw();page.style.display='block'};
+ $('hrback').onclick=()=>{page.style.display='none';window.tabHome()};
+ addEventListener('hashchange',draw);
+})();
+</script>
+<script>
+(()=>{
+ const c=document.querySelector('[data-id=heart]');let t=0,x=0,y=0,was=false;
+ c.addEventListener('pointerdown',e=>{t=Date.now();x=e.clientX;y=e.clientY;was=document.body.classList.contains('editing')});
+ c.addEventListener('click',e=>{if(was||document.body.classList.contains('editing')||Date.now()-t>380||Math.hypot(e.clientX-x,e.clientY-y)>10)return;window.openHeart()});
+})();
+</script>
