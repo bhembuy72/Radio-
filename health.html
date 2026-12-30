@@ -22,10 +22,10 @@
  while(parts.length&&parts[parts.length-1]==='')parts.pop();
  window.__hist={};
  if(parts.length<2){if(parts.length&&raw.includes(',')){q.set('steps',parts[0]);q.set('hr',hr);history.replaceState(null,'','#'+q.toString())}return}
- if(parts.length>32){window.__badlist=true;q.set('steps','')}   // thousands commas split the numbers: show nothing rather than wrong
+ if(!/^\d+(\.\d+)?(\s|$)/.test(parts[0]||'')){window.__badlist=raw.slice(0,60)||'nothing';q.set('steps','')}   // not a number: show what arrived
  else{
   const day=new Date();day.setHours(12,0,0,0);
-  parts.forEach((s,i)=>{const d=new Date(day);d.setDate(day.getDate()-i);const v=parseFloat(s);
+  parts.slice(0,400).forEach((s,i)=>{const d=new Date(day);d.setDate(day.getDate()-i);const v=parseFloat(s);
    if(isFinite(v))window.__hist[d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()]=[Math.round(v),null,null]});
   q.set('steps',parts[0]);
   try{localStorage.setItem('days',JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('days'))||{},window.__hist)))}catch(e){}
@@ -186,7 +186,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
  bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up);
  document.getElementById('back').addEventListener('click',()=>{at=0;target=centre(0)});
 })();
-</script><script>if(window.__badlist){const m=document.getElementById('msg');if(m)m.textContent='The step list came through garbled. In the Shortcut, change the separator from a comma to a semicolon.'}</script>
+</script><script>if(window.__badlist){const m=document.getElementById('msg');if(m)m.textContent='Steps did not come through as numbers. The page got: '+window.__badlist}</script>
 <style>
 #theme{position:absolute;right:26px;width:80px;height:38px;border-radius:19px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);touch-action:none;cursor:pointer}
 #knob{position:absolute;left:3px;top:3px;width:34px;height:32px;border-radius:16px;background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,.18));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 8px rgba(0,0,0,.35)}
