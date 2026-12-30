@@ -167,7 +167,7 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
  tabs.forEach(t=>{t.style.background='none';t.style.position='relative'});
  const pill=document.createElement('div');pill.id='pill';bar.prepend(pill);
  const centre=i=>tabs[i].offsetLeft+30;
- let x=centre(1),v=0,target=x,held=false,at=1;
+ let x=centre(0),v=0,target=x,held=false,at=0;
  (function tick(){
   v+=(target-x)*(held?.32:.17);v*=held?.55:.74;x+=v;            // spring with a little wobble
   const s=Math.min(.45,Math.abs(v)/38), grow=held?1.08:1;
@@ -180,9 +180,9 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
  bar.addEventListener('pointermove',e=>{if(held)target=local(e)});
  const up=()=>{if(!held)return;held=false;at=near(target);target=centre(at);
   if(at===2)setTimeout(()=>tile.dispatchEvent(new MouseEvent('click')),420);if(at===3)setTimeout(()=>window.openHeart(),420);if(at===4)setTimeout(()=>window.openSteps(),420)};
- window.tabHome=()=>{at=1;target=centre(1)};
+ window.tabHome=()=>{at=0;target=centre(0)};
  bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up);
- document.getElementById('back').addEventListener('click',()=>{at=1;target=centre(1)});
+ document.getElementById('back').addEventListener('click',()=>{at=0;target=centre(0)});
 })();
 </script><script>if(window.__badlist){const m=document.getElementById('msg');if(m)m.textContent='The step list came through garbled. In the Shortcut, change the separator from a comma to a semicolon.'}</script>
 <style>
@@ -428,3 +428,11 @@ html:not(.light) #grid .card:not([data-id=walking]),html:not(.light) :is(#day,#h
  -webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6);
  border:1px solid rgba(255,255,255,.22)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 12px 28px rgba(0,0,0,.35)!important}
 </style>
+<style>
+#home{z-index:30!important;cursor:pointer}
+#back,#hrback,#stback{display:none!important}
+#day,#hrday,#stpage{padding-bottom:120px!important}
+</style>
+<script>
+document.getElementById('home').addEventListener('click',()=>{['back','hrback','stback'].forEach(i=>document.getElementById(i).click());window.scrollTo({top:0,behavior:'smooth'})});
+</script>
