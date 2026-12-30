@@ -435,4 +435,65 @@ html:not(.light) #grid .card:not([data-id=walking]),html:not(.light) :is(#day,#h
 </style>
 <script>
 document.getElementById('home').addEventListener('click',()=>{['back','hrback','stback'].forEach(i=>document.getElementById(i).click());window.scrollTo({top:0,behavior:'smooth'})});
+</script><style>#grid [data-id=walking]{background:linear-gradient(150deg,rgba(74,168,62,.88),rgba(38,122,48,.82))!important;border-color:rgba(255,255,255,.3)!important;overflow:hidden;min-height:128px;color:#fff}
+html.light #grid [data-id=walking] *{color:#fff!important}
+#grid [data-id=walking] .shoe{position:absolute;right:6px;top:16px;width:132px;height:96px;filter:drop-shadow(0 8px 8px rgba(0,0,0,.3))}
+#grid [data-id=walking].half .shoe{width:70px;height:52px;top:6px}
+#grid .big{font-size:36px;font-weight:700}
+#grid .sub{font-size:13px;opacity:.8;margin-top:6px}
+#grid .half .days,#grid .half .wk-more{display:none}
+</style>
+<script>
+(()=>{
+ const grid=document.getElementById('grid'),c=document.createElement('div');c.className='card';c.dataset.id='walking';
+ c.innerHTML='<h4>Walking</h4><svg class="shoe" viewBox="0 0 132 96"><path d="M10 66C8 50 14 30 24 26c8-3 12 8 22 8 8 0 10-10 18-9 9 1 16 16 30 22 14 6 30 7 31 20l-1 7H14z" fill="#f4f6f2"/><path d="M12 72h113c2 9-4 14-12 14H24c-9 0-13-5-12-14z" fill="#dfe4dc"/><path d="M13 78h111" stroke="#2c7a34" stroke-width="2.5" fill="none"/><path d="M26 31c5 9 14 14 26 12" stroke="#bfc7bb" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M62 35l-9 9M72 42l-9 9M82 48l-9 8" stroke="#3b8f43" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M103 56c-9 4-13 10-13 16h34c-1-9-9-13-21-16z" fill="#cfd8cc"/></svg><div style="margin-top:14px"><span class="big" id="wd">–</span> <span style="font-size:15px">mi</span></div><div class="sub"><span id="ws">–</span> steps<span class="wk-more">  |  <span id="wc">–</span> Cal</span></div><span class="grip">⤡</span>';
+ grid.prepend(c);
+ try{const s=(JSON.parse(localStorage.getItem('tiles'))||[]),i=s.findIndex(x=>x[0]==='walking');if(i>=0){c.classList.toggle('half',s[i][1]);const after=s.slice(i+1).map(x=>grid.querySelector('[data-id="'+x[0]+'"]')).find(Boolean);after?after.before(c):grid.appendChild(c)}}catch(e){}
+ const draw=()=>{const q=new URLSearchParams(location.hash.slice(1)),n=k=>{const v=parseFloat((q.get(k)||'').replace(/,/g,''));return isFinite(v)?v:null},f=v=>v==null?'–':Math.round(v).toLocaleString('en-US');
+  c.querySelector('#wd').textContent=n('dist')==null?'–':n('dist').toFixed(2);c.querySelector('#ws').textContent=f(n('steps'));c.querySelector('#wc').textContent=f(n('kcal'))};
+ draw();addEventListener('hashchange',draw);
+ let t=0,x=0,y=0,was=false;
+ c.addEventListener('pointerdown',e=>{t=Date.now();x=e.clientX;y=e.clientY;was=document.body.classList.contains('editing')});
+ c.addEventListener('click',e=>{if(was||document.body.classList.contains('editing')||Date.now()-t>380||Math.hypot(e.clientX-x,e.clientY-y)>10)return;window.openSteps()});
+})();
+</script><style>
+.editing .grip{display:block;right:0;bottom:0;width:48px;height:48px;border-radius:0;background:none;font-size:0;z-index:2}
+.grip svg{position:absolute;right:0;bottom:0;width:36px;height:36px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.4))}
+.grip path{stroke:#fff!important;fill:none}
+html.light .grip path{stroke:#4a5062!important}
+html.light #grid [data-id=walking] .grip path{stroke:#fff!important}
+.editing #grid .card{padding-bottom:30px}
+#grid .card.sizing{flex:none;z-index:4;overflow:hidden}
+</style>
+<script>
+(()=>{
+ const grid=document.getElementById('grid'),ease='cubic-bezier(.22,.9,.26,1)';
+ grid.querySelectorAll('.grip').forEach(g=>g.innerHTML='<svg viewBox="0 0 36 36"><path d="M29.500 14.500A25 25 0 0 1 14.500 29.500" stroke-width="5.500" stroke-linecap="round"/></svg>');
+ const save=()=>{try{localStorage.setItem('tiles',JSON.stringify([...grid.children].map(c=>[c.dataset.id,c.classList.contains('half')])))}catch(e){}};
+ // change the layout and let everything that moved glide there
+ const flow=(card,change)=>{const others=[...grid.children].filter(o=>o!==card),was=others.map(o=>o.getBoundingClientRect()),h0=card.offsetHeight,half0=card.classList.contains('half');
+  change();
+  others.forEach((o,i)=>{const n=o.getBoundingClientRect(),dx=was[i].left-n.left,dy=was[i].top-n.top;if(Math.abs(dx)>2||Math.abs(dy)>2)o.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:380,easing:ease})});
+  if(half0!==card.classList.contains('half'))card.animate([{height:h0+'px',minHeight:'0'},{height:card.offsetHeight+'px',minHeight:'0'}],{duration:340,easing:ease});};
+ let s=null;
+ addEventListener('pointerdown',e=>{
+  const g=e.target.closest&&e.target.closest('.grip');if(!g||!document.body.classList.contains('editing'))return;
+  e.preventDefault();e.stopPropagation();
+  const c=g.closest('.card'),full=grid.clientWidth-24,half=(full-11)/2;
+  s={c,x:e.clientX,w:c.offsetWidth,full,half,moved:false};c.classList.add('sizing');
+ },true);
+ addEventListener('pointermove',e=>{
+  if(!s)return;e.stopPropagation();const dx=e.clientX-s.x;if(Math.abs(dx)>6)s.moved=true;if(!s.moved)return;
+  let w=s.w+dx;if(w>s.full)w=s.full+(w-s.full)*.15;if(w<s.half)w=s.half-(s.half-w)*.15;   // rubber band past the ends
+  flow(s.c,()=>{s.c.style.width=w+'px';s.c.classList.toggle('half',w<(s.half+s.full)/2)});
+ },true);
+ const up=e=>{
+  if(!s)return;e.stopPropagation();const {c,full,half,moved}=s;s=null;
+  const from=c.offsetWidth,small=moved?from<(half+full)/2:!c.classList.contains('half');
+  flow(c,()=>{c.classList.remove('sizing');c.style.width='';c.classList.toggle('half',small)});
+  c.animate([{width:from+'px'},{width:(small?half:full)+'px'}],{duration:420,easing:'cubic-bezier(.3,1.35,.4,1)'});
+  save();
+ };
+ addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
+})();
 </script>
