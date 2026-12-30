@@ -499,3 +499,17 @@ html.light #grid [data-id=walking] .grip path{stroke:#fff!important}
  addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
 })();
 </script>
+<style>
+#home{transition:translate .42s cubic-bezier(.22,.9,.26,1),opacity .28s}
+#home.away{translate:0 110px;opacity:0;pointer-events:none}
+</style>
+<script>
+(()=>{
+ const bar=document.getElementById('home');
+ const check=()=>{const page=['day','hrday','stpage'].map(i=>document.getElementById(i)).find(e=>getComputedStyle(e).display!=='none')||document.scrollingElement;
+  bar.classList.toggle('away',page.scrollHeight-page.scrollTop-page.clientHeight>40)};
+ addEventListener('scroll',check,true);addEventListener('resize',check);addEventListener('click',()=>setTimeout(check,30),true);
+ new MutationObserver(check).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style']});
+ check();
+})();
+</script>
