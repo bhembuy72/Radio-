@@ -55,7 +55,13 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .grip{display:none;position:absolute;right:8px;bottom:8px;width:34px;height:34px;border-radius:50%;background:#fff;color:#111;place-items:center;font:700 17px system-ui;touch-action:none}
 .editing #grid .card{outline:1.5px dashed rgba(255,255,255,.6);touch-action:none;padding-bottom:46px}
 .editing .grip{display:grid}
-.drag{transform:scale(1.04);opacity:.8;z-index:3}
+#grid{position:relative}
+#grid .card.drag{z-index:5;box-shadow:0 26px 48px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.3)!important}
+#grid [data-id=activity].half{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:150px}
+#grid [data-id=activity].half>:not(.row):not(.grip){display:none!important}
+#grid [data-id=activity].half .row{justify-content:center;align-items:center!important;margin:0;width:100%}
+#grid [data-id=activity].half .row>:not(svg){display:none!important}
+#grid [data-id=activity].half .row>svg{width:138px;height:126px;margin:0}
 #done{display:none;position:fixed;right:20px;top:calc(env(safe-area-inset-top) + 14px);z-index:9;padding:10px 22px;border-radius:22px;border:0;background:#fff;color:#111;font:700 15px system-ui}
 .editing #done{display:block}
 </style>
@@ -70,24 +76,51 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
  let timer,drag,resize,x0,y0;
  const editing=()=>document.body.classList.contains('editing');
  document.getElementById('done').onclick=()=>{document.body.classList.remove('editing');save()};
+ let gx=0,gy=0,px=0,py=0,last=0,over=null;
+ const GLIDE='cubic-bezier(.22,.8,.24,1)';
+ const follow=()=>{const b=grid.getBoundingClientRect();drag.style.transform=`translate(${px-b.left-gx-drag.offsetLeft}px,${py-b.top-gy-drag.offsetTop}px) scale(1.05)`};
+ const lift=c=>{drag=c;over=null;
+  c.getAnimations().forEach(a=>a.cancel());c.classList.add('drag');c.style.transition='transform .18s '+GLIDE+', box-shadow .18s';follow();
+  setTimeout(()=>{if(drag===c)c.style.transition='box-shadow .18s'},190)};
+ const reorder=o=>{
+  const k=[...grid.children], from=k.indexOf(drag), to=k.indexOf(o), old=new Map(k.map(c=>[c,c.getBoundingClientRect()]));
+  k.splice(from,1);k.splice(to,0,drag);
+  const at=k.indexOf(drag);k.slice(0,at).forEach(c=>grid.insertBefore(c,drag));k.slice(at+1).forEach(c=>grid.appendChild(c));   // move the others, never the held tile
+  k.forEach(c=>{if(c===drag)return;const n=c.getBoundingClientRect(),o=old.get(c);if(n.left!==o.left||n.top!==o.top)c.animate([{transform:`translate(${o.left-n.left}px,${o.top-n.top}px)`},{transform:'none'}],{duration:300,easing:GLIDE})});
+ };
+ const setSize=(c,half)=>{
+  if(c.classList.contains('half')===half)return;
+  const k=[...grid.children], old=new Map(k.map(x=>[x,x.getBoundingClientRect()]));
+  c.classList.toggle('half',half);
+  k.forEach(x=>{const o=old.get(x),n=x.getBoundingClientRect(),dx=o.left-n.left,dy=o.top-n.top;
+   if(x===c){const cx=o.left+o.width/2-n.left-n.width/2, cy=o.top+o.height/2-n.top-n.height/2, z=half?1.3:.72;   // same scale both ways, so the words never squash
+    x.animate([{transform:`translate(${cx}px,${cy}px) scale(${z})`,opacity:.55},{transform:'none',opacity:1}],{duration:430,easing:'cubic-bezier(.3,1.3,.45,1)'})}
+   else if(dx||dy)x.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:380,easing:GLIDE})});
+ };
  grid.addEventListener('pointerdown',e=>{
-  const c=e.target.closest('.card');if(!c)return;x0=e.clientX;y0=e.clientY;
-  if(!editing()){timer=setTimeout(()=>document.body.classList.add('editing'),500);return}
+  const c=e.target.closest('.card');if(!c)return;x0=px=e.clientX;y0=py=e.clientY;
+  {const r=c.getBoundingClientRect();gx=px-r.left;gy=py-r.top}   // where the finger took hold, before edit mode shifts anything
+  if(!editing()){timer=setTimeout(()=>{document.body.classList.add('editing');lift(c)},420);return}
   e.preventDefault();
-  if(e.target.closest('.grip'))resize=c;else{drag=c;c.classList.add('drag')}
+  if(e.target.closest('.grip'))resize=c;else lift(c);
  });
  addEventListener('pointermove',e=>{
-  if(Math.hypot(e.clientX-x0,e.clientY-y0)>10)clearTimeout(timer);
+  px=e.clientX;py=e.clientY;
+  if(Math.hypot(px-x0,py-y0)>10)clearTimeout(timer);
   if(!drag)return;
-  const o=document.elementFromPoint(e.clientX,e.clientY)?.closest('.card');
-  if(o&&o!==drag){const k=[...grid.children];k.indexOf(drag)<k.indexOf(o)?o.after(drag):o.before(drag)}
+  follow();
+  if(performance.now()-last<260)return;
+  const b=grid.getBoundingClientRect(),x=px-b.left,y=py-b.top;
+  const o=[...grid.children].find(c=>c!==drag&&x>c.offsetLeft&&x<c.offsetLeft+c.offsetWidth&&y>c.offsetTop&&y<c.offsetTop+c.offsetHeight);
+  if(o&&o!==over){over=o;last=performance.now();reorder(o);follow()}else if(!o)over=null;
  });
  const end=e=>{
   clearTimeout(timer);
   if(resize){const dx=e.clientX-x0;
-   if(Math.abs(dx)<12)resize.classList.toggle('half');else resize.classList.toggle('half',dx<0);
+   setSize(resize,Math.abs(dx)<12?!resize.classList.contains('half'):dx<0);
    resize=null}
-  if(drag){drag.classList.remove('drag');drag=null}
+  if(drag){const c=drag;drag=null;const from=c.style.transform;c.style.transition='box-shadow .3s';c.style.transform='';c.classList.remove('drag');
+   c.style.zIndex=4;c.animate([{transform:from},{transform:'none'}],{duration:340,easing:'cubic-bezier(.3,1.3,.5,1)'}).onfinish=()=>{c.style.zIndex='';c.style.transition=''}}
   save();
  };
  addEventListener('pointerup',end);addEventListener('pointercancel',end);
