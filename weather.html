@@ -295,7 +295,7 @@ html.droid nav{background:linear-gradient(rgba(255,255,255,.14),rgba(127,176,226
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 104</footer>
+<footer id="foot">Version 134</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><div id="favh" hidden style="flex:1;font-weight:600;font-size:22px;color:#fff;padding:8px 6px">Favorites</div><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="stabs"><i id="sblob"></i><button data-t="fav">Favorites</button><button data-t="loc">Location</button><button data-t="find">Search</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -2110,7 +2110,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=133;
+const APPVER=134;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
