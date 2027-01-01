@@ -28,7 +28,7 @@ h1 svg{width:16px;height:20px;flex:none}
 @keyframes sprout{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 #grass .sway{animation:blow 2.8s ease-in-out infinite alternate}
 @keyframes blow{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
-#grass.storm .sway{animation:gust 1s ease-in-out infinite alternate}#grass.still .sway{animation:none}
+#grass.storm .sway{animation:gust 1s ease-in-out infinite alternate}#grass.still .sway{animation:none}#grass .reed{animation:reed 2.6s ease-in-out infinite alternate}@keyframes reed{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}#grass.storm .reed{animation-duration:1.1s}
 @keyframes gust{from{transform:rotate(-16deg)}to{transform:rotate(17deg)}}
 #who .flap,#who #pony{animation:flap .55s ease-in-out infinite alternate;transform-origin:58px 56px}
 #who #tail,#who.idle #tail{animation:flap 1.1s ease-in-out infinite alternate;transform-origin:58px 50px}
@@ -295,7 +295,7 @@ html.droid nav{background:linear-gradient(rgba(255,255,255,.14),rgba(127,176,226
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 134</footer>
+<footer id="foot">Version 135</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><div id="favh" hidden style="flex:1;font-weight:600;font-size:22px;color:#fff;padding:8px 6px">Favorites</div><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="stabs"><i id="sblob"></i><button data-t="fav">Favorites</button><button data-t="loc">Location</button><button data-t="find">Search</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -735,7 +735,12 @@ function grass(storm,still){
   const clumps=[[34,[[-9,46,-13],[1,74,7],[11,38,16]],.1],[112,[[-7,62,-12],[5,92,13]],.45],[154,[[-4,34,-8],[6,50,11]],.8]];
   return `<svg viewBox="0 0 170 120" id="grass" overflow="visible" class="${storm?'storm':still?'still':''}"><ellipse cx="55" cy="125" rx="180" ry="24" fill="#bfd8f5" opacity=".13"/><ellipse cx="70" cy="126" rx="130" ry="16" fill="#cfe4ff" opacity=".1"/><ellipse class="ring" cx="-26" cy="107" rx="12.3" ry="3.6" fill="none" stroke="#e8f3ff" stroke-width="1" style="transform-origin:-26px 107px;animation-delay:-0.5s"/><g class="rise" style="animation-delay:0.5s"><g transform="translate(-26.0 106.2) scale(.84) translate(26.0 -106.2)"><g class="bob" style="animation-delay:-0.5s"><path d="M-26 106.2L-13.8 105.0A13 3.6 0 1 1 -19.5 103.1Z" fill="#36634d"/><path d="M-26 105L-13.8 103.8A13 3.6 0 1 1 -19.5 101.9Z" fill="#4d8a66"/></g></g></g><ellipse class="ring" cx="35" cy="118" rx="17" ry="3.5" fill="none" stroke="#e8f3ff" stroke-width="1" style="transform-origin:35px 118px;animation-delay:-0.4s"/><ellipse class="ring" cx="112" cy="118" rx="17" ry="3.5" fill="none" stroke="#e8f3ff" stroke-width="1" style="transform-origin:112px 118px;animation-delay:-1.5s"/><ellipse class="ring" cx="154" cy="118" rx="17" ry="3.5" fill="none" stroke="#e8f3ff" stroke-width="1" style="transform-origin:154px 118px;animation-delay:-0.9s"/>`+clumps.map(([x,blades,d],i)=>
     `<g class="up" style="transform-origin:${x}px 118px;animation-delay:${d}s"><g class="sway" style="transform-origin:${x}px 118px;animation-delay:-${i*.7}s">`+
-    blades.map(([dx,h,lean],j)=>{const b=x+dx,t=118-h;return `<path d="M${b-3.5} 118Q${b-2} ${118-h*.6} ${b+lean} ${t}Q${b+5} ${118-h*.55} ${b+4} 118z" fill="${['#2f6b2c','#3f8036','#255723'][(i+j)%3]}"/>`}).join('')+'</g></g>').join('')+'<ellipse class="ring" cx="48" cy="132" rx="34.8" ry="11.1" fill="none" stroke="#e8f3ff" stroke-width="1" style="transform-origin:48px 132px;animation-delay:-1.4s"/><g class="rise" style="animation-delay:0.9s"><g transform="translate(48.0 132.75) scale(.84) translate(-48.0 -132.75)"><g class="bob" style="animation-delay:-1.4s"><path d="M48 132.75L74.2 125.0A37 11 0 1 1 51.2 121.8Z" fill="#2f6b34"/><path d="M48 130L74.2 122.2A37 11 0 1 1 51.2 119.0Z" fill="#5aa95a"/></g></g></g><ellipse class="ring" cx="143" cy="125" rx="21.7" ry="7.1" fill="none" stroke="#e8f3ff" stroke-width="1" style="transform-origin:143px 125px;animation-delay:-2.2s"/><g class="rise" style="animation-delay:.8s"><g transform="translate(143.0 124.75) scale(.84) translate(-143.0 -124.75)"><g class="bob" style="animation-delay:-2.2s"><path d="M143 124.75L125.4 120.3A23 7 0 1 1 120.0 124.8Z" fill="#2a5f2f"/><path d="M143 123L125.4 118.5A23 7 0 1 1 120.0 123.0Z" fill="#4a924c"/></g></g></g></svg>';
+    blades.map(([dx,h,lean],j)=>{const b=x+dx,t=118-h;return `<path d="M${b-3.5} 118Q${b-2} ${118-h*.6} ${b+lean} ${t}Q${b+5} ${118-h*.55} ${b+4} 118z" fill="${['#2f6b2c','#3f8036','#255723'][(i+j)%3]}"/>`}).join('')+'</g></g>').join('')+
+    // two cattails drawn the way the grass is: a thin stem in the grass green, and the head sits on its midline
+    [[66,124,-8,.3],[83,106,10,.6]].map(([x,h,lean,d],i)=>{const t=118-h,u=.76,v=1-u,
+      cx=v*v*(x+.25)+2*v*u*(x+1.5)+u*u*(x+lean),cy=v*v*118+2*v*u*(118-h*.575)+u*u*t,
+      a=Math.atan2(2*v*1.25+2*u*(lean-1.5),2*v*h*.575+2*u*h*.425)*180/Math.PI,g=['#3f8036','#2f6b2c'][i];
+      return `<g class="up" style="transform-origin:${x}px 118px;animation-delay:${d}s"><g class="reed" style="transform-origin:${x}px 118px;animation-delay:-${i*1.3+.4}s"><path d="M${x} 118Q${x+1.5} ${118-h*.575} ${x+lean} ${t}" fill="none" stroke="${g}" stroke-width="2.6" stroke-linecap="round"/><g transform="translate(${cx} ${cy}) rotate(${a})"><path d="M0-15C4-14 5-9 5 0S4 14 0 15C-4 14-5 9-5 0S-4-14 0-15z" fill="#8a5a3c"/><path d="M0-15C4-14 5-9 5 0S4 14 0 15z" fill="#73482f"/></g></g></g>`}).join('')+'<ellipse class="ring" cx="48" cy="132" rx="34.8" ry="11.1" fill="none" stroke="#e8f3ff" stroke-width="1" style="transform-origin:48px 132px;animation-delay:-1.4s"/><g class="rise" style="animation-delay:0.9s"><g transform="translate(48.0 132.75) scale(.84) translate(-48.0 -132.75)"><g class="bob" style="animation-delay:-1.4s"><path d="M48 132.75L74.2 125.0A37 11 0 1 1 51.2 121.8Z" fill="#2f6b34"/><path d="M48 130L74.2 122.2A37 11 0 1 1 51.2 119.0Z" fill="#5aa95a"/></g></g></g><ellipse class="ring" cx="143" cy="125" rx="21.7" ry="7.1" fill="none" stroke="#e8f3ff" stroke-width="1" style="transform-origin:143px 125px;animation-delay:-2.2s"/><g class="rise" style="animation-delay:.8s"><g transform="translate(143.0 124.75) scale(.84) translate(-143.0 -124.75)"><g class="bob" style="animation-delay:-2.2s"><path d="M143 124.75L125.4 120.3A23 7 0 1 1 120.0 124.8Z" fill="#2a5f2f"/><path d="M143 123L125.4 118.5A23 7 0 1 1 120.0 123.0Z" fill="#4a924c"/></g></g></g></svg>';
 }
 function walkIn(){
   const w=$('who');if(!outfit)return;sunBack();
@@ -2110,7 +2115,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=134;
+const APPVER=135;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
