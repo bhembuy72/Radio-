@@ -275,6 +275,8 @@ html.droid nav{background:linear-gradient(rgba(255,255,255,.14),rgba(127,176,226
 #stick{background:none;padding-bottom:52px}
 #stick::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(color-mix(in srgb,var(--top,#2c5f66) 70%,transparent) 0,color-mix(in srgb,var(--top,#2c5f66) 60%,transparent) 40%,color-mix(in srgb,var(--top,#2c5f66) 36%,transparent) 62%,color-mix(in srgb,var(--top,#2c5f66) 14%,transparent) 82%,transparent);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);-webkit-mask-image:linear-gradient(#000 38%,rgba(0,0,0,.7) 58%,rgba(0,0,0,.3) 78%,transparent);mask-image:linear-gradient(#000 38%,rgba(0,0,0,.7) 58%,rgba(0,0,0,.3) 78%,transparent)}
 html.droid #stick::before{background:linear-gradient(var(--top,#2c5f66) 0,color-mix(in srgb,var(--top,#2c5f66) 88%,transparent) 20%,color-mix(in srgb,var(--top,#2c5f66) 66%,transparent) 42%,color-mix(in srgb,var(--top,#2c5f66) 36%,transparent) 64%,color-mix(in srgb,var(--top,#2c5f66) 13%,transparent) 83%,transparent)}
+#stick{padding-bottom:40px}
+#stick::before,html.droid #stick::before{background:linear-gradient(var(--top,#2c5f66) 0,color-mix(in srgb,var(--top,#2c5f66) 95%,transparent) calc(env(safe-area-inset-top) + 46px),color-mix(in srgb,var(--top,#2c5f66) 66%,transparent) calc(env(safe-area-inset-top) + 58px),color-mix(in srgb,var(--top,#2c5f66) 26%,transparent) calc(100% - 14px),transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask-image:linear-gradient(#000 calc(env(safe-area-inset-top) + 48px),rgba(0,0,0,.6) calc(100% - 20px),transparent);mask-image:linear-gradient(#000 calc(env(safe-area-inset-top) + 48px),rgba(0,0,0,.6) calc(100% - 20px),transparent)}
 </style>
 <div id="fx"></div>
 <main>
@@ -299,7 +301,7 @@ html.droid #stick::before{background:linear-gradient(var(--top,#2c5f66) 0,color-
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 140</footer>
+<footer id="foot">Version 141</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><div id="favh" hidden style="flex:1;font-weight:600;font-size:22px;color:#fff;padding:8px 6px">Favorites</div><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="stabs"><i id="sblob"></i><button data-t="fav">Favorites</button><button data-t="loc">Location</button><button data-t="find">Search</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -2138,7 +2140,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=140;
+const APPVER=141;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
