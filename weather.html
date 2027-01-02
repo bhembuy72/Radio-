@@ -295,7 +295,7 @@ html.droid nav{background:linear-gradient(rgba(255,255,255,.14),rgba(127,176,226
 <div class="card" id="mooncard"></div>
 <div class="card" id="radar"></div>
 </div>
-<footer id="foot">Version 136</footer>
+<footer id="foot">Version 137</footer>
 </main>
 <div id="sheet" hidden><div class="wrap"><div class="top"><div id="favh" hidden style="flex:1;font-weight:600;font-size:22px;color:#fff;padding:8px 6px">Favorites</div><input id="q" type="search" placeholder="Search city" autocomplete="off" autocorrect="off"><button id="done">Done</button></div><div id="stabs"><i id="sblob"></i><button data-t="fav">Favorites</button><button data-t="loc">Location</button><button data-t="find">Search</button></div><div id="found"></div></div></div>
 <div id="long" class="frost" hidden></div>
@@ -1559,7 +1559,7 @@ function glassDots(tp,td){
 // amount charts: faint level lines, with one drop (or flake) for light and two for heavy
 const amtH=(v,[lo,hi,top])=>!v?0:Math.max(4,v<=lo?v/lo*28:v<=hi?28+(v-lo)/(hi-lo)*28:56+Math.min(1,(v-hi)/(top-hi))*28);
 const amtAxis=(snow,base,H)=>{const one=(x,y)=>snow?`<path transform="translate(${x} ${y})" d="M0-6.500V6.500M-5.600-3.250L5.600 3.250M-5.600 3.250L5.600-3.250M-2-6L0-4L2-6M-2 6L0 4L2 6M-6.200-1.300L-3.500-2L-4.200-4.700M6.200 1.300L3.500 2L4.200 4.700M-6.200 1.300L-3.500 2L-4.200 4.700M6.200-1.300L3.500-2L4.200-4.700" stroke="#fff" stroke-width="1.100" stroke-linecap="round" fill="none"/>`:`<path transform="translate(${x} ${y})" d="M0-6C2-3 4.500-.5 4.500 2A4.500 4.500 0 0 1-4.500 2C-4.500-.5-2-3 0-6z"/>`;
-  return `<svg width="30" height="${H}" style="flex:none;opacity:.8">${one(15,base-14)}${one(snow?8:9,base-67)}${one(snow?22:20,base-73)}<text x="15" y="${base+(H===166?22:20)}" font-size="12">in</text></svg>`};
+  return `<svg width="${snow?37:30}" height="${H}" style="flex:none;opacity:.8;margin-left:${snow?-7:0}px">${one(15,base-14)}${one(snow?8:9,base-67)}${one(snow?22:20,base-73)}<text x="15" y="${base+(H===166?22:20)}" font-size="12">in</text></svg>`};
 const amtLines=(w,base)=>[0,28,56,84].map(d=>`<path d="M0 ${base-d}H${w}" stroke="#fff" stroke-opacity=".16"/>`).join('');
 const amtWide=n=>Math.max(n,innerWidth-82);
 function show(d,air,alerts){
@@ -2121,7 +2121,7 @@ addEventListener('touchend',async()=>{
   // finished when new numbers arrive, or give up
   let n=0;const wait=setInterval(()=>{if(last>before||++n>100){clearInterval(wait);done()}},200);
 });
-const APPVER=136;
+const APPVER=137;
 async function newer(){
   try{const t=await(await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const APPVER=(\d+);/);
     if(m&&+m[1]>APPVER&&sessionStorage.getItem('wxup')!==m[1]){sessionStorage.setItem('wxup',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}
